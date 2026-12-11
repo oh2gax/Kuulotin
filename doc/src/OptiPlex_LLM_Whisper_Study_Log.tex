@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{9.7}
+\newcommand{\docversion}{9.8}
 \newcommand{\docdate}{11 December 2026}
 
 \pagestyle{fancy}
@@ -2173,8 +2173,10 @@ From then on a change travels in two steps: \code{git add -A}, \code{git commit}
 \textbf{The README for others.} Someone who finds the repository has none of the tools. The README therefore got a table of what a machine needs, with the sizes of the models, and the installation in five steps. The steps are those of Section~\ref{sec:install}, which come from the shell history of the machine, shortened to what Kuulotin uses. Three things were changed on the way: whisper.cpp is built without SDL2, which only \code{whisper-stream} needs; \code{llama-server} listens on the machine alone (\opt{-{}-host 127.0.0.1}) and not on the home network; and \opt{-{}-fit-target 512}, a setting for the 6\,GB card of this machine, is left out. The sizes of the two language models, about 17\,GB and about 5\,GB, were read from their pages on Hugging Face.
 
 \begin{notebox}
-\textbf{State.} The script was tried on the bench against a second repository that stood in for GitHub: nothing new; an update of two commits, answered with no and with yes; the script replacing itself during the update; a rollback and the way forward again; an edited file and an unknown file that the update would overwrite; an edited file that it does not touch; a Python file, a template and a script with syntax errors; histories that had parted; a folder that is no checkout; a changed list of packages with and without a virtual environment; Kuulotin itself running idle, and a stand-in for its status address that reported work in progress. It has not run against GitHub or on the machine, and the first publication is still to be made. The installation steps of the README were not run again on an empty machine, and not in the three changed forms named above.
+\textbf{State.} The script was tried on the bench against a second repository that stood in for GitHub: nothing new; an update of two commits, answered with no and with yes; the script replacing itself during the update; a rollback and the way forward again; an edited file and an unknown file that the update would overwrite; an edited file that it does not touch; a Python file, a template and a script with syntax errors; histories that had parted; a folder that is no checkout; a changed list of packages with and without a virtual environment; Kuulotin itself running idle, and a stand-in for its status address that reported work in progress. When this was written it had not run against GitHub or on the machine. The installation steps of the README were not run again on an empty machine, and not in the three changed forms named above.
 \end{notebox}
+
+\textbf{The same afternoon on the machine.} The first publication was made at 15:43 (commit \code{1c394f8}), the copied folder on the machine was replaced by a clone, and Kuulotin started from it. The script was then run there once. It found the checkout and GitHub, named the version, noted that the folder has no \code{config.ini}, and reported that there was nothing new. What remains to be seen on the machine is an update that brings new commits, the report on a running Kuulotin, and a rollback.
 
 \section{Installing the tools}
 \label{sec:install}
@@ -3059,6 +3061,7 @@ Version & Date & Changes\\
 9.5 & 9 Dec 2026 & Section~\ref{sec:enout}: \emph{English AM broadcast} writes its text out in paragraphs, in English in the speakers' own words or in Finnish as a translation. Untried with the real model.\\
 9.6 & 9 Dec 2026 & Section~\ref{sec:enout}: the button that gives a transcript to the language model again is named after what it will do.\\
 9.7 & 11 Dec 2026 & Section~\ref{sec:github}: the project prepared for publication on GitHub under the GNU GPL v3, and \code{update.sh}, which brings the machine up to date from there. Tried on the bench only.\\
+9.8 & 11 Dec 2026 & Section~\ref{sec:github}: published; the machine runs from a clone, and the script ran there once with nothing new to fetch.\\
 \bottomrule
 \end{longtable}}
 
