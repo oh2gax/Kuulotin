@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{10.0}
+\newcommand{\docversion}{10.1}
 \newcommand{\docdate}{11 December 2026}
 
 \pagestyle{fancy}
@@ -2246,6 +2246,19 @@ A short form of the same is the hint for the translation during a live session. 
 \textbf{State.} The method was run on the bench with stand-ins for Whisper and the language model, into English and into Finnish: the start page, the settings that reach Whisper, the heading of the answer. It has heard no Russian utility traffic. The phraseology in the instructions is general knowledge of Russian radio procedure and of the form of Russian weather reports, not taken from recordings, so the first real recordings will show what is missing or wrong. What whisper.cpp does with a prompt was read from its current source; the build on the machine is some weeks older and was not checked against it.
 \end{notebox}
 
+\subsection{A search in the card of methods (11 December 2026)}
+\label{sec:methodfind}
+
+With the Russian utility method the start page has 29 cards, and the author asked for a search: typing \emph{Russia} should show only those cards. The card \emph{Method} got a search field at its top right. A card stays when its text holds every word typed, without regard to capitals and as part of a word, so \emph{Russia} finds \emph{Russian}. The text is the name of the method, its description, and a few words kept for each language: the country and other names of the language. Without them \emph{Finland} would not find \emph{Finnish}, nor \emph{Iran} the Farsi method.
+
+Three decisions went with it. The search does not change what is chosen: a chosen method that is not among the cards shown stays chosen, and a line under the cards names it, because a radio button that is ticked but out of sight would otherwise start a job with a method the user is not looking at. The field sits inside the form of the page, so Enter in it would have started the transcription; it is caught, and it chooses the method when exactly one card is left. And the cards that remain keep their width instead of stretching over the row. In \emph{Translate again} the method is fixed, and the field is not shown.
+
+The start page of the user guide was photographed again (Figure~4 there), which also brings the picture in the README up to date.
+
+\begin{notebox}
+\textbf{State.} Tried on the bench in a browser: single words, two words, capitals, a word of a country, words that find nothing, choosing by click and by Enter, Esc, a narrow window, \emph{Run again} and \emph{Translate again}. Not yet used on the machine.
+\end{notebox}
+
 \section{Installing the tools}
 \label{sec:install}
 
@@ -3132,6 +3145,7 @@ Version & Date & Changes\\
 9.8 & 11 Dec 2026 & Section~\ref{sec:github}: published; the machine runs from a clone, and the script ran there once with nothing new to fetch.\\
 9.9 & 11 Dec 2026 & Section~\ref{sec:aviation}: a Whisper model trained on air traffic control is offered by \emph{English HF aviation} with a tick box, with the commands that make its file; not yet converted or heard. Section~\ref{sec:github}: the first update with a new commit ran on the machine.\\
 10.0 & 11 Dec 2026 & Section~\ref{sec:ruutil}: the method \emph{Russian utility SSB} for aviation, military, ships and weather broadcasts in Russian; how much of a prompt whisper.cpp uses with a look-back, and what that means for three lists of words. Not yet heard a recording.\\
+10.1 & 11 Dec 2026 & Section~\ref{sec:methodfind}: a search field in the card of methods on the start page.\\
 \bottomrule
 \end{longtable}}
 

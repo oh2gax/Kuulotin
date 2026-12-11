@@ -329,6 +329,52 @@ const RT = (function () {
     }
 
     /* ── Start form ── */
+    /* The search of the Method card: shows the methods that hold every word typed, in their name,
+       their description or the other names of their language. The chosen method stays chosen when
+       it is not among them, and a note says so. */
+    function initMethodFind(byId) {
+        const box = $('methodFind'), note = $('methodFindNote'), grid = $('methods');
+        if (!box) return;
+        const cards = Array.from(grid.querySelectorAll('.method'));
+        const run = () => {
+            const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+            let shown = 0;
+            cards.forEach(c => {
+                const hit = words.every(w => c.dataset.find.includes(w));
+                c.hidden = !hit;
+                if (hit) shown++;
+            });
+            grid.classList.toggle('finding', words.length > 0);
+            const chosen = grid.querySelector('input[name=profile]:checked');
+            const away = chosen && chosen.closest('.method').hidden;
+            let text = '';
+            if (words.length) {
+                text = shown ? shown + ' of ' + cards.length + ' methods.' : 'No method has ' +
+                    (words.length > 1 ? 'all of these words' : 'this word') + '. Clear the search to see all ' + cards.length + '.';
+                if (away) text += ' The chosen method is still ' + byId[chosen.value].name + '.';
+            }
+            note.textContent = text;
+            note.hidden = !text;
+        };
+        box.addEventListener('input', run);
+        grid.addEventListener('change', run);
+        box.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {                 // never starts the transcription
+                e.preventDefault();
+                const left = cards.filter(c => !c.hidden);
+                if (box.value.trim() && left.length === 1) {       // one method left: Enter chooses it
+                    const radio = left[0].querySelector('input');
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            } else if (e.key === 'Escape' && box.value) {
+                e.preventDefault();
+                box.value = '';
+                run();
+            }
+        });
+    }
+
     function initStartForm(profiles, reuseSettings, only) {
         const byId = {};
         profiles.forEach(p => { byId[p.id] = p; });
@@ -408,6 +454,7 @@ const RT = (function () {
             $('offerOn').checked = !!p.offer && $('whisperModel').value === p.offer.model;
         });
         apply();
+        initMethodFind(byId);
 
         const input = $('recording'), drop = $('drop');
         if (input) {

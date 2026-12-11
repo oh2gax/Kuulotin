@@ -128,7 +128,9 @@ The steps for every recording:
 Methods live in `core/profiles.py`. To add one, copy an entry, give it a new `id` and change its
 settings. It shows up on the start page after a restart. The pages list the methods in the order
 of that file: amateur SSB, AM broadcast, then any language and utility traffic, by name within
-each group.
+each group. The card *Method* of the start page has a search field: it shows the methods that
+hold every word typed, in their name, their description or the name of the country of their
+language.
 
 ## What the page offers
 

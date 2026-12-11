@@ -112,10 +112,12 @@
     </div>
 
     <div class="card">
-        <div class="card-lbl">Method</div>
-        <div class="methods">
+        <div class="card-lbl">Method
+            {% if not only %}<input type="search" class="right" id="methodFind" placeholder="Search: Russian, SSB, weather…" aria-label="Search the methods" autocomplete="off">{% endif %}
+        </div>
+        <div class="methods" id="methods">
             {% for p in profiles %}{% if not only or p.id == reuse.profile_id %}
-            <label class="method">
+            <label class="method" data-find="{{ p.find }}">
                 <input type="radio" name="profile" value="{{ p.id }}"
                        {% if (reuse and reuse.profile_id == p.id) or (not reuse and p.id == default_profile) %}checked{% endif %}>
                 <span class="method-icon">{{ p.icon }}</span>
@@ -126,6 +128,7 @@
             </label>
             {% endif %}{% endfor %}
         </div>
+        <div class="hint" id="methodFindNote" hidden></div>
         {% if only %}<div class="hint">The method stays the one that made the transcript: its instructions to the language model belong to it.</div>{% endif %}
     </div>
 

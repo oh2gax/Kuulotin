@@ -38,6 +38,10 @@ page are in `doc/whats_new.md`.
   enough to be used whole with a look-back of 64; translation into English or Finnish with rules
   for procedure words, call signs and code words (Latin letters by sound, never translated),
   spelling names, digits, aviation, weather reports and ships; a hint for the live translation.
+- Search of the methods on the start page (`#methodFind`, note `#methodFindNote`): hides the
+  cards whose text (`find` of the method: name, summary and `FIND_WORDS` of its language, lower
+  case) lacks any of the words typed. Enter chooses the method when one card is left and never
+  submits the form; Esc clears. Not shown when a transcript is translated again.
 
 ### Changed
 - `.gitignore`: `venv/` and `.venv/`.

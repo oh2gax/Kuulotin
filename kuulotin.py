@@ -221,12 +221,25 @@ def llm_title(llm, target):
     return title.get(target, "") if isinstance(title, dict) else title
 
 
+# Words by which a method is also found in the search of the start page, by its language:
+# the country, and other names of the language.
+FIND_WORDS = {
+    "ar": "Arab Arabia", "cs": "Czechia Czech Republic", "de": "Germany Deutsch", "en": "England Britain America",
+    "es": "Spain Castilian", "fa": "Iran Persian", "fi": "Finland suomi", "fr": "France", "it": "Italy",
+    "ja": "Japan", "ko": "Korea", "mn": "Mongolia", "ro": "Romania", "ru": "Russia", "so": "Somalia",
+    "sv": "Sweden svenska", "ta": "India Sri Lanka", "ug": "Xinjiang", "uk": "Ukraine", "ur": "Pakistan",
+    "yue": "Hong Kong Guangdong", "zh": "China Mandarin",
+}
+
+
 def profile_for_page(p, whisper_models, vad_models, llm_list):
     """What the start page needs to know about a method."""
     llm = p.get("llm")
     offer = p.get("whisper_offer")
     return {
         "id": p["id"], "name": p["name"], "icon": p["icon"], "summary": p["summary"],
+        # what the search of the methods looks through
+        "find": " ".join((p["name"], p["summary"], FIND_WORDS.get(p["language"], ""))).lower(),
         # a model the method offers with a tick box, if its file is there
         "offer": ({"model": offer["model"], "label": offer["label"], "hint": offer["hint"]}
                   if offer and offer["model"] in whisper_models else None),
