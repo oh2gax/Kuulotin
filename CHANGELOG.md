@@ -21,7 +21,8 @@ page are in `doc/whats_new.md`.
 - README: *Requirements* as a table of the programs and models with their sizes;
   *Installation* in five steps (system packages, graphics card, whisper.cpp and its models,
   llama.cpp with its models and `llama-server` as a user service in router mode, Kuulotin by
-  `git clone`); *Updating*, with the way from a copied folder to a clone.
+  `git clone`); *Updating*, with the way from a copied folder to a clone. Two screenshots from
+  the user guide (`doc/src/guide_img/k_done.jpg`, `k_start.jpg`) near the top.
 
 - Method key `whisper_offer` (`model`, `about`, `label`, `hint`): a Whisper model that the
   start page offers with a tick box (`#offerField`, `#offerOn`) when its file is in the models

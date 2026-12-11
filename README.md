@@ -6,12 +6,23 @@ Speech-to-text for radio recordings on a home machine: a small web page in front
 device of the machine, or let the page transcribe that device live; choose a method, and read the
 transcript and, where the method has one, the English translation. Everything runs locally.
 
+![A finished result: the steps, the player with the search field, the Chinese transcript and its English translation side by side](doc/src/guide_img/k_done.jpg)
+
+*A finished result: a shortwave news broadcast in Chinese, with the transcript and the English
+translation side by side. A click on a time plays the recording from that line.*
+
 The repository also holds the study behind it: how a Dell OptiPlex 9020 with a 6 GB graphics card
 was set up for local language models and speech recognition, and what was measured
 (`doc/OptiPlex_LLM_Whisper_Study_Log.pdf`).
 
 How to use the page is described in the user guide, `doc/Kuulotin_User_Guide.pdf`. Both documents
 can also be opened from the page itself, under *Guides*.
+
+<p align="center">
+  <img src="doc/src/guide_img/k_start.jpg" width="640" alt="The start page: where the recording comes from, the methods, and the details">
+</p>
+
+*The start page: where the recording comes from, the method, and the details of the job.*
 
 ## Methods
 
