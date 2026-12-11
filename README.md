@@ -360,6 +360,42 @@ The result is about 470 MB. Kuulotin finds it without a restart. A model of this
 no punctuation and long lines: it gives one line for each stretch of speech, so a line can be
 played from its beginning only.
 
+## A Whisper model trained on air traffic control
+
+*English HF aviation* uses the turbo model. Whisper models trained further on air traffic control
+are published, and the method offers one of them, `jlvdoorn/whisper-large-v3-atco2-asr`, with a
+tick box on the start page when its file is in the models folder. It is never used unasked: the
+model learnt its phraseology from VHF traffic at airports, and whether it hears HF traffic better
+is found by running the same recording both ways. For a fair comparison run it with plain
+`large-v3` as well, chosen under *Settings of the method*; the trained model is a `large-v3`.
+
+The model comes in the form of the Transformers library and is converted once, with the tools of
+the Uyghur section above (`~/convert-venv` and `~/whisper-openai`; make them as described there
+if they are not on the machine). Its repository lacks the file `added_tokens.json`, which the
+conversion script opens, so that file is taken from the model it was trained from:
+
+```bash
+~/convert-venv/bin/python -c "
+from huggingface_hub import snapshot_download, hf_hub_download
+d = '$HOME/whisper-large-v3-atco2'
+snapshot_download('jlvdoorn/whisper-large-v3-atco2-asr', local_dir=d, allow_patterns=['*.json', '*.safetensors'])
+hf_hub_download('openai/whisper-large-v3', 'added_tokens.json', local_dir=d)
+"
+
+systemctl --user restart llama-server      # frees main memory, which the conversion needs
+cd ~/whisper.cpp
+~/convert-venv/bin/python models/convert-h5-to-ggml.py ~/whisper-large-v3-atco2 ~/whisper-openai models
+mv models/ggml-model.bin models/ggml-large-v3-atco2.bin
+
+./build/bin/whisper-cli -m models/ggml-large-v3-atco2.bin -f samples/jfk.wav      # a first test
+rm -rf ~/whisper-large-v3-atco2            # the download, about 3.2 GB, is no longer needed
+```
+
+The result is about 3 GB. Kuulotin finds it without a restart: reload the start page, choose
+*English HF aviation* and tick *Use the Whisper model trained on air traffic control*. *Run again*
+on a result opens the start page with the settings of that run, so the same recording is run the
+other way by changing the tick. The page of each result names the Whisper model that made it.
+
 ## Settings
 
 Optional. `cp config.ini.example config.ini` and change what differs: the port, the call sign

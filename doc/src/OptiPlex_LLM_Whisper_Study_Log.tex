@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{9.8}
+\newcommand{\docversion}{9.9}
 \newcommand{\docdate}{11 December 2026}
 
 \pagestyle{fancy}
@@ -1575,6 +1575,36 @@ Both prompts carry one rule that the translating methods do not need in this str
 \textbf{State.} Both methods were tested with stand-ins for Whisper and the language model: on the start page, as an upload into both languages, and as a live session. Neither has heard a recording. The words to expect, the thresholds and the form of the tidied text are first guesses.
 \end{notebox}
 
+\textbf{One of them offered with a tick box (11 December 2026).} The author asked whether a model tuned for air traffic control would be useful for the HF traffic, and named one: \code{jlvdoorn/whisper-large-v3-atco2-asr}, the large-v3 of the Whisper-ATC work~[15], trained further on the ATCO2 recordings. Its description~[17] gives a word error rate of 17.0\,\% on its own evaluation set and 2,800 training steps at 16 clips a step, which it counts as about 100 passes over the data; the training set is then some 450 clips. The licence is Apache~2.0. A second group measured the model on data it had not seen~[18]: on ATCO2 an error rate of 0.38 against 0.79 for the plain large-v3, and on their own recordings of other accents 0.55 against 0.93. So the training helps clearly on such speech, and less the further the audio is from what the model was trained on.
+
+For HF that cuts both ways. The phraseology carries over in part: call signs, flight levels, digits spoken one by one. Position reports over the ocean, SELCAL checks and the names of the oceanic stations are not what a tower or an approach controller says. The audio does not carry over: VHF is AM with steady noise, HF is SSB with fading, static and voices off their pitch, and a few hundred clips teach a model words more than hearing. They may even cost it some of the breadth that makes Whisper cope with HF at all. For VOLMET, which is weather read clearly, nothing speaks for the model.
+
+It was therefore not made the model of the method. \emph{English HF aviation} offers it: when the file \code{ggml-large-v3-atco2.bin} is in the models folder, the start page shows the tick box \emph{Use the Whisper model trained on air traffic control}, and only a tick uses it (the method key \code{whisper_offer}; the Uyghur method's \code{whisper_prefer}, by contrast, uses its model whenever it is there). The box and the list under \emph{Settings of the method} show the same choice. \emph{Run again} on a result keeps the settings of that run, so the same recording is run the other way by changing the tick. Three runs make the comparison fair: the turbo model, which is the method's own; the plain large-v3; and the tuned one, which is a large-v3. Otherwise a gain could be the larger model's and not the training's.
+
+\textbf{Making the file.} The script \code{convert-h5-to-ggml.py} was read before the commands were written. It opens \code{vocab.json}, \code{added_tokens.json} and \code{config.json} of the model folder, and the model's repository has no \code{added_tokens.json}. The script loads that file and makes no further use of it, so the one of \code{openai/whisper-large-v3}, the model it was trained from, is fetched in its place. The tools are those of the Uyghur conversion (Section~\ref{sec:ruam}). The result is written into the models folder and not into \code{/tmp}, which may be kept in main memory.
+
+\begin{codeblock}
+\begin{Verbatim}[breakanywhere=true]
+~/convert-venv/bin/python -c "
+from huggingface_hub import snapshot_download, hf_hub_download
+d = '$HOME/whisper-large-v3-atco2'
+snapshot_download('jlvdoorn/whisper-large-v3-atco2-asr', local_dir=d, allow_patterns=['*.json', '*.safetensors'])
+hf_hub_download('openai/whisper-large-v3', 'added_tokens.json', local_dir=d)
+"
+
+systemctl --user restart llama-server      # frees main memory for the conversion
+cd ~/whisper.cpp
+~/convert-venv/bin/python models/convert-h5-to-ggml.py ~/whisper-large-v3-atco2 ~/whisper-openai models
+mv models/ggml-model.bin models/ggml-large-v3-atco2.bin
+./build/bin/whisper-cli -m models/ggml-large-v3-atco2.bin -f samples/jfk.wav
+rm -rf ~/whisper-large-v3-atco2
+\end{Verbatim}
+\end{codeblock}
+
+\begin{notebox}
+\textbf{State.} The tick box was tried on the bench with an empty file under the model's name: hidden without the file, shown with it; the box and the list following each other; a change of method and back; a recording run with the tick, its result page, \emph{Run again} and \emph{Translate again}; the Methods and Status pages. The conversion was not run: the bench cannot reach Hugging Face. The model has heard no recording here, so nothing is known yet about HF.
+\end{notebox}
+
 \subsection{A live session that keeps the text only (29 November 2026)}
 \label{sec:textonly}
 
@@ -2177,6 +2207,8 @@ From then on a change travels in two steps: \code{git add -A}, \code{git commit}
 \end{notebox}
 
 \textbf{The same afternoon on the machine.} The first publication was made at 15:43 (commit \code{1c394f8}), the copied folder on the machine was replaced by a clone, and Kuulotin started from it. The script was then run there once. It found the checkout and GitHub, named the version, noted that the folder has no \code{config.ini}, and reported that there was nothing new. What remains to be seen on the machine is an update that brings new commits, the report on a running Kuulotin, and a rollback.
+
+The update with new commits came a quarter of an hour later. Version 9.8 of this log was pushed as commit \code{9e8303e}; the script on the machine listed it with its two changed files, found nothing to check in them, asked, and updated, and Kuulotin started from the updated folder with its earlier results. Kuulotin was stopped both times, so the report on a running Kuulotin and the rollback are still unseen there.
 
 \section{Installing the tools}
 \label{sec:install}
@@ -3062,6 +3094,7 @@ Version & Date & Changes\\
 9.6 & 9 Dec 2026 & Section~\ref{sec:enout}: the button that gives a transcript to the language model again is named after what it will do.\\
 9.7 & 11 Dec 2026 & Section~\ref{sec:github}: the project prepared for publication on GitHub under the GNU GPL v3, and \code{update.sh}, which brings the machine up to date from there. Tried on the bench only.\\
 9.8 & 11 Dec 2026 & Section~\ref{sec:github}: published; the machine runs from a clone, and the script ran there once with nothing new to fetch.\\
+9.9 & 11 Dec 2026 & Section~\ref{sec:aviation}: a Whisper model trained on air traffic control is offered by \emph{English HF aviation} with a tick box, with the commands that make its file; not yet converted or heard. Section~\ref{sec:github}: the first update with a new commit ran on the machine.\\
 \bottomrule
 \end{longtable}}
 
@@ -3087,6 +3120,8 @@ Version & Date & Changes\\
 \item Wikipedia. \emph{Swedish Armed Forces radio alphabet} (the Swedish names of letters and digits). \code{en.wikipedia.org/wiki/Swedish_Armed_Forces_radio_alphabet}, read 28 November 2026.
 \item J. van Doorn, J. Sun, J. Hoekstra, P. Jonk, V. de Vries. \emph{Whisper-ATC: Open Models for Air Traffic Control Automatic Speech Recognition with Accuracy.} International Conference on Research in Air Transportation (ICRAT), 2024. \code{repository.tudelft.nl}, read 28 November 2026.
 \item Hugging Face, model descriptions of \code{jacktol/whisper-large-v3-finetuned-for-ATC} and \code{SingularityUS/ATC-whisper-turbo-v1} (word error rates as reported by their authors). \code{huggingface.co}, read 28 November 2026.
+\item Hugging Face, model description and file list of \code{jlvdoorn/whisper-large-v3-atco2-asr}, and file list of \code{openai/whisper-large-v3}. \code{huggingface.co}, read 11 December 2026.
+\item \emph{Adapting Automatic Speech Recognition for Accented Air Traffic Control Communications} (word error rates of the Whisper-ATC models on ATCO2, ATCOSIM and recordings of Southeast Asian accents). \code{arxiv.org/abs/2502.20311}, read 11 December 2026.
 \end{enumerate}}
 
 \end{document}

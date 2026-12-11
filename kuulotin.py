@@ -224,8 +224,12 @@ def llm_title(llm, target):
 def profile_for_page(p, whisper_models, vad_models, llm_list):
     """What the start page needs to know about a method."""
     llm = p.get("llm")
+    offer = p.get("whisper_offer")
     return {
         "id": p["id"], "name": p["name"], "icon": p["icon"], "summary": p["summary"],
+        # a model the method offers with a tick box, if its file is there
+        "offer": ({"model": offer["model"], "label": offer["label"], "hint": offer["hint"]}
+                  if offer and offer["model"] in whisper_models else None),
         "context_label": p["context_label"], "context_hint": p["context_hint"],
         "context_placeholder": p["context_placeholder"],
         "whisper_model": preferred_whisper(p, whisper_models), "vad_model": p["vad_model"],
@@ -714,7 +718,8 @@ def gpu_page():
 
 @app.route("/methods")
 def methods_page():
-    return render_template("methods.html", page="methods", profiles=profiles.PROFILES, cfg=cfg)
+    return render_template("methods.html", page="methods", profiles=profiles.PROFILES, cfg=cfg,
+                           whisper_models=list_models(cfg)[0])
 
 
 # ── data for the pages ─────────────────────────────────────

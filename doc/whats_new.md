@@ -4,11 +4,12 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
-## v.11122026 — Kuulotin on GitHub, with an update script
+## v.11122026 — Kuulotin on GitHub, an update script, and a model trained on air traffic control
 
 - **Updating with one command** — Kuulotin is now published on GitHub (github.com/oh2gax/Kuulotin), and an installation made with `git clone` is brought up to date with `bash update.sh`. The script shows what is new, says whether Kuulotin is in the middle of a job, asks, and then fetches the new version; `--rollback` returns to the one before. Settings and results are left alone. After an update Kuulotin is stopped and started again by hand.
 - **Installation from the beginning** — The README now lists what a machine needs and gives the steps for whisper.cpp, llama.cpp, their models and Kuulotin itself.
 - **Licence** — Kuulotin is free software under the GNU General Public License, version 3. The *About* tab names the licence and links to the source.
+- **A Whisper model trained on air traffic control** — *English HF aviation* offers the published model large-v3-atco2 with a tick box on the start page once its file is in the models folder. It is used only when ticked, so the same recording can be run with and without it; *Run again* keeps the other settings. The model learnt from VHF traffic at airports, and whether it helps on HF is for the comparison to show. The README gives the commands that make its file.
 
 ## v.09122026 — English broadcasts written out in paragraphs
 

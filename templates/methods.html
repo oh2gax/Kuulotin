@@ -14,6 +14,7 @@
         <table class="kv">
             <tr><td>Audio</td><td>16 kHz mono{% if p.audio_filter %}, filter <span style="font-family:Consolas,monospace">{{ p.audio_filter }}</span>{% else %}, plain conversion{% endif %}</td></tr>
             <tr><td>Whisper model</td><td>{{ p.whisper_model }}, language {{ 'detected by Whisper, or chosen from its list' if p.language == 'auto' else p.language }}</td></tr>
+            {% if p.whisper_offer %}<tr><td>Offered as well</td><td>{{ p.whisper_offer.model }}: {{ p.whisper_offer.about }}. {% if p.whisper_offer.model in whisper_models %}Installed: the start page has a tick box for it.{% else %}Not installed; the README describes how to make its file.{% endif %}</td></tr>{% endif %}
             <tr><td>Look-back (-mc)</td><td>{{ p.max_context }} tokens</td></tr>
             <tr><td>Speech detection</td><td>{{ p.vad_model }}, threshold {{ '%.2f' | format(p.vad_threshold) }}, segments of at most {{ p.vad_max_speech_s }} s, silence {{ p.vad_min_silence_ms }} ms, padding {{ p.vad_speech_pad_ms }} ms</td></tr>
             <tr><td>Words to expect</td><td>{{ p.prompt or 'none' }}</td></tr>

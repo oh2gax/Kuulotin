@@ -12,6 +12,9 @@ Settings of a method
                       detects it, and {language} in the prompt of the language model stands
                       for the name of the language found
   whisper_model       file models/ggml-<name>.bin in the whisper.cpp folder
+  whisper_prefer      models used in its place when their file is there (optional)
+  whisper_offer       a model the start page offers with a tick box when its file is there;
+                      it is never used unasked (optional): model, about, label, hint
   audio_filter        ffmpeg filter chain used when the audio is made 16 kHz mono
                       ("" = plain conversion)
   max_context         whisper -mc: tokens of its own earlier text Whisper may look at
@@ -1752,12 +1755,24 @@ PROFILES = [
                    "Gander and Iceland. English transcript, then each transmission written out "
                    "plainly. For your own listening; its content is not to be published.",
         "tested": "The settings of the amateur SSB methods (plain conversion, turbo model, "
-                  "threshold 0.30, look-back 64). A Whisper model trained on air traffic "
-                  "control can be chosen under Settings of the method once it is in the models "
-                  "folder.",
+                  "threshold 0.30, look-back 64). The start page offers the Whisper model "
+                  "large-v3-atco2, trained on air traffic control, once its file is in the "
+                  "models folder; it is used only when ticked.",
         "language": "en",
         "transcript_title": "English transcript",
         "whisper_model": "large-v3-turbo",
+        # A published Whisper large-v3 trained further on air traffic control (the ATCO2 recordings:
+        # VHF traffic at airports). Offered when the file is there, for comparing on the same
+        # recording; whether it helps on HF is not known, so it is never used unasked.
+        "whisper_offer": {
+            "model": "large-v3-atco2",
+            "about": "Whisper large-v3 trained further on air traffic control",
+            "label": "Use the Whisper model trained on air traffic control",
+            "hint": "large-v3-atco2 in place of large-v3-turbo. It learnt the phraseology from VHF "
+                    "traffic at airports, not from HF. Run the same recording with and without it "
+                    "to see which hears your traffic better; Run again on a result keeps the "
+                    "other settings.",
+        },
         "audio_filter": "",
         "max_context": 64,
         "vad_model": "silero-v6.2.0",

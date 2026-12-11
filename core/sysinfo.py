@@ -200,6 +200,9 @@ def whisper_models(cfg):
         used_vad[p["vad_model"]] = used_vad.get(p["vad_model"], 0) + 1
         for name in p.get("whisper_prefer", []):
             prefer[name] = prefer.get(name, 0) + 1
+        offer = p.get("whisper_offer")
+        if offer:                         # offered with a tick box when its file is there
+            prefer[offer["model"]] = prefer.get(offer["model"], 0) + 1
     rows, have = [], set()
     try:
         names = sorted(os.listdir(cfg.models_dir))

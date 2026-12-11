@@ -23,6 +23,16 @@ page are in `doc/whats_new.md`.
   llama.cpp with its models and `llama-server` as a user service in router mode, Kuulotin by
   `git clone`); *Updating*, with the way from a copied folder to a clone.
 
+- Method key `whisper_offer` (`model`, `about`, `label`, `hint`): a Whisper model that the
+  start page offers with a tick box (`#offerField`, `#offerOn`) when its file is in the models
+  folder. The box sets the list *Whisper model* under *Settings of the method* and follows it;
+  the model is never chosen by itself. The Methods page has a row *Offered as well* that says
+  whether the file is installed, and the Status page counts the method for the model.
+- Method `en_hf_air` offers `large-v3-atco2` (`jlvdoorn/whisper-large-v3-atco2-asr`, converted
+  to `ggml-large-v3-atco2.bin`). README section *A Whisper model trained on air traffic
+  control* with the conversion, including `added_tokens.json` from `openai/whisper-large-v3`,
+  which the model's repository lacks.
+
 ### Changed
 - `.gitignore`: `venv/` and `.venv/`.
 

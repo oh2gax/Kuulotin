@@ -381,6 +381,13 @@ const RT = (function () {
             $('llmOn').checked = only ? true : keep ? !!reuseSettings.llm_on : p.llm_on;
             $('llmOn').disabled = !!only;                // a transcript translated again: there is nothing else to do
             setSelect('whisperModel', keep ? reuseSettings.whisper_model : p.whisper_model);
+            // A model the method offers with a tick box (its file is installed). The box and the list
+            // under "Settings of the method" show the same choice.
+            const offer = only ? null : p.offer;
+            $('offerField').hidden = !offer;
+            $('offerLbl').textContent = offer ? offer.label : '';
+            $('offerHint').textContent = offer ? offer.hint : '';
+            $('offerOn').checked = !!offer && $('whisperModel').value === offer.model;
             setSelect('vadModel', keep ? reuseSettings.vad_model : p.vad_model);
             $('vadThreshold').value = Number(keep ? reuseSettings.vad_threshold : p.vad_threshold).toFixed(2);
             $('prompt').value = keep ? reuseSettings.prompt : p.prompt;
@@ -392,6 +399,14 @@ const RT = (function () {
             first = false;
         }
         radios.forEach(r => r.addEventListener('change', apply));
+        $('offerOn').addEventListener('change', () => {
+            const p = byId[document.querySelector('input[name=profile]:checked').value];
+            if (p.offer) setSelect('whisperModel', $('offerOn').checked ? p.offer.model : p.whisper_model);
+        });
+        $('whisperModel').addEventListener('change', () => {
+            const p = byId[document.querySelector('input[name=profile]:checked').value];
+            $('offerOn').checked = !!p.offer && $('whisperModel').value === p.offer.model;
+        });
         apply();
 
         const input = $('recording'), drop = $('drop');
