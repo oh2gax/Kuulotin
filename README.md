@@ -56,6 +56,7 @@ can also be opened from the page itself, under *Guides*.
 | Any language SSB | large-v3, `-l auto`, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish from the language Whisper detected |
 | English HF aviation | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | each transmission written out plainly, in English or Finnish |
 | English VOLMET (HF) | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.30, 20 s limit | the reports tidied, one line per airport, in English or Finnish |
+| Russian utility SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish that knows the procedure words, call signs, aviation and weather terms |
 
 The Finnish and Chinese settings come from the study log. The Russian, Swedish, Italian and
 English amateur methods start from the Finnish settings, the Russian, Ukrainian, Romanian, Czech,
@@ -95,6 +96,11 @@ piece is detected on its own until two pieces agree; from then on Whisper is tol
 *Any language SSB* does the same for utility traffic on SSB (aviation, ships, military and
 others) with the settings of the amateur methods; its translation keeps call signs, code words
 and groups of letters or numbers as they are.
+*Russian utility SSB* is for the same kinds of traffic when the language is known to be
+Russian: aircraft and ground stations, ships, military nets and weather broadcasts for
+aircraft. Its translation knows the words of procedure, writes call signs and code words in
+Latin letters by their sound without translating them, and gives weather values as figures
+with their units.
 
 A recording comes in one of three ways:
 

@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{9.9}
+\newcommand{\docversion}{10.0}
 \newcommand{\docdate}{11 December 2026}
 
 \pagestyle{fancy}
@@ -2210,6 +2210,42 @@ From then on a change travels in two steps: \code{git add -A}, \code{git commit}
 
 The update with new commits came a quarter of an hour later. Version 9.8 of this log was pushed as commit \code{9e8303e}; the script on the machine listed it with its two changed files, found nothing to check in them, asked, and updated, and Kuulotin started from the updated folder with its earlier results. Kuulotin was stopped both times, so the report on a running Kuulotin and the rollback are still unseen there.
 
+\subsection{A method for utility traffic in Russian (11 December 2026)}
+\label{sec:ruutil}
+
+The author asked for Russian on SSB in general: it may be aviation, military, ships, or a Russian weather broadcast for aircraft. \emph{Any language SSB} can already take such a recording, but it leaves the language to Whisper, which is unreliable on transmissions of a few words, and its translation knows nothing particular about Russian. \emph{Russian amateur SSB} knows the language but is written for amateurs: signal reports, Q codes, 73. The new method, \emph{Russian utility SSB} (\code{ru_util}), takes the settings of the one and the purpose of the other.
+
+\textbf{Whisper.} As in the other SSB methods with a fixed language: the turbo model, the audio as the receiver delivers it, Silero 6.2.0 at 0.30 with segments of at most 20\,s, a look-back of 64 tokens, and the language given as Russian. The larger model can be chosen under \emph{Settings of the method}.
+
+\textbf{The words to expect, and how many of them Whisper sees.} The list holds words of procedure, aviation, weather and shipping, and no call sign and no figure, since Whisper tends to work a prompt back into noise. A first draft had 42 words. Before it was kept, the source of whisper.cpp was read for what happens to a prompt. Without the option \opt{-{}-carry-initial-prompt}, the prompt is put where the text of the previous window goes, and of that the decoder is given at most as many tokens as the look-back allows, less one for a marker. With \opt{-mc 64} that is the last 63 tokens of the prompt at the start of a recording, and from then on the prompt gives way to the text that was actually heard. With \opt{-mc 0} nothing is given at all, which is the dropped prompt of Section~\ref{sec:finnish}. Counted with Whisper's own vocabulary, the draft had 134 tokens, so more than half of it would never have reached the model. The list was cut to 57 tokens:
+
+\begin{codeblock}
+\begin{Verbatim}
+Приём, вас понял, как слышите. Борт, эшелон, расчётное время. Ветер, видимость,
+облачность, давление. Судно, широта, долгота, узлов. Конец связи.
+\end{Verbatim}
+\end{codeblock}
+
+The same count says something about two older methods, which were left as they are. The list of \emph{English HF aviation} has 82 tokens, so its first 19, the name of a station and the start of a position report, are not seen. \emph{English VOLMET} runs with \opt{-mc 0}, so its list is not used at all. Both are open points: either shorter lists, or the option that carries the prompt through the whole recording, which with \opt{-mc 0} would still give nothing.
+
+\textbf{The translation.} The instructions follow those of \emph{Any language SSB} and add what is particular to Russian traffic:
+
+\begin{itemize}
+\item \textbf{Procedure.} \ru{Приём} at the end of a transmission is \emph{over}; \ru{понял}, \ru{вас понял}, \ru{принял} is \emph{roger}; \ru{как слышите} is \emph{how do you read}; \ru{конец связи} is \emph{out}; \ru{я} before a name is \emph{this is}.
+\item \textbf{Call signs and code words.} A station is often called by a word, or a word and a number, and a message may be groups of digits. Such a word is not translated and not explained: it is written in Latin letters by its sound, and every group of digits is kept in its grouping. This is the rule of \emph{Any language SSB} with one change. There a code word stays exactly as it is, which in a translation from Russian would leave Cyrillic words in an English text.
+\item \textbf{Spelling names.} In the call signs of ships the names stand for Latin letters, as among amateurs: \ru{Ульяна Борис Анна Фёдор} is UBAF. Where it is not sure that a run of names is a call sign, the names stay.
+\item \textbf{Figures.} Digits said as \ru{единица, двойка, тройка}; \ru{полсотни} for 50. Times, positions, heights, courses and speeds are written as figures with the unit that was said.
+\item \textbf{Aviation.} \ru{Борт} with a number is an aircraft called by that number, \ru{эшелон} is flight level, \ru{расчётное время} is estimated time. Heights in metres stay in metres.
+\item \textbf{Weather reports.} Wind in degrees and metres per second, visibility, pressure with its unit, and the four amounts of cloud (\ru{незначительная}, \ru{рассеянная}, \ru{значительная}, \ru{сплошная} for few, scattered, broken, overcast). As in the English VOLMET method, a value that would be usual is never filled in.
+\item \textbf{Ships.} Names of ships by their sound, places in their usual form, positions as figures, \ru{узлов} as knots, and \ru{баллов} as a scale: wind force or sea state.
+\end{itemize}
+
+A short form of the same is the hint for the translation during a live session. The method does not tidy a weather broadcast into one line per airport, as \emph{English VOLMET} does: it has to serve four kinds of traffic, and a translation line by line is the form that fits them all.
+
+\begin{notebox}
+\textbf{State.} The method was run on the bench with stand-ins for Whisper and the language model, into English and into Finnish: the start page, the settings that reach Whisper, the heading of the answer. It has heard no Russian utility traffic. The phraseology in the instructions is general knowledge of Russian radio procedure and of the form of Russian weather reports, not taken from recordings, so the first real recordings will show what is missing or wrong. What whisper.cpp does with a prompt was read from its current source; the build on the machine is some weeks older and was not checked against it.
+\end{notebox}
+
 \section{Installing the tools}
 \label{sec:install}
 
@@ -3095,6 +3131,7 @@ Version & Date & Changes\\
 9.7 & 11 Dec 2026 & Section~\ref{sec:github}: the project prepared for publication on GitHub under the GNU GPL v3, and \code{update.sh}, which brings the machine up to date from there. Tried on the bench only.\\
 9.8 & 11 Dec 2026 & Section~\ref{sec:github}: published; the machine runs from a clone, and the script ran there once with nothing new to fetch.\\
 9.9 & 11 Dec 2026 & Section~\ref{sec:aviation}: a Whisper model trained on air traffic control is offered by \emph{English HF aviation} with a tick box, with the commands that make its file; not yet converted or heard. Section~\ref{sec:github}: the first update with a new commit ran on the machine.\\
+10.0 & 11 Dec 2026 & Section~\ref{sec:ruutil}: the method \emph{Russian utility SSB} for aviation, military, ships and weather broadcasts in Russian; how much of a prompt whisper.cpp uses with a look-back, and what that means for three lists of words. Not yet heard a recording.\\
 \bottomrule
 \end{longtable}}
 

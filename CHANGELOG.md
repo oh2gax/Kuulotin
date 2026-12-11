@@ -33,6 +33,11 @@ page are in `doc/whats_new.md`.
   to `ggml-large-v3-atco2.bin`). README section *A Whisper model trained on air traffic
   control* with the conversion, including `added_tokens.json` from `openai/whisper-large-v3`,
   which the model's repository lacks.
+- Method `ru_util` (*Russian utility SSB*): `-l ru`, `large-v3-turbo`, `-mc 64`, Silero 6.2.0 at
+  0.30 with a 20 s limit, plain conversion; a list of words to expect of 57 Whisper tokens, short
+  enough to be used whole with a look-back of 64; translation into English or Finnish with rules
+  for procedure words, call signs and code words (Latin letters by sound, never translated),
+  spelling names, digits, aviation, weather reports and ships; a hint for the live translation.
 
 ### Changed
 - `.gitignore`: `venv/` and `.venv/`.

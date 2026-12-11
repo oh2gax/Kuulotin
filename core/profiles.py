@@ -1897,6 +1897,119 @@ PROFILES = [
             ),
         },
     },
+    {
+        "id": "ru_util",
+        "icon": "\U0001F4F6",
+        "name": "Russian utility SSB",
+        "summary": "Utility traffic in Russian on SSB: aircraft and ground stations, ships, military "
+                   "nets, and weather broadcasts for aircraft (VOLMET). Russian transcript, then a "
+                   "translation into English or Finnish. For your own listening; its content is not "
+                   "to be published.",
+        "tested": "The settings of the amateur SSB methods (plain conversion, turbo model, "
+                  "threshold 0.30, look-back 64), with Russian words of radio procedure, aviation, "
+                  "shipping and weather to expect. The larger model large-v3 can be chosen under "
+                  "Settings of the method.",
+        "language": "ru",
+        "transcript_title": "Russian transcript",
+        "whisper_model": "large-v3-turbo",
+        "audio_filter": "",
+        "max_context": 64,
+        "vad_model": "silero-v6.2.0",
+        "vad_threshold": 0.30,
+        "vad_max_speech_s": 20,
+        "vad_min_silence_ms": 500,
+        "vad_speech_pad_ms": 300,
+        # Words to expect only: no call sign and no figures, which Whisper would work back into
+        # noise. 57 tokens of Whisper: with a look-back of 64, whisper.cpp uses the last 63 at most.
+        "prompt": "Приём, вас понял, как слышите. Борт, эшелон, расчётное время. Ветер, видимость, "
+                  "облачность, давление. Судно, широта, долгота, узлов. Конец связи.",
+        "context_label": "Context for the translation",
+        "context_hint": "Frequency and sideband, date and time, and what kind of station you think "
+                        "it is: aircraft, ships, military, a weather broadcast. The language model "
+                        "uses this when a word is unclear.",
+        "context_placeholder": "Russian voice traffic on 8850 kHz USB, 11 December 2026 at 17:30 UTC, "
+                               "sounds like aircraft and a ground station",
+        "context_default": "Russian voice traffic of utility stations on shortwave SSB: aviation, "
+                           "ships, military or a weather broadcast.",
+        "drop_patterns": [
+            r"Субтитры (сделал|создавал|делал|подогнал)",
+            r"Редактор субтитров",
+            r"Продолжение следует",
+        ],
+        "llm": {
+            "label": "Translate into",
+            "targets": ["en", "fi"],
+            "live_model": SMALL,
+            "live_hint": ("It is two-way radio traffic of a utility station in Russian: aircraft, ships, military, "
+                          "or a weather broadcast for aircraft. 'Приём' at the end of a transmission means 'over'; "
+                          "'понял' or 'принял' means 'roger'; 'я' before a name means 'this is'. A call sign or code "
+                          "word is not translated: write it in Latin letters by its sound (Гранит is Granit) and "
+                          "keep groups of digits exactly. 'Эшелон' is flight level; 'борт' with a number is an "
+                          "aircraft called by that number. Weather values are written as figures with their units "
+                          "(wind in degrees and m/s); cloud amounts: незначительная = few, рассеянная = scattered, "
+                          "значительная = broken, сплошная = overcast. Write [?] for a line that makes no sense."),
+            "default_on": True,
+            "model": GEMMA,
+            "thinking": False,
+            "part_tokens": 1200,
+            "headings": ["{target} translation"],
+            "prompt": (
+                "Context: {context}\n"
+                "The text below is an automatic speech-recognition transcript of Russian radio speech "
+                "on shortwave SSB. It is traffic of utility stations: aircraft and ground stations, "
+                "ships and coast stations, military nets, or a weather broadcast for aircraft "
+                "(VOLMET). The transmissions are short and formal, reception was noisy, and some "
+                "words are misheard.\n\n"
+                "Translate it into {target}, one line per line of the transcript. Mark unclear parts "
+                "with [?]. Do not add anything that is not in the text.\n\n"
+                "Conventions of this traffic:\n"
+                "- Words of procedure are translated by their meaning: 'приём' at the end of a "
+                "transmission is 'over'; 'понял', 'вас понял', 'принял' or 'принято' is 'roger'; 'как "
+                "слышите' is 'how do you read'; 'на приёме' is 'standing by'; 'повторите' is 'say "
+                "again'; 'подтвердите' is 'confirm'; 'конец связи' or 'до связи' is 'out'; 'я' before a "
+                "name, as in 'я Гранит', is 'this is'.\n"
+                "- Call signs and code words. A station is often called by a word, or by a word and a "
+                "number, and a message may consist of groups of digits or letters. Do not translate "
+                "such a word and do not guess what it stands for: write it in Latin letters by its "
+                "sound ('Гранит' is Granit, 'Берёза 25' is Beryoza 25) and keep every group of digits "
+                "exactly, in the same grouping.\n"
+                "- Letters spelled with names. In call signs of ships and stations the names stand for "
+                "Latin letters: Анна = A, Борис = B, Василий = W, Григорий = G, Дмитрий = D, Елена = E, "
+                "Женя = V, Зинаида = Z, Иван = I, Иван краткий = J, Константин = K, Леонид = L, "
+                "Михаил = M, Николай = N, Ольга = O, Павел = P, Роман = R, Семён = S, Татьяна = T, "
+                "Ульяна = U, Фёдор = F, Харитон = H, Цапля = C, Щука = Q, мягкий знак = X, Еры = Y. When a "
+                "run of such names and digits forms a call sign, write it in Latin letters and digits "
+                "('Ульяна Борис Анна Фёдор' is UBAF). If you are not sure that it is a call sign, keep "
+                "the names as they are.\n"
+                "- Numbers are written as figures. Digits may be said as 'единица, двойка, тройка, "
+                "четвёрка, пятёрка, шестёрка, семёрка, восьмёрка, девятка, ноль'; 'полсотни' is 50, so "
+                "'полсотни два' is 52. Write times, frequencies, positions, heights, courses and speeds "
+                "as figures with their units, as they are said.\n"
+                "- Aviation. 'Борт' with a number is an aircraft called by that number ('борт 85123' "
+                "is aircraft 85123); 'эшелон' is flight level; 'расчётное время' is estimated time; "
+                "'взлёт разрешаю' is cleared for take-off and 'посадку разрешаю' cleared to land. "
+                "Heights are often given in metres: keep the unit that is said.\n"
+                "- Weather reports. Write each value as a figure with its unit: wind in degrees and "
+                "metres per second ('ветер 240 градусов 5, порывы 9' is wind 240 degrees 5 m/s, gusts "
+                "9 m/s), visibility in metres or kilometres, pressure with the unit that is said "
+                "(гектопаскалей = hPa, миллиметров = mmHg). Cloud amounts: 'незначительная' is few, "
+                "'рассеянная' scattered, 'значительная' broken, 'сплошная' overcast, followed by the "
+                "height of the base ('нижняя граница'). 'Без изменений' or 'без существенных изменений' "
+                "is no significant change, 'временами' is temporarily. Never fill in a value that "
+                "would be usual or likely.\n"
+                "- Ships. Names of ships are written in Latin letters by their sound, and places in "
+                "their usual {target} form (Мурманск is Murmansk). 'Северной широты' and 'восточной "
+                "долготы' are latitude north and longitude east; 'узлов' is knots. 'Баллов' counts on "
+                "a scale: 'ветер 5 баллов' is wind force 5, 'море 3 балла' is sea state 3.\n\n"
+                "If the text is clearly not Russian, or is so broken that it has no meaning, do not "
+                "invent a translation: say so in one sentence under the heading, and translate only "
+                "the parts that can be read.\n\n"
+                "Plain text only: no bold marks, no tables, no numbering.\n\n"
+                "Use exactly this heading on its own line: '## {target} translation'.\n\n"
+                "{text}"
+            ),
+        },
+    },
 ]
 
 BY_ID = {p["id"]: p for p in PROFILES}
