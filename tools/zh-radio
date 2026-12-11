@@ -1,0 +1,62 @@
+#!/bin/bash
+# Usage: zh-radio recording.wav "context description" [vad-model]
+#   vad-model is optional, default silero-v6.2.0. Example: silero-v5.1.2
+#   With another model the results get its name, e.g. <name>_silero-v5.1.2_zh.txt,
+#   so runs with two models can be compared side by side.
+set -e
+IN="$1"
+CONTEXT="${2:-Chinese shortwave radio broadcast.}"
+BASE="${IN%.*}"
+W=~/whisper.cpp
+DEFAULT_VAD="silero-v6.2.0"
+VAD="${3:-$DEFAULT_VAD}"
+VADFILE="$W/models/ggml-${VAD}.bin"
+
+if [ -z "$IN" ]; then
+  echo "Usage: zh-radio recording.wav \"context description\" [vad-model]" >&2
+  exit 1
+fi
+if [ ! -f "$VADFILE" ]; then
+  echo "VAD model not found: $VADFILE" >&2
+  echo "Download it with: bash $W/models/download-vad-model.sh $VAD" >&2
+  exit 1
+fi
+
+# Results of a non-default VAD model get the model name in the file name
+OUT="$BASE"
+if [ "$VAD" != "$DEFAULT_VAD" ]; then
+  OUT="${BASE}_${VAD}"
+fi
+echo "VAD model: $VAD   results: ${OUT}_zh.txt, ${OUT}_en.txt"
+
+# Free the GPU: the LLM from the previous run may still be loaded
+systemctl --user restart llama-server
+sleep 3
+
+# 1. Clean up the audio
+ffmpeg -y -loglevel error -i "$IN" -af "highpass=f=100,lowpass=f=5000,dynaudnorm" \
+  -ar 16000 -ac 1 -c:a pcm_s16le "${BASE}_16k.wav"
+
+# 2. Transcribe the Chinese
+"$W/build/bin/whisper-cli" -m "$W/models/ggml-large-v3.bin" -f "${BASE}_16k.wav" -l zh -mc 0 \
+  --vad -vm "$VADFILE" -vt 0.35 -vmsd 20 -vsd 500 -vp 300 \
+  -np -otxt -of "${OUT}_zh"
+
+# 3. Correct and translate with the LLM
+python3 - "${OUT}_zh.txt" "${OUT}_en.txt" "$CONTEXT" << 'PY'
+import json, sys, urllib.request
+src, dst, context = sys.argv[1], sys.argv[2], sys.argv[3]
+text = open(src, encoding="utf-8").read()
+prompt = (f"Context: {context}\n"
+    "The text below is an automatic speech-recognition transcript in Chinese. "
+    "Many errors are homophones (words that sound alike). "
+    "First list the corrections you make, marking each as CERTAIN or GUESS. "
+    "Then give a full English translation. Mark unclear parts with [?].\n\n" + text)
+req = {"model": "unsloth/gemma-4-26B-A4B-it-GGUF:Q4_K_XL",
+       "messages": [{"role": "user", "content": prompt}]}
+r = urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions",
+        data=json.dumps(req).encode(), headers={"Content-Type": "application/json"})
+out = json.load(urllib.request.urlopen(r, timeout=3600))["choices"][0]["message"]["content"]
+open(dst, "w", encoding="utf-8").write(out)
+print("\n===== ENGLISH =====\n" + out)
+PY

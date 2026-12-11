@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Graphics card{% endblock %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">Graphics card</span>
+    <span class="view-sub" id="gpuName">Temperature and power, recorded as long as Kuulotin runs</span>
+</div>
+<div class="page">
+    <div class="filter-row" role="group" aria-label="Time span shown">
+        <button class="quick-btn seg on" type="button" data-hours="1">Last hour</button>
+        <button class="quick-btn seg" type="button" data-hours="6">6 hours</button>
+        <button class="quick-btn seg" type="button" data-hours="24">24 hours</button>
+        <span class="spacer"></span>
+        <a class="quick-btn" id="gpuDownload" href="/api/gpu.csv?hours=1">Samples as CSV</a>
+    </div>
+    <div id="gpuMessage"></div>
+    <div class="tiles" id="gpuNow"></div>
+    <div class="card">
+        <div id="gpuCharts"></div>
+        <div class="hint" id="gpuNote"></div>
+    </div>
+    <div class="card flush">
+        <table class="htbl" id="gpuJobs">
+            <thead><tr><th>Job in this time</th><th>Method</th><th>Started</th><th class="num">Length</th><th class="num">Highest temperature</th><th class="num">Highest power</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <div class="no-data" id="gpuNoJobs" hidden>No job ran in this time.</div>
+    </div>
+    {% if interval == 0 %}<div class="box warn"><strong>The watch is switched off</strong>interval_s under [gpu] in config.ini is 0.</div>{% endif %}
+</div>
+{% endblock %}
+{% block script %}
+<script>RT.initGpu();</script>
+{% endblock %}

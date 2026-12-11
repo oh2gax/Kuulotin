@@ -1,0 +1,591 @@
+\documentclass[10pt,a4paper]{article}
+% Kuulotin user guide. Built with:  pdflatex kuulotin_user_guide.tex  (three times, for the contents)
+% The screenshots are in guide_img/. The look follows the WSPR Logger user guide.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.0cm,top=2.3cm,bottom=2.2cm,headsep=0.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{textcomp}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{0369A1}
+\definecolor{boxbg}{HTML}{F1F6FA}
+\definecolor{warnbg}{HTML}{FFF7E8}
+\definecolor{warn}{HTML}{B45309}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false}
+\setlist{itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{tocdepth}{2}
+% Version and date of this guide. The Guides window of the page reads these two lines.
+\newcommand{\docversion}{6.2}
+\newcommand{\docdate}{11 December 2026}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Kuulotin --- how to use the web page}
+\fancyhead[R]{\small\itshape User guide, version \docversion{} --- \docdate}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\hypersetup{pdftitle={Kuulotin - User guide},pdfauthor={Otso Laakso, OH2GAX}}
+
+\newcommand{\ui}[1]{\textsf{\small #1}}            % a word on the screen: button, tab, card title
+\newcommand{\lead}[1]{\textbf{#1}\enspace}           % run-in paragraph head
+\newcommand{\fig}[3]{\begin{figure}[H]\centering\includegraphics[width=#2\textwidth]{guide_img/#1}\caption{#3}\end{figure}}
+\newcommand{\infobox}[2]{\par\smallskip\noindent\fcolorbox{accent!60}{boxbg}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\small
+  \textbf{#1}\enspace #2\end{minipage}}\par\smallskip}
+\newcommand{\warnbox}[2]{\par\smallskip\noindent\fcolorbox{warn!60}{warnbg}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\small
+  \textbf{#1}\enspace #2\end{minipage}}\par\smallskip}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small Kuulotin project \quad$\cdot$\quad User guide, version \docversion{} \quad$\cdot$\quad \docdate}\par\vspace{10pt}
+{\LARGE\bfseries Kuulotin}\par\vspace{5pt}
+{\large\bfseries How to use the web page:\\ from a radio recording to a transcript and a translation}\par\vspace{8pt}
+{\normalsize Otso Laakso (OH2GAX)}\par
+{\small southern Finland \quad$\cdot$\quad \url{https://github.com/oh2gax}}
+\end{center}
+\vspace{2pt}
+
+\infobox{In short.}{Kuulotin turns radio speech into text on a computer at home. You give it audio from a receiver, it writes down what was said, and a language model can translate the text. It is one web page in front of three programs that do the work: \texttt{ffmpeg} cleans the audio, Whisper (\texttt{whisper.cpp}) recognises the speech, and a local language model (\texttt{llama.cpp}) corrects and translates. The page offers:
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{three ways to bring the audio} --- upload a recording, record from a sound device of the machine, or transcribe that device live (Section~\ref{sec:new});
+\item \textbf{a method for each kind of traffic} --- 28 so far, from amateur SSB in five languages and shortwave broadcasts in nineteen to the weather and position reports of aviation on HF, each with its own settings (Section~\ref{sec:method});
+\item \textbf{a result you can check} --- the transcript line by line, each line playable against the recording, with the translation beside it and a record of how it was made (Section~\ref{sec:result});
+\item \textbf{a list of all results with a search in their texts, an archive for results whose audio is no longer needed, the settings of every method, a watch on the graphics card, and a status page for disk space, models and versions} (Sections~\ref{sec:results}--\ref{sec:status}).
+\end{itemize}
+Nothing leaves the home network: no recording and no text is sent to a service. Section~\ref{sec:tips} collects what helps to get a good result, and Section~\ref{sec:limits} says what the page cannot do.}
+
+\infobox{About the figures.}{The figures are screenshots of a test installation of versions v.28112026 to v.07122026. The sizes, versions and folders on the \ui{Status} page (Figures~\ref{fig:status} and~\ref{fig:statusmodels}) are those of that installation. The Chinese transcript and its English translation in Figures~\ref{fig:working} and~\ref{fig:done} are a real result: a recording of the evening news of China National Radio on 12\,044\,kHz, made on 27 November 2026. In the test installation that text was played back by stand-ins for the programs, so the times of the lines, the durations of the steps, the levels and the values of the graphics card in the figures are those of the test, not measurements. That result was made before the form of the answer was fixed (version 1.1 of this guide): its corrections carry a third mark, where the method now asks for two marks only.}
+
+{\small\tableofcontents}
+
+\newpage
+\section{Kuulotin in a nutshell}\label{sec:nutshell}
+
+\subsection{From the radio to the text}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 7mm, every node/.style={font=\small}, box/.style={draw=accent, fill=boxbg, rounded corners=2pt, align=center, inner sep=4pt, minimum height=11mm},
+  arr/.style={-{Stealth[length=2.2mm]}, accent, thick}]
+\node[box] (rx) {Receiver:\\file or Line-In};
+\node[box, right=of rx] (ff) {\texttt{ffmpeg}:\\16\,kHz mono, filter};
+\node[box, right=of ff] (wh) {Whisper:\\speech to text};
+\node[box, right=of wh] (lm) {Language model:\\corrections, translation};
+\node[box, right=of lm] (br) {Your browser:\\the result page};
+\node[box, below=of wh] (vad) {Speech detection:\\skips the silence};
+\node[box, below=of lm, xshift=14mm] (st) {Results folder:\\audio, text, record};
+\draw[arr] (rx) -- (ff); \draw[arr] (ff) -- (wh); \draw[arr] (wh) -- (lm); \draw[arr] (lm) -- (br);
+\draw[arr] (vad) -- (wh); \draw[arr, <->] (lm) -- (st);
+\end{tikzpicture}
+\caption{The way of a recording. Every box runs on the same machine; the browser can be on any computer of the home network.}
+\end{figure}
+
+\lead{Three steps for every recording.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Preparing the audio.} \texttt{ffmpeg} converts the recording to the form Whisper wants (16\,kHz, one channel) and applies the filter of the method. The SSB methods have none, because the receiver has already narrowed the audio; the AM broadcast methods keep 100 to 5\,000\,Hz and level out loud and quiet passages.
+\item \textbf{Transcribing.} A \emph{speech detection} model (Silero VAD) finds the stretches that contain speech, and Whisper writes them down, line by line with times. Skipping the silence matters: left alone with noise, Whisper tends to invent text.
+\item \textbf{Translating} (optional). The transcript goes to a language model on the same machine, which translates it and, for Chinese, first lists the words it believes Whisper misheard.
+\end{enumerate}
+
+\lead{One graphics card, one job at a time.} Whisper and the language model both need the graphics card, and on a card with little memory they do not fit together. Kuulotin therefore works through the jobs one after another: before Whisper starts it has the language model unloaded, and for the translation the language model is loaded again. A second upload simply waits for its turn. Recording from a sound device needs no graphics card and can run while another job is transcribed.
+
+\lead{The machine and your browser.} Kuulotin runs on the machine that has the graphics card, and you use it from any browser in the home network, at the address of that machine with the port 8090, for example \texttt{http://192.168.1.20:8090}. The sound devices on the page are those of that machine, not of the computer you sit at.
+
+\infobox{Words used in this guide.}{\textbf{Recording}: the audio of one job, uploaded or recorded. \textbf{Method}: a set of settings for one kind of traffic. \textbf{Transcript}: the text in the language that was spoken. \textbf{Line}: one stretch of speech with its start time. \textbf{Whisper}: the speech recognition model; \emph{large-v3} is the accurate one, \emph{large-v3-turbo} the fast one. \textbf{Speech detection} (VAD): the model that decides where speech is. \textbf{Language model}: the model that translates. \textbf{Thinking}: reasoning the language model does before it answers. \textbf{Live session}: transcription while the audio comes in.}
+
+\section{The page at a glance}\label{sec:page}
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.25\textwidth}\centering\includegraphics[width=\textwidth]{guide_img/k_sidebar.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.71\textwidth}\small
+\lead{The menu (left pane).} From the top:
+\begin{itemize}[leftmargin=1.1em]
+\item the \textbf{title}, the call sign of the station and \ui{What's new} with the version label (highlighted until you have opened the notes of a new version);
+\item the \textbf{theme button}: it cycles Auto, Dark and Light; Auto follows your computer;
+\item the \textbf{status line}: \ui{Ready}, or what the machine is doing (\ui{Preparing the audio}, \ui{Transcribing}, \ui{Translating}, \ui{Live transcription}, \ui{Recording});
+\item the \textbf{pages}: New transcription, Results, Archive, Methods, Graphics card, Status, and Guides;
+\item \textbf{Working on}, \textbf{Recording} and \textbf{Waiting}: the job in work (a link to its result page), the recording that runs, and how many jobs wait for their turn;
+\item \textbf{Programs}: a green dot for each thing Kuulotin needs. \ui{whisper.cpp}, \ui{ffmpeg} and \ui{arecord} must be \emph{found}, \ui{llama-server} must \emph{answer}, \ui{graphics card} shows its temperature, and \ui{sound input} shows the socket and gain of the sound device used last (Section~\ref{sec:record});
+\item \textbf{All results}: how many recordings are kept, how many minutes of audio they hold, how many results are archived (Section~\ref{sec:archive}), and the free disk space where the results are kept. That last figure turns amber when little space is left.
+\end{itemize}
+A red dot under \ui{Programs} names the part that needs attention before a job can succeed. Point at \ui{sound input} to read what is wrong with it. \ui{llama-server} can be red for a moment each time Kuulotin has the language model unloaded; that is normal.
+\end{minipage}
+\caption{The menu on the left, as it looks when nothing is running.}\label{fig:sidebar}
+\end{figure}
+
+\lead{What's new, Guides and About.} \ui{What's new} under the title and \ui{Guides} in the menu open one window with three tabs (Figure~\ref{fig:info}): short notes on each version, the PDF documents of the project (this guide and the study log), each with its version and date and to open or to download, and a description of the installation with a reminder of what may be published (Section~\ref{sec:limits}), the licence and where the source is.
+
+\fig{k_info.jpg}{0.58}{The window behind \ui{What's new} and \ui{Guides}, here with the tab \ui{Guides}.\label{fig:info}}
+
+\lead{Several pages at once.} The page can be open in several tabs and on several computers. Each shows the same jobs; a result page follows its job by itself, so there is no need to reload. The theme, the source and device chosen last and the language of the translation are remembered in your browser; another browser keeps its own.
+
+\section{A new transcription}\label{sec:new}
+\fig{k_start.jpg}{0.74}{The start page with the tab \ui{Upload a file} and the Chinese method chosen. From the top: where the recording comes from, the method and the details; the button that starts the job follows below them.\label{fig:start}}
+
+The start page is filled in from top to bottom: where the recording comes from, which method handles it, a few details, and \ui{Start}. The three tabs of the card \ui{Recording} are three ways to bring the audio.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.5cm}L{5.4cm}Y@{}}\toprule
+Tab & What happens & Use it when\\\midrule
+\ui{Upload a file} & the file is sent to the machine and transcribed at once & you have a recording already, for example from the record button of a KiwiSDR \\
+\ui{Record from a sound device} & the machine records its sound input for a set time, then transcribes the whole recording & the receiver is connected by cable and you want the best text of the next minutes \\
+\ui{Live transcription} & the machine transcribes while it listens, a few seconds behind, and records as well & you want to follow what is said now \\\bottomrule
+\end{tabularx}
+\caption{The three sources.}
+\end{table}
+
+\subsection{Upload a file}
+Click \ui{Choose a recording} or drop a file on the dashed field. WAV, MP3, OGG, FLAC, M4A, Opus, AAC and WMA are accepted, up to 1\,024\,MB. The sample rate does not matter; the first step converts it. \ui{Start transcription} sends the file and moves on to the result page.
+
+\subsection{Record from a sound device}\label{sec:record}
+\fig{k_record.jpg}{0.86}{The tab \ui{Record from a sound device}: the device, its input and gain, the level meter, the monitor, the length and a name.\label{fig:record}}
+
+\lead{Sound device.} The list holds the sound inputs of the machine Kuulotin runs on. The device used last is chosen when the page opens. If the list is empty, the line below it says why: no input was found, or the user that runs Kuulotin may not use the sound cards (the cure, one command on the machine, is named there). \ui{Look for devices again} reads the list afresh after a device was plugged in.
+
+\lead{Input socket and gain.} A sound card with two inputs records one of them, \ui{Mic} or \ui{Line}. A receiver's line or headphone output belongs in \ui{Line}. The slider sets the gain of that input; the level meter shows the effect at once. Kuulotin remembers the socket and the gain a recording was made with and sets them again if it finds them changed, which happens when the machine was switched off or the device was unplugged: when Kuulotin starts, when this page opens and before each recording. A line under the controls says what was set back. A card with one input shows the gain alone; a card whose controls Kuulotin does not understand shows neither, and is set on the machine itself.
+
+\lead{Level meter.} The two bars show the left and the right channel, the number the highest peak of the last three seconds. Aim for peaks inside the marked range, $-12$ to $-3$\,dB. The line under the bars says what the level means (Table~\ref{tab:level}). Set the level with the volume of the receiver first and with the gain second.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{0.92\textwidth}{@{}L{3.3cm}L{6.2cm}Y@{}}\toprule
+Highest peak & The meter says & What to do\\\midrule
+at the limit, cut off & Too loud: the peaks are cut off & turn the source down \\
+above $-3$\,dB & Very close to the limit & turn the source down a little \\
+$-12$ to $-3$\,dB & Good level & nothing \\
+$-24$ to $-12$\,dB & A little quiet, but usable & raise the source if you can \\
+$-50$ to $-24$\,dB & Too quiet & raise the source, or the gain \\
+below $-50$\,dB & No signal & check the cable and the input socket \\\bottomrule
+\end{tabularx}
+\caption{What the level meter says.}\label{tab:level}
+\end{table}
+
+\lead{Monitor.} With \ui{Monitor: play this input to} ticked, Kuulotin plays what it hears to an output of the machine it runs on, so that a speaker or headphones there let you check by ear what goes into the recording. Choose the output from the list, usually the sound card the audio comes in on, and set \ui{Volume of the output}. It plays whenever Kuulotin reads the input: while this tab or the tab \ui{Live transcription} is open, and during a recording or a live session. The sound is about half a second late, and what is recorded and transcribed does not change. Some sound cards can pass their input to their own output; the list then has one more entry, ending \ui{itself, directly (no delay)}, which plays without delay and also when Kuulotin is not listening. If the output cannot be played to, for example because another program uses it, a line under the list says so. The choice is remembered. With a microphone as the input, keep the speaker away from it, or it will howl.
+
+\lead{Channel.} \ui{Left and right, mixed} suits a normal stereo cable. If only one bar moves, the cable carries the audio on one channel: record that channel alone, because mixing in the empty one only adds its noise.
+
+\lead{Length and name.} The recording ends by itself after the length you set: five minutes unless you change it, 120 minutes at most. The length is set in whole minutes. The name is optional; the date and time are added to it, and without a name the recording is called after the device.
+
+\ui{Start recording} moves on to the result page, which shows the recording while it runs (Section~\ref{sec:recording}). One device is recorded at a time; while a recording runs, the button is switched off and a link leads to it.
+
+\subsection{Live transcription}\label{sec:livetab}
+The third tab has the same device, input, meter and length, and two more choices: \ui{Text only: do not record the audio} on the tab itself, and \ui{Translate live, line by line} under \ui{Details}.
+
+\lead{How it works.} Kuulotin cuts the incoming audio into pieces at the pauses of the speech, or after 15 seconds if nobody pauses, and gives each piece to Whisper, which stays loaded for the whole session. A line appears about a second after its piece has ended: soon after a pause, and up to about 16 seconds after it was spoken when the speech does not stop. The session is recorded at the same time.
+
+\lead{What it costs.} The graphics card is taken for the whole session, so uploads wait until it has ended. Whisper does not see across a cut, and a cut can fall inside a word; the live text is therefore a little less accurate than a transcript of the whole recording. \ui{Run again} on the result page makes that better transcript from the recording of the session afterwards.
+
+\lead{Text only.} Normally a session is recorded while it is transcribed, so that every line can be played afterwards and \ui{Run again} can make a better transcript. A recording takes about 800\,MB of disk for an hour with both channels. With \ui{Text only: do not record the audio} ticked, Kuulotin listens and writes the text, and nothing of the audio is stored. That suits a long session that is only to be followed, such as half an hour of an evening net. The length works as before: the session ends by itself at the time set, 120 minutes at most. What is given up: the lines cannot be played afterwards, there is no \ui{Run again}, and if the graphics card stops answering, the session ends there instead of recording on. The transcript, the subtitles file and a translation at the end are made as usual.
+
+\lead{Translation.} The translation ticked under \ui{Details} is made when the session ends, from the whole transcript. \ui{Translate live, line by line} is an experiment on top of that: a small language model is loaded beside Whisper and puts a translation under each line a few seconds after it. It is rougher than the translation made at the end, and both can be ticked. With the large Whisper model little of a small card is left for it; for a live translation the turbo model, chosen under \ui{Settings of the method}, is the safer start. The tick box is not shown when the text is wanted in the language that is spoken, as with the English amateur method and \ui{English} chosen: there is nothing to translate.
+
+\subsection{The method}\label{sec:method}
+A method is a set of settings for one kind of traffic: the audio filter, the Whisper model, the settings of the speech detection, words to expect, lines to remove, and what the language model is asked to do. Choose the card that fits what you hear (Table~\ref{tab:methods}). The cards stand in three groups, each by name: amateur SSB, AM broadcast, and last the methods for any language and for utility traffic. The page \ui{Methods} shows every setting (Section~\ref{sec:methods}).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}L{3.0cm}Y@{}}\toprule
+Method & Whisper model & What the language model does\\\midrule
+English amateur SSB & large-v3-turbo & writes the talk out with call signs in letters, in English, or translates it into Finnish \\
+Finnish amateur SSB & large-v3-turbo & translates into English, if asked for \\
+Italian amateur SSB & large-v3-turbo & translates into English or Finnish \\
+Russian amateur SSB & large-v3-turbo & translates into English or Finnish \\
+Swedish amateur SSB & large-v3-turbo & translates into English or Finnish \\
+Arabic AM broadcast & large-v3 & translates into English or Finnish \\
+Cantonese AM broadcast & large-v3 & lists corrections, then translates into English or Finnish \\
+Chinese AM broadcast & large-v3 & lists corrections, then translates into English or Finnish \\
+Czech AM broadcast & large-v3-turbo & translates into English or Finnish \\
+English AM broadcast & large-v3-turbo & writes the text out in paragraphs in English, or translates into Finnish \\
+Farsi AM broadcast & large-v3 & translates into English or Finnish \\
+French AM broadcast & large-v3-turbo & translates into English or Finnish \\
+German AM broadcast & large-v3-turbo & translates into English or Finnish \\
+Japanese AM broadcast & large-v3 & translates into English or Finnish \\
+Korean AM broadcast & large-v3 & translates into English or Finnish \\
+Mongolian AM broadcast & large-v3 & translates into English or Finnish \\
+Romanian AM broadcast & large-v3-turbo & translates into English or Finnish \\
+Russian AM broadcast & large-v3-turbo & translates into English or Finnish \\
+Somali AM broadcast & large-v3 & translates into English or Finnish \\
+Spanish AM broadcast & large-v3-turbo & translates into English or Finnish \\
+Tamil AM broadcast & large-v3 & translates into English or Finnish \\
+Ukrainian AM broadcast & large-v3-turbo & translates into English or Finnish \\
+Urdu AM broadcast & large-v3 & translates into English or Finnish \\
+Uyghur AM broadcast & small-uyghur if installed, else large-v3 & translates into English or Finnish \\
+Any language AM broadcast & large-v3 & translates into English or Finnish from the language Whisper detected \\
+Any language SSB & large-v3 & translates into English or Finnish from the language Whisper detected \\
+English HF aviation & large-v3-turbo & writes out each transmission plainly, in English or Finnish \\
+English VOLMET (HF) & large-v3-turbo & tidies the reports, one line per airport, in English or Finnish \\\bottomrule
+\end{tabularx}
+\caption{The methods of version v.09122026. The Russian, Swedish, Italian and English amateur methods start from the settings of the Finnish one, the other broadcast methods from the Chinese one, the two aviation methods from the amateur ones.}\label{tab:methods}
+\end{table}
+
+\lead{Three kinds.} The \emph{amateur SSB} methods are made for weak and fading voices on a noisy band: the audio as the receiver delivers it, a low threshold of the speech detection so that weak speakers are kept, and a list of words to expect. Their translations are told the customs of the traffic, so that the word for ``over'', a signal report such as 5-9, 73, Q codes and a call sign spelled with names come out as a radio amateur would write them. Each knows the spelling words of its language beside the international ones: Aarne, Bertta in Finnish, Adam, Bertil in Swedish, Ancona, Bologna in Italian. The Finnish, Russian and Swedish methods are made with 80\,m in mind and the Italian one with 40\,m and 80\,m; the \emph{English amateur SSB} method is for contacts in English on any HF band, LSB or USB, where the speakers come from many countries. English needs no translation, so there the language model writes the talk out instead, line for line and in the speakers' own words: a call sign spelled as \emph{Oscar Hotel two Alfa Bravo Charlie} becomes OH2ABC, also when the operator uses other spelling words such as America, Germany or Kilowatt; \emph{portable} becomes /P, a report \emph{five nine} becomes 5-9, and frequencies, power and times become figures. A call sign heard only in part stays in part, marked [?]. With \ui{Finnish} chosen beside the tick box the same is done as a translation. The \emph{AM broadcast} methods are made for a strong carrier with music and announcers: a wider filter and a higher threshold. The two \emph{aviation} methods take English that needs no translation but is hard to read as it is spoken, digit by digit and letter by letter. There the language model tidies instead of translating: a VOLMET broadcast becomes one line per airport (wind, visibility, cloud, temperature, QNH), and the traffic of aircraft with the oceanic radio stations becomes one line per transmission, with flight levels, positions and times as figures. The step is then called \ui{Tidying the text}, and the card beside the transcript carries the tidied text. The model is told to write only what is in the transcript and never to fill in what would be usual; a weather report or a clearance completed by guesswork would be worse than a gap.
+
+\warnbox{Aviation and other utility traffic is for your own listening.}{The traffic between aircraft and radio stations, and that of ships, military and other utility stations, is not meant for the public, and its content is not to be passed on or published (Section~\ref{sec:limits}). Never rely on a transcript of weather or of a clearance for anything but interest: it is the work of two models and can be wrong in a single digit.}
+
+\lead{Chinese or Cantonese.} \emph{Chinese AM broadcast} is for Mandarin, the language of most Chinese broadcasts, also those from Taiwan; whether the text is written in simplified or traditional characters makes no difference to it. Cantonese is another spoken language: the same characters, pronounced differently, and words of its own. Heard through the Chinese method it comes out full of errors, so a broadcast in Cantonese needs \emph{Cantonese AM broadcast}. If you cannot tell which of the two you hear, \emph{Any language AM broadcast} names the language.
+
+\lead{Mongolian.} The transcript is in Cyrillic letters, whichever country the broadcast comes from. Whisper knows Mongolian less well than the large languages: expect more wrong words than in a Russian or Chinese transcript, and a translation that marks more with \texttt{[?]}.
+
+\lead{Uyghur.} Whisper has no Uyghur among its 100 languages, so \emph{Uyghur AM broadcast} works in one of two ways, depending on what is installed.
+
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{With a Whisper model trained for Uyghur.} Such models are published. One of them, made ready once for whisper.cpp and put into its models folder under the name \texttt{small-uyghur} (the file \texttt{README.md} of the project gives the steps), is then the Whisper model of the method. The transcript is Uyghur in its Latin spelling, in small letters and without punctuation, with numbers written as words. A model of this kind gives one line for each stretch of speech, so the lines are long and a line can be played from its beginning only. Before the language model reads the transcript, Kuulotin turns it into Uyghur script, letter by letter, because nearly all written Uyghur is in that script. The page still shows the Latin transcript; \ui{Transcript in Uyghur (Arabic) script .txt} among the downloads gives the other.
+\item \textbf{Without one.} The method asks Whisper for Uzbek, the nearest language it knows. The transcript comes in Latin letters, partly as Uzbek words that sound like what was said and partly as sounds, and it is rough; Whisper can also fall into repeating one line. The language model is told how the transcript was made and reads the words by their sound.
+\end{itemize}
+
+Either way the language model is told to translate only what it can make out and to leave a gap with \texttt{[?]} where it cannot, rather than to guess. Check every name and number: a number that the transcript has garbled can come out as another number.
+
+\lead{A language you do not know.} The method \emph{Any language AM broadcast} leaves the language to Whisper. Whisper judges a language from 30 seconds of speech and chooses among the 100 languages it knows. A recording of 80 seconds or more is asked at up to five places spread over it, and the places vote; a shorter one is judged from its beginning. The result page then names the language, says how sure Whisper was, as a probability between 0 and 1, and how the places voted, for example \emph{3 of the 4 with speech in them say Amharic}. The transcript and the translation work as in the other broadcast methods. When the average probability is below 0.5, or no language has a majority, the page warns that the language may be another one.
+
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
+\item Music or an interval signal at the start no longer decides the language of a longer recording, as the other places outvote it. A short recording is still judged from its beginning: start it in speech.
+\item A language Whisper does not know gets the name of the nearest one it knows, and the transcript is then nonsense. For the less common languages the transcript is weaker than for the large ones even when the name is right.
+\item If the detection went wrong, use \ui{Run again} and choose the language yourself: \ui{Settings of the method} has a list, \ui{Language spoken}. The list also serves for a language you know that has no method of its own, such as Spanish or German.
+\item In a live session every piece is detected on its own at first, so single lines can come out in another language. When two pieces agree, the language is settled and Whisper is told it for the rest of the session. If the lines then make no sense, or the station changes its language, \ui{Detect the language again} beside \ui{Stop listening} makes Whisper decide anew from the next pieces; the lines already written stay.
+\item If the language found is the one the translation is asked in, no translation is made.
+\end{itemize}
+
+\emph{Any language SSB} is the same for two-way traffic on SSB: aviation, ships, military and other utility stations. It has the settings of the amateur SSB methods with the larger Whisper model, and its translation leaves call signs, code words and groups of letters or numbers exactly as they were said, because a code word has no meaning to translate. Such transmissions are short, so a recording with several of them gives the detection more to go on. For English traffic of aircraft the method \emph{English HF aviation} is the better choice.
+
+\subsection{Details}\label{sec:details}
+\fig{k_details.jpg}{0.86}{The card \ui{Details} of a live session with the Chinese method, with \ui{Settings of the method} opened.\label{fig:details}}
+
+\lead{Context.} One or two sentences about the recording: station, frequency, date and time, the subject if you know it. It is kept with the result, and the language model reads it before it translates; Whisper does not see it. It helps most where words sound alike, as in Chinese: a line that names the event gives the model the words it otherwise has to guess.
+
+\lead{Frequency and station.} Two optional notes for the list of results: the frequency in kHz and the name of the station. Write the frequency as \texttt{12045} or \texttt{3699,5}, or with its unit as \texttt{7.1 MHz}. When you upload a file whose name holds the frequency, as the recordings of most receivers do, the field fills itself from the name; change it if it is wrong. The same is read from the name you give a recording from the sound device. Stations noted before are offered while you type. Neither note is needed for the transcript, and neither reaches Whisper or the language model: what they should know belongs in the context. Both can be left empty and filled in later on the page of the result (Section~\ref{sec:result}).
+
+\lead{Translation.} The tick box switches the translation on; where a method offers both, the list beside it chooses English or Finnish. A translation into Finnish is made directly from the language that was spoken, not by way of English.
+
+\lead{Settings of the method.} Every method fills these in; change them only to try something.
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Whisper model}: \emph{large-v3} is the more accurate one, \emph{large-v3-turbo} several times faster. The result page shows the speed of every run.
+\item \textbf{Speech detection model} and \textbf{threshold}: a lower threshold lets weaker speech through and more noise with it; a higher one cuts more.
+\item \textbf{Words to expect}: vocabulary, call signs and jargon in the language of the recording. Whisper takes them as an example of what the text looks like, not as a rule.
+\item \textbf{Language model}: the model that translates, and whether it may \textbf{think} before it answers. Thinking can find better corrections and costs time, often more than the translation itself. The Chinese method lets the model think, with a limit of 1\,500 tokens per part; the limit can be changed or taken away.
+\item \textbf{Keep the parts of a long transcript in step}: a long transcript is translated in parts, each in a request of its own. With this ticked, as it is by default, the model first reads the whole transcript and lists its names and recurring terms; every part is then given that list, the corrections of the parts before it and the last lines of the part before it. The model is also asked where a part should begin when the transcript itself does not show it (below). It costs a few short requests more and changes nothing for a transcript that fits into one part.
+\end{itemize}
+
+\lead{Where a long transcript is cut.} The size of a part decides how many parts there are and about where each one ends. The line it ends with is then chosen near that place, a little before or after it. A pause in the speech comes first, such as the silence or the music between two news items. Without a pause, the part ends after a line that closes a sentence. Where the transcript shows neither, as in Chinese written without punctuation, the language model is asked with which of the lines a new sentence begins; this is done when the parts are kept in step. A part never grows by more than a tenth through this, and a cut that finds nothing better stays where the size put it. The details of a result say how its cuts were chosen, for example \ui{cut 2 at a pause, 6 where the language model saw a sentence begin}.
+
+\section{The result page}\label{sec:result}
+Starting a job opens its result page. The page follows the job by itself; you can leave it and come back through \ui{Results} or the link under \ui{Working on}.
+
+\subsection{While the job runs}
+\fig{k_working.jpg}{1.0}{A job at its third step. The transcript is complete; the answer of the language model is shown as it is written, with its own headings, and is sorted into its parts when it is finished.\label{fig:working}}
+
+\lead{The steps.} The boxes at the top are the steps of the job, each with its state: \ui{Waiting}, running (blue, with a bar for the transcription), \ui{Done in \dots} (green), \ui{Not asked for}, or \ui{Failed} (red). The transcription shows how far into the recording Whisper is, and when it is done how fast it was (\ui{7.8 $\times$ real time}: one minute of audio took under eight seconds). The translation shows which part is in work, whether the model is thinking or writing, and how many characters it has produced. A long transcript is given to the language model in parts, so that each part fits into the model's memory.
+
+\lead{Stopping.} A job that waits or runs has a \ui{Stop} button at the top right. During the last step it reads \ui{Stop the translation}: the translation ends there, and the transcript stays. Stopped earlier, the job ends without a transcript; the recording is kept, and \ui{Run again} starts it anew. A recording and a live session are ended with their own buttons (Section~\ref{sec:recording}).
+
+\lead{The label beside the title} says where the job stands: \ui{Waiting for its turn}, \ui{Running}, \ui{Recording}, \ui{Live}, \ui{Done} or \ui{Failed}.
+
+\lead{The transcript appears line by line} while Whisper works. Each line starts with its time in the recording.
+
+\subsection{The finished result}
+\fig{k_done.jpg}{1.0}{The finished result of the same job: steps, the row for frequency and station, the player with the search field beside it, the Chinese transcript and the English translation side by side. Here \texttt{iran*} was searched, and its places are marked in the translation.\label{fig:done}}
+
+\lead{Frequency and station.} The row under the steps holds the two notes of the start page. Fill them in or change them at any time, also while the job runs, and press \ui{Save}; emptying both fields clears them. They stand in the heading of the page and in the list of results. For a recording made from the sound device the heading also gives the time it began in UTC, as a listening log has it.
+
+\lead{Copying.} The cards of the transcript, the translation and the summary each have a \ui{Copy} button in their top right corner. It puts the text of the card on the clipboard, the transcript without its times, so that it can be pasted elsewhere without a download.
+
+\lead{Long texts.} A long transcript or translation scrolls inside its card, so that the page stays short and the cards below it stay close. \ui{Show in full} on the transcript card puts the whole text on the page instead, and \ui{Scroll inside the card} takes it back; the choice is remembered.
+
+\lead{How long it took.} The line under the steps adds them up: \ui{Transcribed and translated in 7 min 35 s for 5:00 of audio, 1.5 times its length}. This is the work on the recording, from the moment the job got its turn to its end: preparing, transcribing and translating, with the loading of the models. The recording itself, the listening of a live session and any waiting for another job are not part of it; they are named after it (\ui{Besides that: recording 5 min 00 s, \dots\ from start to end}). For a live session the line counts what was done after the session ended. While a job runs, the line counts up.
+
+\lead{Listen to a line.} The time at the start of each line is a button: it plays the recording from there, and the line being played is highlighted. This is the way to check a doubtful line: a wrong number, a name, a sentence that does not fit. The player above the transcript plays the recording as Whisper got it, after the filter.
+
+\lead{Search in the result.}\label{sec:find} Beside the player is a search field for the texts of this one result: the transcript, the translation, the summary and the list of corrections. Type a word and every place where it stands is marked; the number beside the field counts the places and says which one is shown. \ui{Enter} or the button $\blacktriangledown$ goes to the next place and \ui{Shift+Enter} or $\blacktriangle$ to the one before, and the text scrolls there inside its card. \ui{Esc} empties the field. The rules are those of the search on the \ui{Results} page (Table~\ref{tab:search}): whole words, quotation marks to keep words together, \texttt{*} and \texttt{?}. Here every word typed is marked wherever it stands, also when another of them is missing. The field stays in view with the player while the page scrolls, and a result opened from a search on the \ui{Results} page comes with the words of that search filled in and marked.
+
+\lead{The translation} stands beside the transcript. When it is complete, the heading of its card gives its length in words and characters, beside the name of the model that made it. The heading of the transcript gives its lines, words and characters in the same way, and the Whisper model that wrote it. The words are left out for Chinese, Japanese, Thai and other languages written without spaces between words, where the characters are the measure. The amateur methods ask for one line of translation for each line of the transcript, so that the two columns can be read against each other. The Chinese method asks for running text in paragraphs instead: the lines of a broadcast transcript are pieces of sentences, and translated one by one they gave a Finnish of fragments. A model does not always keep to the shape it is asked for. \texttt{[?]} marks a place the model itself found unclear.
+
+\lead{A translation in the wrong language.} A language model asked for Finnish now and then answers in another language, most often Swedish, or goes on in English. Kuulotin looks at each part of the answer as it comes, and when a part is clearly in another language than the one chosen, it asks for that part once more and tells the model what went wrong; the note under the steps then reads \emph{The answer was in Swedish: asking again}. If the second answer is in the wrong language too, the result page says so in a yellow box. Running the translation again usually sets it right; a model that does this often is better exchanged for another under \ui{Settings of the method}.
+
+\lead{Corrections} (Chinese method). Below the two columns the model lists the words it changed before translating, each marked \texttt{CERTAIN} or \texttt{GUESS}. The page tidies the list for reading (one kind of arrow, one kind of list mark, no marks for bold type); the words are the model's, and so are marks it makes up, such as \texttt{UNCLEAR} in Figure~\ref{fig:corr}. The marks are the model's opinion and not a measure: the study behind this page found corrections marked \texttt{CERTAIN} that were wrong. Read the list as a pointer to the places worth playing back.
+
+\lead{Names and terms from the first reading.} When a transcript was translated in several parts and the parts were kept in step (Section~\ref{sec:details}), a card shows the list the model made on its first reading of the whole transcript: \emph{as written $\rightarrow$ what is meant = how to write it}. Every part was translated with this list in front of it, so that a name or a term misheard in three ways comes out as one. The readings are the model's and can be wrong; a wrong one is then wrong in every part, which at least makes it easy to find. A reading that the model itself marks as a guess, with a word such as \emph{likely} or with a question mark, is not given to the parts: a guessed name that reads well misleads more than one spelt by ear. The card lists such lines apart from the others, and the details say how many were left out. If the first reading gives no line in the form asked for, the parts are translated without a list, and the card shows what the model answered instead. The answer as it came can be downloaded with \ui{First reading .txt}.
+
+\lead{Removed lines.} Whisper has learned much of what it knows from recordings with subtitles, and sometimes writes what subtitles end with: a credit, a thanks for watching, a call to subscribe. Each method knows a few such lines in its language and removes them; the card \ui{Removed lines} shows what was taken out and where, so that nothing disappears unseen.
+
+\fig{k_corrections.jpg}{0.92}{The cards \ui{Corrections by the language model} and \ui{Removed lines} of the same result.\label{fig:corr}}
+
+\subsection{A summary}\label{sec:summary}
+
+A finished job has a card \ui{Summary}. Nothing happens there by itself: a summary is made when you press \ui{Make a summary}, and only then. It is meant for long texts, such as a news bulletin of half an hour, when you want the content at a glance.
+
+Choose the length first: \ui{One line per item}, which suits news, \ui{Short} (about 50 words), \ui{Medium} (about 150), \ui{Long} (about 350), \ui{Detailed} (about 700) or \ui{Extensive} (about 1500). Choose the language beside it, English or Finnish; it starts on the language of the translation. The language model then writes the summary of the translation, or of the transcript if the job has no translation, and the text appears in the card while it is written. A very long text is read in parts first, which the line beside the button shows. \ui{Make another} replaces the summary with one of another length or language, \ui{Stop} ends the writing, and \ui{Summary .txt} among the downloads saves it.
+
+\lead{The two long lengths} are for long texts: a bulletin of half an hour, or a session of an hour or more. They follow two rules of their own. A summary is never asked longer than half of its text, so for a short text the page asks for fewer words than chosen and says so beside the button. And when the text and the summary do not fit the language model together, the text is cut into sections and the summary is written section by section; the line beside the button then counts the sections, and the summary follows the order of the text instead of putting the most important first. A long summary takes correspondingly longer to write. When the summary is there, the line beside the title of the card gives its length in words.
+
+The job waits its turn like any other, so a summary asked for during a recording or another job starts when that has ended. Until the summary is there, the label beside the title reads \ui{Summarising}, or says that the summary waits for its turn, and the menu and the list of results show the same. The model is told to use only what is in the text and to keep names and numbers as they are. It is still a model's reading of a model's translation of a model's transcript: for anything that matters, read the full text.
+
+\lead{Translate all.} The same card can give the whole text in the other language instead of a summary. Choose \ui{Translate all} where the lengths are, and the language; the button then reads \ui{Translate all}. The language model translates the translation, or the transcript if the job has none, paragraph for paragraph and without shortening. This is for a result that was translated into English and is wanted in Finnish as well, or the other way round; the language the text is in already cannot be chosen. A long text is translated in parts, and the line beside the button counts them. The heading of the card then names the language, and the line beside it gives the words of the new text and of its source: Finnish needs fewer words than English for the same content, but a text with half the words has lost something. The text can be copied, searched and downloaded like a summary, and it takes the summary's place: a card holds one or the other. A translation of a translation keeps every error of the first and can add slips of its own.
+
+\subsection{Downloads, Run again, Archive and Delete}
+The buttons at the top right appear as the parts are finished:
+\begin{itemize}[leftmargin=1.2em]
+\item \ui{Transcript .txt} --- the transcript as plain text, one line per line;
+\item \ui{Subtitles .srt} --- the transcript with times, in the format of subtitle files;
+\item \ui{English .txt} or \ui{Finnish .txt} --- the answer of the language model as it wrote it; after a live session with live translation also \ui{Live English .txt};
+\item \ui{Summary .txt} --- the summary, if one was made; after \ui{Translate all} the button reads \ui{Finnish in full .txt} or \ui{English in full .txt};
+\item \ui{Run again} --- opens the start page with this recording already in place and the settings of this run filled in. Change the method, the model, the context or the language and start; the new result is a job of its own, and the old one stays;
+\item \ui{Translate again} --- repeats only the translation, from the transcript as it is (below);
+\item \ui{Archive} --- deletes the audio of the result and keeps its texts, to save disk space (Section~\ref{sec:archive}). The question that follows names the size of the audio; it cannot be undone;
+\item \ui{Delete} --- removes the result and its recording from the machine, after asking.
+\end{itemize}
+
+\subsection{Translate again}\label{sec:again}
+\fig{k_again.jpg}{0.74}{The start page after \ui{Translate again}: the transcript of the earlier result stands where a recording would, the method is fixed, and only the settings of the language model are offered.\label{fig:again}}
+
+\ui{Translate again} at the top of a finished result gives its transcript to the language model once more. The start page opens with that transcript in the place of a recording (Figure~\ref{fig:again}). What can be changed is what concerns the translation: the language model, whether it may think and for how long, the language of the translation, the context, and whether the parts of a long transcript are kept in step. The method stays the one that made the transcript, because its instructions to the language model belong to it.
+
+The button \ui{Translate again} at the bottom then makes a new result. The audio is not transcribed again, so the new result costs only the time of the translation. Both results stay in the list, the new one marked \emph{(translated again)}, and because both start from exactly the same transcript their translations can be compared fairly: with two language models, with and without thinking, into English and into Finnish.
+
+\fig{k_again_result.jpg}{1.0}{The top of a result that was translated again: the first two steps were taken from the earlier result, and the note links to it.\label{fig:againresult}}
+
+The new result has no audio of its own (Figure~\ref{fig:againresult}). Its first two steps read \ui{From the earlier result}, its lines cannot be played, and a note links to the result the transcript came from, where they can. The transcript, the subtitles and the new translation can be downloaded as usual. The button is also there for an archived result, for a session kept as text only and for a result that was transcribed without a translation. It is named after what it will do: \ui{Translate again}, or \ui{Tidy again} where the text was tidied and not translated; and on a result that has no such text yet, \ui{Translate} or \ui{Tidy the text}. \ui{Run again} is the other thing: it takes the recording through the whole method once more.
+
+\subsection{How the result was made}
+\fig{k_made.jpg}{0.92}{The cards \ui{Graphics card during this job} and \ui{How this result was made}. The Whisper command at the end of the second card is not shown here.\label{fig:made}}
+
+\lead{Graphics card during this job.} The highest and lowest temperature, the highest and mean power, the memory in use and the fan, with a small graph, and \ui{Samples as CSV} for the measurements themselves.
+
+\lead{How this result was made.} Every setting of the run and the time each step took: method, recording, source and level of a recording from a sound device, context, audio filter, Whisper model, speech detection, words to expect, language model and in how many parts it got the transcript. Below it stands the Whisper command as it was run, and a link to what Whisper wrote while it ran. With these a result can be repeated, and two results of one recording can be compared setting by setting.
+
+\subsection{Messages}
+A coloured box under the title says when something went wrong or deserves a look (Table~\ref{tab:messages}).
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}Y@{}}\toprule
+Message & What it means, and what to do\\\midrule
+The job stopped & a step failed; the reason is given. What was finished before it is kept \\
+No translation & the transcript is complete, but the language model did not answer or gave nothing usable. \ui{Run again} when \ui{llama-server} answers \\
+The translation is incomplete & the model ran out of room and stopped in the middle; the message says where \\
+The recording was too loud & the peaks were cut off for the time given. Turn the source down for the next one \\
+The recording ended early & the sound device failed before the time was up; what was recorded is used \\
+Whisper stopped during the session and was started again & a live session went on after a fault of Whisper; the message says whether any audio got no text \\
+Some of the audio got no text & pieces of a live session that Whisper could not process, with their times. \ui{Run again} transcribes the whole recording \\
+The graphics card dropped out & the card stopped answering during a live session. The session was recorded to its end; check the card on the machine, then \ui{Run again} \\
+No graphics card & Whisper found no card and ran on the processor alone, far slower \\\bottomrule
+\end{tabularx}
+\caption{Messages on the result page.}\label{tab:messages}
+\end{table}
+
+\section{A recording and a live session}\label{sec:recording}
+\subsection{While a recording runs}
+\fig{k_recording.jpg}{1.0}{A recording in progress: the first step shows the time, the card below it the level and the buttons.\label{fig:recording}}
+
+The result page of a recording starts with the step \ui{Recording} and a card with the level meter, the time and its buttons:
+\begin{itemize}[leftmargin=1.2em]
+\item \ui{Stop and transcribe} ends the recording now and transcribes what was recorded;
+\item \ui{Discard the recording} throws it away, after asking. Nothing of it is kept;
+\item \ui{+5 min} and \ui{+10 min} give it more time, and \ui{$-$1 min} and \ui{$-$5 min} take time away: each press moves the end of the recording that much later or sooner. Press as often as you need, for instance \ui{+10 min} when a ten-minute recording turns out to be worth twenty, or \ui{$-$5 min} when the programme turns to music for the rest of its time. The time shown in the step and the line beside the buttons follow at once. The buttons to add time go grey at the longest recording the installation allows, 120 minutes unless it was set otherwise; a button to take time away goes grey when less than that is left, and then \ui{Stop and transcribe} ends the recording at once.
+\end{itemize}
+Left alone, the recording ends at the length that was set, and the job goes on through the usual steps. You can close the page meanwhile; the recording runs on the machine, and the menu of every page shows it under \ui{Recording}.
+
+\subsection{A live session}\label{sec:live}
+\fig{k_live.jpg}{1.0}{A live session with the Chinese method after about a minute and a half: the level, the lines as they arrive, and the buttons to end the session.\label{fig:live}}
+
+\lead{What the page shows.} The step \ui{Live transcription} counts the time and the lines, and says when pieces are waiting for Whisper. The card below has the level meter and its buttons: \ui{Stop listening} ends the session and keeps recording and text; \ui{Discard the recording} (\ui{Discard the session} when nothing is recorded) throws everything away; \ui{+5 min}, \ui{+10 min}, \ui{$-$1 min} and \ui{$-$5 min} move the end of the session later or sooner, as for a recording.
+
+\lead{The newest line stays in view.} During a session the transcript scrolls inside its own card, sized to the window, so that the meter and the buttons stay in sight and the last line is the newest. Scroll up to read back and the list stops following; \ui{Newest line $\downarrow$} or scrolling to the end takes it up again.
+
+\lead{Live translation,} if ticked, appears as a second, smaller line under each line a few seconds after it.
+
+\lead{When the session ends,} the translation of the whole transcript is made, if it was ticked, and the page becomes an ordinary result: every line can be played from the recording, the downloads appear, and \ui{Run again} transcribes the whole recording in one piece. A session kept as text only carries \emph{(text only)} in its name; its page has no player, its times are not buttons, and a note says that the audio was not recorded.
+
+\warnbox{Watch the first lines.}{If the text falls further and further behind the audio, or the step shows several pieces waiting, the graphics card is not doing the work: look for the message \ui{No graphics card} and at the dot \ui{graphics card} in the menu.}
+
+\section{The Results page}\label{sec:results}
+\fig{k_results.jpg}{1.0}{The list of results, here after a search for two words: the results that hold both, with the places where they occur.\label{fig:results}}
+
+Every job is kept until you delete it. The list shows when a job was started, the method (with \emph{live} for a live session and the language of the translation), the name of the recording, the length of the audio, how long the work on it took (\ui{Processing}: preparing, transcribing and translating together), how fast Whisper was, and the state. Click the start time or the name of a recording to open its result. The list begins with the newest job; a click on the heading \ui{Started} turns it round to begin with the oldest, and another click turns it back. The arrow beside the heading shows which way it stands, and a search keeps the order. The column \ui{kHz} shows the frequency noted with a result, and the station stands under the name of its recording. A click on the heading \ui{kHz} sorts the list by frequency, the lowest first and the results without one last; another click brings the newest first back.
+
+A long list is shown a page at a time. Under the list, \ui{Show 10 / 20 / 50 / 100 on a page} sets how many results a page holds; the choice is remembered by the browser. Beside it are the numbers of the pages, with $\langle$ and $\rangle$ for the page before and the next one, and the line at the top of the page says which results are shown, for example \emph{21--30}. A search is paged in the same way. The row under the list appears once there are more than ten results. \ui{Archive} deletes the audio of a finished or failed result and keeps its texts (Section~\ref{sec:archive}); \ui{Delete} removes the result altogether. Both ask first, and running jobs have neither button. The numbers at the bottom of the menu count what is kept.
+
+\subsection{Searching the texts}\label{sec:search}
+The field above the list searches the texts of all results: the transcripts, the translations (or the tidied text of the aviation methods) and the summaries, and with them the stations and frequencies that were noted. \texttt{12045} finds what was heard on that frequency; the list beside the field narrows the search to one kind of text or to the stations. Type one or more words and press Enter or \ui{Search}. The list then shows only the results that hold every word, and under each of them where the words were found: the text, the number of places, and up to three of the places with the words marked. A place in a transcript carries the time of its line, so it is quickly found on the result page. Opening one of the results found carries the words along: they are marked in its texts (Section~\ref{sec:find}). \ui{Show all results} brings the whole list back.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.8cm}Y@{}}\toprule
+You type & It finds\\\midrule
+\texttt{north korea} & results that hold both words, anywhere in their texts \\
+\texttt{"north korea"} & the two words next to each other, in this order \\
+\texttt{korea*} & \texttt{*} stands for any number of letters: Korea, Korean, Koreans \\
+\texttt{wom?n} & \texttt{?} stands for one letter: woman, women \\
+\texttt{"north korea*" missile*} & the forms can be mixed \\\bottomrule
+\end{tabularx}
+\caption{What can be typed into the search field.\label{tab:search}}
+\end{table}
+
+Capital and small letters are the same. A word is found as a whole word, so \texttt{korea} does not find \emph{Korean}; add the \texttt{*} when the other forms of a word are wanted, which is often the case in a Finnish translation. Text in Chinese, Japanese, Korean or Thai, where words are written without spaces, is found anywhere in a line. The menu beside the field limits the search to the translations, the transcripts or the summaries; without it all three are searched, which also finds a word of an English broadcast that was never translated.
+
+\section{The Archive}\label{sec:archive}
+\fig{k_archive.jpg}{1.0}{The page \ui{Archive}: results whose audio was deleted, with the day they were archived and the space that freed.\label{fig:archive}}
+
+Nearly all the space of a result is audio: the recording as it came, and the copy that was prepared for Whisper and that the page plays. The texts are small. \ui{Archive} deletes the audio of a result and keeps the rest, so that the list of what was heard can grow for years on a small disk.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}Y@{}}\toprule
+ & An archived result\\\midrule
+Keeps & the transcript with the times of its lines, the translation, the corrections, the summary, the downloads of these texts, the record of the graphics card and \ui{How this result was made} \\
+Can still & be opened, searched and deleted; a new summary can be made \\
+Has lost & the audio. The lines cannot be played, the player is gone, and there is no \ui{Run again}; \ui{Translate again} remains \\\bottomrule
+\end{tabularx}
+\caption{What archiving keeps and what it removes.\label{tab:archive}}
+\end{table}
+
+\lead{Archiving a result.} The button \ui{Archive} is in each row of the \ui{Results} page and at the top right of the page of a result, once the job has finished. A question follows that names the size of the audio; after \emph{OK} the audio is deleted and the result moves from \ui{Results} to \ui{Archive}. A session kept as text only has no audio: for it the button only moves the result to the Archive.
+
+\warnbox{It cannot be undone.}{The audio is deleted from the machine, not moved. If a recording may be wanted later, for another method or to hear a doubtful line again, keep it in \ui{Results}, or save the audio first: the menu of the player on the result page offers a download in most browsers.}
+
+\lead{The Archive page.} It lists the archived results as the \ui{Results} page lists the others: the start time, the method, the name of the recording and the length of the audio that was deleted, then the day of archiving and the space it freed. The search field, the order by start time and the pages work as in Section~\ref{sec:results}, and the line at the top adds up the space freed. The page of an archived result says at its top when the audio was deleted and how much it was; the times before the lines are plain text there. \ui{Delete} removes an archived result with its texts.
+
+\lead{Which results to archive.} The \ui{Status} page (Section~\ref{sec:status}) shows how much space the results take and lists the largest ones.
+
+\section{The Methods page}\label{sec:methods}
+\fig{k_methods.jpg}{0.92}{One method on the \ui{Methods} page.\label{fig:methods}}
+
+The page lists, for every method, what the start page only summarises: the audio filter, the Whisper model and language, the look-back (how much of its own previous text Whisper is shown; none in the broadcast methods), the speech detection with its threshold and limits, the words to expect, the lines that are removed, the language model with its default, and where the settings come from. At the end, \ui{Adding a method} says how a new method is made (a copy of an existing one in one file of the program), and \ui{This installation} shows the folders and addresses in use.
+
+\section{The Graphics card page}\label{sec:gpu}
+\fig{k_gpu.jpg}{1.0}{The page \ui{Graphics card} over the last hour: what the card reads now, temperature and power over time with the jobs shaded, and the jobs of that time.\label{fig:gpu}}
+
+As long as Kuulotin runs, it reads the temperature, power, fan, load and memory of the graphics card every five seconds, at rest and during jobs, and keeps the record for two weeks.
+
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{The tiles} show what the card reads now, and the highest temperature of the time shown.
+\item \textbf{The two graphs} show temperature and power over the \ui{Last hour}, \ui{6 hours} or \ui{24 hours}, each on its own scale over one time axis. The times of jobs are shaded and the highest value is marked. Move the pointer over a graph, or use the arrow keys, to read the values of one moment. Where a line breaks, Kuulotin was not running.
+\item \textbf{The table} lists the jobs of that time with their highest temperature and power; \ui{Samples as CSV} downloads the measurements.
+\end{itemize}
+
+\lead{A card that stops answering.} If the card stops answering, the menu of every page says \ui{does not answer}, the graph marks the moment, and this page says when the card was last seen and what brings it back: a restart of the machine, or switching it off and on.
+
+\section{The Status page}\label{sec:status}
+\fig{k_status.jpg}{1.0}{The top of the page \ui{Status}: the verdict, six figures at a glance, the disk, the space of the results and the Whisper models.\label{fig:status}}
+
+The page shows what the installation consists of and how it is doing. It only reads; nothing is changed from here. It is the place to look when the disk fills up, when a model is missing, after an update of a program, or when a fault is to be described to someone else.
+
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{The box at the top} says \ui{Nothing needs a look}, or names in words what looks wrong and what cures it (Table~\ref{tab:status}).
+\item \textbf{The tiles}: free disk space, the space of the results, the Archive, the space of all models, the memory that is available, and the graphics card.
+\item \textbf{Disk space}: each disk that holds something of Kuulotin, with its free space and the folders on it: the results, the samples of the graphics card, the Whisper models and the language models.
+\item \textbf{Results}: how many there are and what they take, split into the recordings as they came, the copies prepared for Whisper, and the texts. A line says how much archiving every result would free, and a table lists the largest results, each a link to its page.
+\item \textbf{Whisper models}: every model in the folder of whisper.cpp with its size, and how many methods name it. A model that no method names can be removed from that folder if the space is wanted.
+\item \textbf{Language models} (Figure~\ref{fig:statusmodels}): the address and version of \ui{llama-server}, its service with the command it was started with, and the model that is loaded now. Then two tables: the models that llama-server offers, with their state, their size and the methods that name them; and the model files that lie on the disk, whether llama-server offers them or not.
+\item \textbf{Programs}: the versions of Kuulotin, whisper.cpp, llama.cpp, ffmpeg, arecord, the graphics card driver and the operating system.
+\item \textbf{Machine} and \textbf{Kuulotin}: processor, memory, graphics card, load and running time of the machine; the settings file, folders, sound devices and limits of Kuulotin.
+\end{itemize}
+
+\fig{k_status_models.jpg}{0.86}{The card \ui{Language models}: the service, the models that llama-server offers, and the files on the disk.\label{fig:statusmodels}}
+
+\lead{The buttons.} The page keeps what it has read for a quarter of a minute, and the versions of the programs for ten minutes. \ui{Refresh} asks everything anew, which is the thing to do after an update. \ui{Copy as text} puts the whole page on the clipboard as plain text, and \ui{Open as text} shows that text in a tab of its own: for a note in a logbook, or for asking help.
+
+\lead{Sizes.} They are given in GiB and MiB, the units of the commands \texttt{du}, \texttt{df} and \texttt{free} on the machine. Download pages count in GB, which are a little smaller: a file announced as 30.9\,GB is 28.8\,GiB here.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}Y@{}}\toprule
+The box at the top & What it means, and what to do\\\midrule
+The graphics card driver was updated while the system was running & the driver on the disk and the one in the running system differ, so no program reaches the card. Restart the machine \\
+The graphics card does not answer & the card has dropped out. Restarting the programs does not bring it back: switch the machine off and on \\
+llama.cpp sees no graphics card & the driver shows the card, llama.cpp does not: llama.cpp was built without support for the card \\
+llama-server does not answer & transcripts are still made, translations and summaries are not. The line says in which state its service is \\
+whisper-cli or ffmpeg was not found & no job can run; the message names the place that was looked at \\
+Methods name models that are not on this machine & a job with such a method fails or waits for a download. The message lists the models \\
+Little disk space is left & less than 10\,GiB where the results are kept. Archive or delete results \\
+Two versions of the graphics card driver & as the first row, seen before the card stops answering. Restart the machine \\\bottomrule
+\end{tabularx}
+\caption{What the box at the top of the \ui{Status} page can say.\label{tab:status}}
+\end{table}
+
+\section{Getting a good result}\label{sec:tips}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.9cm}Y@{}}\toprule
+If you want \dots & do this\\\midrule
+the best text of a transmission & record it (or upload a recording) rather than transcribing live; the whole recording at once is more accurate \\
+to follow a broadcast as it happens & \ui{Live transcription}; afterwards \ui{Run again} for the better text \\
+to follow a long session without filling the disk & \ui{Live transcription} with \ui{Text only} ticked \\
+a better translation & write a line of context: station, date, the subject or the event \\
+to compare two language models or settings & \ui{Translate again} on the result: both translations start from the same transcript \\
+an English broadcast as text that reads well & \emph{English AM broadcast} with \ui{Write out in paragraphs, in} English: sentences and paragraphs in the speakers' own words. For an older result, \ui{Tidy the text} at its top \\
+to find what you heard on a frequency & note the frequency and the station with the result; sort the list by \ui{kHz} or search for them \\
+to check a number or a name & play the line from its time; compare with the list of corrections \\
+weak speakers on SSB to be kept & lower the detection threshold a little under \ui{Settings of the method}, and expect more noise in the text \\
+less invented text in the pauses & raise the threshold a little; look at \ui{Removed lines} for what the method already takes out \\
+a faster answer & the turbo model for Whisper; the translation without thinking \\
+to compare two settings & \ui{Run again} twice on one recording, then read \ui{How this result was made} side by side \\
+the same level every day & set the receiver's volume once with the level meter, and leave the gain to Kuulotin \\\bottomrule
+\end{tabularx}
+\caption{What to do for what.}
+\end{table}
+
+\lead{The level comes first.} Most poor transcripts of a recording from the sound device start with a wrong level or the wrong socket. A minute with the level meter before the first recording of a day is well spent: peaks in the marked range, both bars moving (or the one channel chosen), and \ui{sound input} green in the menu.
+
+\lead{Short is fine.} A recording of a few minutes is enough to see how a method does. The transcription is the quick part; the translation usually takes longer, the more so with thinking. The line under the steps of every result says how long it took.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Whisper writes fluent text, right or wrong.} On a noisy signal it replaces what it cannot hear with words that fit. A transcript that reads well is not thereby correct. Names, call signs and numbers are the first to go wrong.
+\item \textbf{Invented lines.} In pauses and noise Whisper can write sentences nobody said. The speech detection and the list of removed lines catch the common ones, not all.
+\item \textbf{A translation is the work of a language model.} It can smooth over a gap, and it can be wrong with confidence. It can also write a name it knows in the place of one it does not: the first reading and the Chinese method tell it to spell a name it neither knows nor can translate by its sound instead, which makes this rarer and not impossible. The name of a person in a translated news item is worth checking against another source. The marks \texttt{CERTAIN} and \texttt{GUESS} are the model's opinion of itself. A translation into a smaller language can contain words that do not exist.
+\item \textbf{Parts are translated one by one.} A long transcript goes to the model in parts. The first reading gives every part the same list of names and terms, but the list is short and the model's own; what is not on it can still come out differently in two parts. A part can still begin inside a sentence where no better line was near.
+\item \textbf{One job at a time.} The graphics card holds one large model. A live session keeps it for its whole length.
+\item \textbf{Live text is rougher.} Pieces are cut at pauses or after 15 seconds, and Whisper does not see across a cut.
+\item \textbf{The sound devices are those of the machine,} not of your computer, and one is recorded at a time.
+\item \textbf{The check of the sound input} compares the settings with those used last. It cannot know whether the cable is in the right socket; the level meter can.
+\end{itemize}
+
+\warnbox{What may be published.}{Listening is allowed. Passing on or publishing what was heard is another matter and depends on the kind of traffic and on the law of your country: content that is not meant for the public, such as air traffic control, is not to be published; broadcasts and amateur traffic are not affected by that rule in Finland. This project publishes no transcripts of traffic that is not a broadcast, and keeps other people's call signs and names out of what it publishes. That is the practice of the project, not legal advice.}
+
+\section{Quick reference}\label{sec:ref}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}Y@{}}\toprule
+Item & Meaning\\\midrule
+Method & settings for one kind of traffic; chosen on the start page, listed on \ui{Methods} \\
+Line & one stretch of speech with its start time; the time plays it \\
+Speech detection (VAD) & finds where speech is; threshold 0.05--0.95, lower keeps weaker speech \\
+large-v3 / large-v3-turbo & the accurate and the fast Whisper model \\
+Words to expect & examples of vocabulary for Whisper, in the language of the recording \\
+Context & a sentence about the recording, for the language model \\
+Thinking & reasoning of the language model before its answer; slower, limited per part \\
+Part & a piece of a long transcript given to the language model on its own \\
+First reading & the model's list of names and terms of the whole transcript, given to every part \\
+\texttt{[?]} & a place the language model found unclear \\
+\texttt{CERTAIN}, \texttt{GUESS} & the model's own marks on its corrections \\
+Removed lines & known inventions of Whisper, taken out and listed \\
+Level meter & peaks of the last three seconds; aim for $-12$ to $-3$\,dB \\
+Input socket, gain & \ui{Mic} or \ui{Line} of the sound card and its amplification; remembered and set back \\
+sound input (menu) & green: as used last; red: device missing or set differently \\
+Piece (live) & audio between two cuts: at a pause, or after 15\,s \\
+Run again & a new job from the same recording, with the old settings filled in \\
+Archive & deletes the audio of a result and keeps its texts; the result moves to the page \ui{Archive}. Cannot be undone \\
+Status & the page for disk space, the sizes of the models, the versions of the programs and what looks wrong \\
+GiB, MiB & the units of sizes on the \ui{Status} page; 1\,GiB is about 1.07\,GB \\
+$\times$ real time & how many seconds of audio Whisper handled per second \\
+Search & words in the texts of all results, or of one result on its page; \texttt{"..."} keeps words together, \texttt{*} any letters, \texttt{?} one letter \\
+Processing, time taken & preparing, transcribing and translating together; recording and waiting are named apart \\
+Status dots & green: in order; red: missing, not answering or changed; grey: not known yet \\\bottomrule
+\end{tabularx}
+\caption{Terms and signs.}
+\end{table}
+
+\lead{More to read.}\label{sec:more} The \ui{Guides} tab also holds the \emph{study log}: how the machine was set up, how the settings of the methods were found, what was measured, and the installation of every program step by step. The file \texttt{README.md} of the project describes the installation of Kuulotin itself and its settings file \texttt{config.ini}; the tab \ui{What's new} lists the changes of each version. Kuulotin is published at \url{https://github.com/oh2gax/Kuulotin} as free software under the GNU General Public License, version~3. An installation made from there with \texttt{git clone} is brought up to date with \texttt{bash update.sh}: the script shows what is new, asks, and fetches the new version, after which Kuulotin is stopped and started again. \texttt{README.md} describes the script.
+
+\vfill
+{\small\textbf{Version history.}\quad 1.0, 28 November 2026: first version, for Kuulotin v.28112026. \quad 1.1, 28 November 2026: the setting that keeps the parts of a long transcript in step and the card \emph{Names and terms from the first reading}; the fixed form of the Chinese answer and the tidied list of corrections; new screenshots of the details and the corrections. \quad 1.2, 28 November 2026: the Chinese translation is asked for as running text, not line by line. \quad 1.3, 28 November 2026: the total time of the work on a recording, on the result page and in the list of results; new screenshots of both. \quad 1.4, 28 November 2026: the methods \emph{English VOLMET (HF)} and \emph{English HF aviation}, in which the language model tidies instead of translating; corrected: the SSB methods use no audio filter (earlier versions of this guide said a narrow one). \quad 1.5, 28 November 2026: the table of methods shortened. \quad 1.6, 28 November 2026: figures of speed and other details of one machine taken out. \quad 1.7, 29 November 2026: live sessions that keep the text only, for Kuulotin v.29112026. \quad 1.8, 29 November 2026: the method \emph{English amateur SSB}; the figure of the start page taken again. \quad 1.9, 29 November 2026: the method \emph{Italian amateur SSB}. \quad 2.0, 29 November 2026: the method \emph{Any language AM broadcast}, in which Whisper detects the language. \quad 2.1, 30 November 2026: monitoring the input by ear, for Kuulotin v.30112026; the length of a recording is set in whole minutes. \quad 2.2, 30 November 2026: the method \emph{Any language SSB}. \quad 2.3, 30 November 2026: the language of a recording is asked at several places; a running job can be stopped; the figure of a running job taken again. \quad 2.4, 30 November 2026: a live session can be told to detect its language again. \quad 2.5, 30 November 2026: the method \emph{Russian AM broadcast}. \quad 2.6, 30 November 2026: the method \emph{Ukrainian AM broadcast}. \quad 2.7, 30 November 2026: the method \emph{Romanian AM broadcast}. \quad 2.8, 30 November 2026: the method \emph{Korean AM broadcast}. \quad 2.9, 30 November 2026: a summary of a finished job, on request. \quad 3.0, 30 November 2026: long texts scroll inside their cards. \quad 3.1, 1 December 2026: the method \emph{Czech AM broadcast}, for Kuulotin v.01122026. \quad 3.2, 1 December 2026: the method \emph{Farsi AM broadcast}. \quad 3.3, 1 December 2026: the method \emph{Somali AM broadcast}. \quad 3.4, 1 December 2026: the method \emph{Tamil AM broadcast}. \quad 3.5, 1 December 2026: the status of a job shows a summary in progress. \quad 3.6, 1 December 2026: \emph{Copy} buttons on the transcript, the translation and the summary. \quad 3.7, 2 December 2026: a search in the texts of the results, and the methods in a new order, for Kuulotin v.02122026; the figures of the start page and the list of results taken again. \quad 3.8, 2 December 2026: the \emph{Guides} window shows the version and date of each document; its figure taken again. \quad 3.9, 2 December 2026: the list of results begins with the column \emph{Started} and can be turned to the oldest first; its figure taken again. \quad 4.0, 2 December 2026: the start time in the list of results opens the result. \quad 4.1, 2 December 2026: a search field on the result page; the figure of the finished result taken again. \quad 4.2, 2 December 2026: summaries of about 700 and 1500 words; the length of the translation in words and characters; the figure of the finished result taken again. \quad 4.3, 2 December 2026: the buttons of the text cards moved to their top right corner; the same figure taken again. \quad 4.4, 2 December 2026: the number of words of the transcript. \quad 4.5, 2 December 2026: the list of results in pages of 10, 20, 50 or 100. \quad 4.6, 2 December 2026: the method \emph{Cantonese AM broadcast}; the figure of the start page taken again. \quad 4.7, 2 December 2026: a translation in the wrong language is asked again. \quad 4.8, 2 December 2026: the transcript names its Whisper model; the figure of the finished result taken again. \quad 4.9, 2 December 2026: the method \emph{Spanish AM broadcast}; the figure of the start page taken again. \quad 5.0, 3 December 2026: more time for a running recording or live session, for Kuulotin v.03122026; the figure of a recording in progress taken again. \quad 5.1, 3 December 2026: a running recording can also be shortened; the same figure taken again. \quad 5.2, 6 December 2026: the \emph{Archive} and the \emph{Status} page, for Kuulotin v.06122026; the figures that show the menu taken again. \quad 5.3, 6 December 2026: the method \emph{Uyghur AM broadcast}; the figure of the start page taken again. \quad 5.4, 6 December 2026: the Uyghur method uses a Whisper model trained for Uyghur when one is installed, and gives the language model the transcript in Uyghur script. \quad 5.5, 6 December 2026: the methods \emph{Mongolian AM broadcast} and \emph{Urdu AM broadcast}; the figure of the start page taken again. \quad 5.6, 6 December 2026: the method \emph{German AM broadcast}; the same figure taken again. \quad 5.7, 6 December 2026: \emph{Translate all} on the Summary card. \quad 5.8, 7 December 2026: where a long transcript is cut into parts, and names kept as they sound, for Kuulotin v.07122026. \quad 5.9, 7 December 2026: the answer of the first reading is kept and shown when it holds no list. \quad 6.0, 7 December 2026: \emph{Translate again}; frequency and station as notes of a result; the figures of the start page, the details, the finished result, the list of results and the archive taken again. \quad 6.1, 9 December 2026: \emph{English AM broadcast} writes its text out in paragraphs, for Kuulotin v.09122026. \quad 6.2, 11 December 2026: Kuulotin is on GitHub; the licence and the update script, for Kuulotin v.11122026.}
+\end{document}

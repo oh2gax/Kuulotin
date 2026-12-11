@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Status{% endblock %}
+{% macro used(n) %}{% if n %}{{ n }} method{{ '' if n == 1 else 's' }}{% else %}<span class="dim">no method</span>{% endif %}{% endmacro %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">Status</span>
+    <span class="view-sub">What this installation consists of and how it is doing · read {{ info.at_text }}</span>
+    <span class="actions right">
+        <a class="quick-btn" href="{{ url_for('status_page', fresh=1) }}" title="Ask everything anew, the versions of the programs too">Refresh</a>
+        <button class="quick-btn copy-btn" type="button" id="statusCopy" data-url="{{ url_for('status_text') }}" title="Copy this page as plain text, for a note or for asking help">Copy as text</button>
+        <a class="quick-btn" href="{{ url_for('status_text') }}" target="_blank" rel="noopener" title="This page as plain text">Open as text</a>
+    </span>
+</div>
+<div class="page">
+    {% for p in info.problems %}
+    <div class="box {{ p.kind }}"><strong>{{ p.title }}</strong>{{ p.text }}</div>
+    {% else %}
+    <div class="box note"><strong>Nothing needs a look</strong>The programs are there, llama-server answers, the graphics card answers, every model a method names is on this machine, and there is disk space.</div>
+    {% endfor %}
+
+    <div class="tiles">
+        {% for t in info.tiles %}
+        <div class="tile{% if t.state %} {{ t.state }}{% endif %}">
+            <div class="tile-lbl">{{ t.label }}</div>
+            <div class="tile-val">{{ t.value }}</div>
+            <div class="tile-sub">{{ t.sub }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-lbl">Disk space</div>
+        {% for d in info.disks %}
+        <div class="disk">
+            <div class="disk-line"><strong>{{ d.free | fsize }} free</strong> of {{ d.total | fsize }} <span class="dim">· {{ d.used | fsize }} in use ({{ d.pct }} %)</span></div>
+            <div class="usage" role="img" aria-label="{{ d.pct }} % of this disk is in use"><i style="width:{{ d.pct }}%"></i></div>
+            <table class="kv wide">
+                {% for h in d.holds %}
+                <tr><td>{{ h.label }}</td><td class="num">{{ h.bytes | fsize }}</td><td class="path">{{ h.path }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endfor %}
+        <div class="hint">Each line is one disk, with the folders of Kuulotin that lie on it. Sizes are in GiB and MiB, as du, df and free show them: a download page that says 30.9 GB means 28.8 GiB.</div>
+    </div>
+
+    <div class="card">
+        <div class="card-lbl"><span>Results</span><span class="right hint" style="margin:0">{{ info.results.folder }}</span></div>
+        {% set r = info.results %}
+        <table class="kv">
+            <tr><td>Results</td><td>{{ r.kept }}: {{ r.with_audio }} with audio{% if r.audio_seconds %} ({{ (r.audio_seconds / 60) | round(1) }} min){% endif %}{% if r.text_only %}, {{ r.text_only }} kept as text only{% endif %}</td></tr>
+            <tr><td>Recordings as they came</td><td>{{ r.original | fsize }}</td></tr>
+            <tr><td>Copies prepared for Whisper</td><td>{{ r.prepared | fsize }} <span class="dim">· 16 kHz mono, also what the page plays</span></td></tr>
+            <tr><td>Texts and records</td><td>{{ r.texts | fsize }} <span class="dim">· transcripts, translations, summaries, logs; of archived results too</span></td></tr>
+            <tr><td>Archive</td><td>{{ r.archived }} result{{ '' if r.archived == 1 else 's' }}, {{ r.freed | fsize }} of audio freed so far</td></tr>
+        </table>
+        {% if r.audio %}
+        <div class="hint">Archiving every result would free {{ r.audio | fsize }}: the audio is deleted, the texts stay. A result is archived on the page <a href="{{ url_for('jobs_page') }}">Results</a> or on its own page.</div>
+        {% endif %}
+        {% if r.largest %}
+        <table class="htbl inner">
+            <thead><tr><th>Largest results</th><th>Method</th><th>Started</th><th class="num">Audio</th><th class="num">Size of the audio</th></tr></thead>
+            <tbody>
+            {% for j in r.largest %}
+            <tr><td class="name"><a href="{{ url_for('job_page', job_id=j.id) }}">{{ j.title }}</a></td><td>{{ j.method }}</td><td class="when">{{ j.created | ftime }}</td><td class="num">{{ j.seconds | fdur }}</td><td class="num">{{ j.bytes | fsize }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-lbl"><span>Whisper models</span><span class="right hint" style="margin:0">{{ info.whisper.folder }} · {{ info.whisper.bytes | fsize }}</span></div>
+        {% if info.whisper.rows %}
+        <table class="htbl inner">
+            <thead><tr><th>Model</th><th>Kind</th><th class="num">Size</th><th>File from</th><th>Named by</th></tr></thead>
+            <tbody>
+            {% for m in info.whisper.rows %}
+            <tr><td class="mono">{{ m.name }}</td><td>{{ m.kind }}</td><td class="num">{{ m.bytes | fsize }}</td><td class="when">{{ m.mtime | ftime }}</td><td>{{ used(m.methods) }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">No Whisper model was found in {{ info.whisper.folder }}.</div>
+        {% endif %}
+        {% if info.whisper.missing %}<div class="hint">Named by a method and not on this machine: {{ info.whisper.missing | join(', ') }}.</div>{% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-lbl"><span>Language models</span><span class="right hint" style="margin:0">{{ info.llm.bytes | fsize }} on the disk</span></div>
+        <table class="kv">
+            {% for k, v in info.llama %}<tr><td>{{ k }}</td><td class="{{ 'mono' if k == 'Started as' else '' }}">{{ v }}</td></tr>
+            {% endfor %}
+        </table>
+        {% if info.llm.rows %}
+        <table class="htbl inner">
+            <thead><tr><th>Offered by llama-server</th><th>State</th><th class="num">Size</th><th>Named by</th></tr></thead>
+            <tbody>
+            {% for m in info.llm.rows %}
+            <tr><td class="mono">{{ m.id }}</td>
+                <td>{% if m.state == 'loaded' %}<span class="chip running">loaded</span>{% elif m.failed %}<span class="chip error">failed to load</span>{% elif m.state %}{{ m.state }}{% endif %}</td>
+                <td class="num">{% if m.bytes is not none %}{{ m.bytes | fsize }}{% else %}<span class="dim" title="llama-server names no file for this model, and none on the disk matches its name">not known</span>{% endif %}</td>
+                <td>{% if m.methods or not m.live %}{{ used(m.methods) }}{% endif %}{% if m.live %}<span class="dim">{{ ' · ' if m.methods else '' }}live translation in {{ m.live }} method{{ '' if m.live == 1 else 's' }}</span>{% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% elif info.llm.answers %}
+        <div class="no-data">llama-server answers and lists no model.</div>
+        {% endif %}
+        {% if info.llm.missing %}<div class="hint">Named by a method and not offered by llama-server: {{ info.llm.missing | join(', ') }}.</div>{% endif %}
+        {% if info.llm.files %}
+        <table class="htbl inner">
+            <thead><tr><th>Model files on the disk</th><th>File</th><th class="num">Size</th><th>File from</th></tr></thead>
+            <tbody>
+            {% for f in info.llm.files %}
+            <tr><td class="mono">{{ f.repo }}</td><td class="mono">{{ f.file }}{% if f.extra %} <span class="dim">· image part</span>{% endif %}</td><td class="num">{{ f.bytes | fsize }}</td><td class="when">{{ f.mtime | ftime }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+        <div class="hint">{% if info.llm.folders %}Looked in {% for f in info.llm.folders %}{{ f.path }} ({{ f.bytes | fsize }}){{ ', ' if not loop.last else '' }}{% endfor %}. A folder can hold more than its model files add up to: a download that was broken off stays there.{% else %}No folder of downloaded models was found for the user Kuulotin runs as.{% endif %}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-lbl"><span>Programs</span><span class="right hint" style="margin:0">versions read {{ info.slow_at_text }}</span></div>
+        <table class="htbl inner">
+            <thead><tr><th>Program</th><th>Version</th><th>More</th></tr></thead>
+            <tbody>
+            {% for name, version, more in info.programs %}
+            <tr><td>{{ name }}</td><td class="mono">{{ version }}</td><td class="path">{{ more }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="status-two">
+        <div class="card">
+            <div class="card-lbl">Machine</div>
+            <table class="kv">
+                {% for k, v in info.machine %}<tr><td>{{ k }}</td><td class="{{ 'mono' if k in ('Kernel started with', 'What llama.cpp sees') else '' }}">{{ v }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div class="card">
+            <div class="card-lbl">Kuulotin</div>
+            <table class="kv">
+                {% for k, v in info.kuulotin %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block script %}
+<script>RT.initStatus();</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local settings (copy config.ini.example to config.ini)
+config.ini
+config.ini.bak
+
+# Scratch folder: recordings, transcripts and screen copies used while working
+tmp_files/
+
+# Background reading, not part of the project
+Articles/
+
+# Files saved from the chat with the assistant (screenshots and the like)
+Claude outputs/
+
+# Working notes of the setup: host names, addresses and the like
+llm-lab-handover.md
+
+# Recordings are never committed (size, and the secrecy of communications)
+*.wav
+*.mp3
+*.ogg
+*.flac
+
+# Uploads and results of Kuulotin, if the data folder is ever placed here
+kuulotin_data/
+radio_transcriber_data/
+
+# Leftovers of earlier layouts, to be deleted by hand
+_to_delete/
+
+# LaTeX build files of the study log (the finished PDF is in doc/)
+doc/src/*.aux
+doc/src/*.log
+doc/src/*.out
+doc/src/*.toc
+doc/src/*.pdf
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

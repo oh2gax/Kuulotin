@@ -1,0 +1,12 @@
+# Text files are stored with LF in the repository.
+* text=auto
+
+# Scripts that run on Linux must keep LF line endings, also in a Windows checkout:
+# bash refuses a script with CRLF.
+tools/zh-radio text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary

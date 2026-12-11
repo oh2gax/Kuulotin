@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">New transcription</span>
+    <span class="view-sub">Upload a recording or record one, choose how it should be handled, read the result.</span>
+</div>
+<div class="page">
+<form class="narrow" id="startForm" method="post" action="{{ url_for('start') }}" enctype="multipart/form-data">
+
+    <div class="card">
+        <div class="card-lbl">Recording</div>
+        {% if reuse and only %}
+        <input type="hidden" name="reuse" value="{{ reuse.id }}">
+        <input type="hidden" name="only" value="translation">
+        <div class="drop has" style="cursor:default">
+            <div class="drop-main">{{ reuse.title }}</div>
+            <div class="drop-sub">The transcript of the result of {{ reuse.created | ftime }} is used as it is. Only the work of the language model is done again, as a new result; the audio is not transcribed again.{% if reuse.input_file %} <a href="{{ url_for('index', **{'from': reuse.id}) }}">Run the whole recording again instead</a>{% endif %}</div>
+        </div>
+        {% elif reuse %}
+        <input type="hidden" name="reuse" value="{{ reuse.id }}">
+        <div class="drop has" style="cursor:default">
+            <div class="drop-main">{{ reuse.title }}</div>
+            <div class="drop-sub">The recording of an earlier result is used again. <a href="{{ url_for('index') }}">Upload another one instead</a></div>
+        </div>
+        {% else %}
+        <input type="hidden" name="source" id="source" value="file">
+        <div class="src-tabs" role="tablist" aria-label="Where the recording comes from">
+            <button class="src-tab on" type="button" role="tab" id="srcTabFile" aria-selected="true" aria-controls="srcFile">Upload a file</button>
+            <button class="src-tab" type="button" role="tab" id="srcTabDevice" aria-selected="false" aria-controls="srcDevice">Record from a sound device</button>
+            <button class="src-tab" type="button" role="tab" id="srcTabLive" aria-selected="false" aria-controls="srcDevice"
+                    {% if not live_ok %}disabled title="whisper-server was not found in the whisper.cpp folder"{% endif %}>Live transcription</button>
+        </div>
+        <div id="srcFile" role="tabpanel" aria-labelledby="srcTabFile">
+            <label class="drop" id="drop">
+                <input type="file" name="recording" id="recording" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.opus" required>
+                <div class="drop-main" id="dropMain"><strong>Choose a recording</strong> or drop it here</div>
+                <div class="drop-sub" id="dropSub">WAV from the KiwiSDR record button, or MP3, OGG, FLAC. Up to {{ max_upload_mb }} MB.</div>
+            </label>
+        </div>
+        <div id="srcDevice" role="tabpanel" aria-labelledby="srcTabDevice" hidden>
+            {% if not capture_ok %}
+            <div class="box warn" style="margin:0"><strong>The program arecord was not found</strong>Kuulotin reads sound devices with it. Install it on this machine with: sudo apt install alsa-utils</div>
+            {% else %}
+            <div class="hint" id="srcHint" style="margin:0 0 11px"></div>
+            <div class="field-grid">
+                <div class="field">
+                    <label for="device">Sound device of this machine</label>
+                    <select name="device" id="device">
+                        {% for d in devices %}<option value="{{ d.id }}"{% if d.card_id == last_card %} selected{% endif %}>{{ d.label }} ({{ d.id }})</option>{% endfor %}
+                    </select>
+                    <div class="hint"><span id="deviceNote">{{ why_none }}</span><a href="#" id="deviceRefresh">Look for devices again</a></div>
+                </div>
+                <div class="field">
+                    <label for="recChannel">Channel</label>
+                    <select name="rec_channel" id="recChannel">
+                        <option value="both">Left and right, mixed</option>
+                        <option value="left">Left only</option>
+                        <option value="right">Right only</option>
+                    </select>
+                    <div class="hint">If only one bar of the meter moves, record that channel alone.</div>
+                </div>
+            </div>
+            <div id="mixerBox" hidden>
+                <div class="field-grid">
+                    <div class="field" id="mixerSourceField">
+                        <label for="mixerSource">Input socket of the device</label>
+                        <select id="mixerSource"></select>
+                    </div>
+                    <div class="field" id="mixerGainField">
+                        <label for="mixerGain">Gain of the input: <span id="mixerGainText"></span></label>
+                        <input type="range" id="mixerGain" min="0" max="100" step="1">
+                    </div>
+                </div>
+                <div class="hint" style="margin:-4px 0 11px"><span id="mixerNote"></span>Kuulotin remembers the socket and the gain used for a recording and sets them again if they have changed, for example after a restart of the machine.</div>
+            </div>
+            <div class="field">
+                <div class="field-lbl">Level now</div>
+                <div id="startMeter"></div>
+            </div>
+            <div id="monitorBox" hidden>
+                <div class="field-grid">
+                    <div class="field">
+                        <label class="check" for="monitorOn"><input type="checkbox" id="monitorOn"> Monitor: play this input to</label>
+                        <select id="monitorOutput" aria-label="Output for monitoring"></select>
+                    </div>
+                    <div class="field" id="monitorVolumeField">
+                        <label for="monitorVolume">Volume of the output: <span id="monitorVolumeText"></span></label>
+                        <input type="range" id="monitorVolume" min="0" max="100" step="1">
+                    </div>
+                </div>
+                <div class="hint" style="margin:-4px 0 11px"><span id="monitorNote"></span>Ticked, what Kuulotin hears is played to a speaker or headphones on this machine, so the input can be checked by ear. It plays while this tab is open and during a recording or a live session, about half a second late. It does not change what is recorded.</div>
+            </div>
+            <div class="field-grid">
+                <div class="field">
+                    <label for="recMinutes">Length in minutes</label>
+                    <input type="number" name="rec_minutes" id="recMinutes" min="1" max="{{ max_record_min }}" step="1" value="5">
+                    <div class="hint" id="lengthHint" data-max="{{ max_record_min }}"></div>
+                </div>
+                <div class="field">
+                    <label for="recName">Name (optional)</label>
+                    <input type="text" name="rec_name" id="recName" maxlength="80" placeholder="3699 kHz evening net" autocomplete="off">
+                    <div class="hint">Date and time are added to it.</div>
+                </div>
+            </div>
+            <div class="field" id="liveTextOnlyField" hidden style="margin-top:14px">
+                <label class="check"><input type="checkbox" name="live_text_only" id="liveTextOnly" value="1"> Text only: do not record the audio</label>
+                <div class="hint">Ticked, nothing of the audio is stored: Kuulotin listens, writes the text and keeps the text alone. The lines can then not be played afterwards, and <em>Run again</em> is not possible. Unticked, the session is recorded as well, which takes about 800 MB of disk for an hour with both channels and about 460 MB with one.</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-lbl">Method</div>
+        <div class="methods">
+            {% for p in profiles %}{% if not only or p.id == reuse.profile_id %}
+            <label class="method">
+                <input type="radio" name="profile" value="{{ p.id }}"
+                       {% if (reuse and reuse.profile_id == p.id) or (not reuse and p.id == default_profile) %}checked{% endif %}>
+                <span class="method-icon">{{ p.icon }}</span>
+                <span>
+                    <span class="method-name">{{ p.name }}</span>
+                    <span class="method-sum" style="display:block">{{ p.summary }}</span>
+                </span>
+            </label>
+            {% endif %}{% endfor %}
+        </div>
+        {% if only %}<div class="hint">The method stays the one that made the transcript: its instructions to the language model belong to it.</div>{% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-lbl">Details</div>
+        <div class="field">
+            <label for="context" id="contextLbl">Context</label>
+            <textarea name="context" id="context" rows="2">{{ reuse.context_given if reuse else '' }}</textarea>
+            <div class="hint" id="contextHint"></div>
+        </div>
+        <div class="field-grid" style="margin-bottom:4px">
+            <div class="field">
+                <label for="frequency">Frequency in kHz (optional)</label>
+                <input type="text" name="frequency" id="frequency" inputmode="decimal" maxlength="24" autocomplete="off" placeholder="12045"
+                       value="{{ frequency }}" pattern="\s*[0-9][0-9 ']*([.,][0-9]+)?\s*([kKmMgG]?[hH][zZ])?\s*"
+                       title="A frequency in kHz, as 12045 or 3699,5; or with its unit, as 7.1 MHz">
+            </div>
+            <div class="field">
+                <label for="station">Station (optional)</label>
+                <input type="text" name="station" id="station" maxlength="80" list="stationList" autocomplete="off" placeholder="CNR 1"
+                       value="{{ reuse.station if reuse and reuse.station else '' }}">
+                <datalist id="stationList">{% for name in stations %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+            </div>
+        </div>
+        <div class="hint" id="logHint" style="margin:0 0 11px">Notes for the list of results, which can be sorted and searched by them. Both can be left empty and filled in later on the page of the result.</div>
+        <div class="field" id="llmField">
+            <div class="inline-row">
+                <label class="check"><input type="checkbox" name="llm_on" id="llmOn" value="1"> <span id="llmLbl">Translate to English</span></label>
+                <select name="target" id="target" class="inline" aria-label="Language of the translation" hidden></select>
+            </div>
+            <div class="hint">Done by the language model after the transcript. It can take several minutes for a long recording.</div>
+        </div>
+        <div class="field" id="liveTrField" hidden>
+            <label class="check"><input type="checkbox" name="live_translate" id="liveTr" value="1"> Translate live, line by line (an experiment)</label>
+            <div class="hint">A small language model runs on the graphics card beside Whisper and puts the translation under each line a few seconds after it. It is rougher than the translation made at the end; both can be ticked. Where a language can be chosen above, the live translation uses it too. With the larger Whisper model (large-v3) little of the card is left for it: for live translation choose large-v3-turbo under <em>Settings of the method</em>.</div>
+            <div id="liveTrModelBox" hidden style="margin-top:8px">
+                <label for="liveLlmModel" class="field-lbl">Language model for the live translation</label>
+                <select name="live_llm_model" id="liveLlmModel">
+                    {% for m in llm_models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <details class="adv" id="adv">
+            <summary>Settings of the method</summary>
+            <div id="transcribeFields"{% if only %} hidden{% endif %}>
+            <div class="field-grid">
+                <div class="field">
+                    <label for="whisperModel">Whisper model</label>
+                    <select name="whisper_model" id="whisperModel">
+                        {% for m in whisper_models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="vadModel">Speech detection model</label>
+                    <select name="vad_model" id="vadModel">
+                        {% for m in vad_models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="vadThreshold">Detection threshold (0.05 to 0.95)</label>
+                    <input type="number" name="vad_threshold" id="vadThreshold" min="0.05" max="0.95" step="0.05">
+                </div>
+            </div>
+            <div class="field" id="languageField" hidden>
+                <label for="language">Language spoken</label>
+                <select name="language" id="language">
+                    <option value="auto">Detect automatically</option>
+                    {% for code, name in languages %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                </select>
+                <div class="hint">Whisper listens to the first 30 seconds of speech and chooses among the 100 languages it knows. Choose the language here if you know it, or if the detection went wrong.</div>
+            </div>
+            <div class="field">
+                <label for="prompt">Words to expect (Whisper prompt)</label>
+                <textarea name="prompt" id="prompt" rows="2"></textarea>
+                <div class="hint">Vocabulary, call signs, jargon, in the language of the recording. A lower threshold lets weaker speech through.</div>
+            </div>
+            </div>
+            <div id="llmModelField">
+                <div class="field">
+                    <label for="llmModel">Language model for the translation</label>
+                    <select name="llm_model" id="llmModel">
+                        {% for m in llm_models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="check"><input type="checkbox" name="llm_thinking" id="llmThinking" value="1"> Let the language model think before it answers</label>
+                    <div class="hint">Slower, and the thinking uses up the model's memory for the text (its context). If it runs out, the page asks again without thinking. Long transcripts are translated in parts either way.</div>
+                </div>
+                <div class="field" style="max-width:440px">
+                    <label for="llmThinkTokens">Longest thinking per part, in tokens (0 = no limit)</label>
+                    <input type="number" name="llm_think_tokens" id="llmThinkTokens" min="0" max="6000" step="100">
+                    <div class="hint">A token is about three or four characters. A lower limit gives a faster answer.</div>
+                </div>
+                <div class="field">
+                    <label class="check"><input type="checkbox" name="llm_carry" id="llmCarry" value="1"> Keep the parts of a long transcript in step</label>
+                    <div class="hint">A long transcript is translated in parts. With this ticked, the model first reads the whole transcript and lists its names and recurring terms; every part is then given that list and the corrections of the parts before it. It costs one short request more and has no effect on a transcript that fits into one part.</div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <div class="start-row">
+        <button class="main-btn" type="submit" id="startBtn">{{ again_label if only else 'Start transcription' }}</button>
+        <span class="hint" style="margin:0" id="startHint">{{ 'The page moves on to the new result and shows the text as it is written.' if only else 'The page moves on to the result and shows the text as it is written.' }}</span>
+    </div>
+</form>
+</div>
+{% endblock %}
+{% block script %}
+<script>
+RT.initStartForm({{ profiles | tojson }}, {{ (reuse.settings if reuse else none) | tojson }}, {{ again_label | tojson }});
+</script>
+{% endblock %}

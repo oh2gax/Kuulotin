@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Methods{% endblock %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">Methods</span>
+    <span class="view-sub">What each method does, with the settings found in the study so far.</span>
+</div>
+<div class="page">
+<div class="narrow">
+    {% for p in profiles %}
+    <div class="card">
+        <div class="card-lbl">{{ p.icon }} {{ p.name }}</div>
+        <div class="prose small" style="margin-bottom:10px">{{ p.summary }}</div>
+        <table class="kv">
+            <tr><td>Audio</td><td>16 kHz mono{% if p.audio_filter %}, filter <span style="font-family:Consolas,monospace">{{ p.audio_filter }}</span>{% else %}, plain conversion{% endif %}</td></tr>
+            <tr><td>Whisper model</td><td>{{ p.whisper_model }}, language {{ 'detected by Whisper, or chosen from its list' if p.language == 'auto' else p.language }}</td></tr>
+            <tr><td>Look-back (-mc)</td><td>{{ p.max_context }} tokens</td></tr>
+            <tr><td>Speech detection</td><td>{{ p.vad_model }}, threshold {{ '%.2f' | format(p.vad_threshold) }}, segments of at most {{ p.vad_max_speech_s }} s, silence {{ p.vad_min_silence_ms }} ms, padding {{ p.vad_speech_pad_ms }} ms</td></tr>
+            <tr><td>Words to expect</td><td>{{ p.prompt or 'none' }}</td></tr>
+            <tr><td>Removed lines</td><td>{% if p.drop_patterns %}{{ p.drop_patterns | join(', ') }}{% else %}none{% endif %}</td></tr>
+            <tr><td>Language model</td><td>{% if p.llm %}{{ p.llm.label }} ({{ 'on' if p.llm.default_on else 'off' }} by default), {{ p.llm.model }}, {{ 'thinking allowed' if p.llm.thinking else 'without thinking' }}, in parts of about {{ p.llm.part_tokens }} tokens{% else %}not used{% endif %}</td></tr>
+            <tr><td>Where it comes from</td><td>{{ p.tested }}</td></tr>
+        </table>
+    </div>
+    {% endfor %}
+    <div class="card">
+        <div class="card-lbl">Adding a method</div>
+        <div class="prose small">Methods are listed in <span style="font-family:Consolas,monospace">core/profiles.py</span>. Copy one, give it a new id and change its settings; after a restart of the program it is offered on the start page.</div>
+    </div>
+    <div class="card">
+        <div class="card-lbl">This installation</div>
+        <table class="kv">
+            <tr><td>whisper.cpp</td><td>{{ cfg.whisper_dir }}</td></tr>
+            <tr><td>llama-server</td><td>{{ cfg.llama_url }}</td></tr>
+            <tr><td>Before Whisper runs</td><td>{{ cfg.restart_cmd or 'nothing' }}</td></tr>
+            <tr><td>Results are kept in</td><td>{{ cfg.data_dir }}</td></tr>
+            <tr><td>Version</td><td>{{ version }}</td></tr>
+        </table>
+    </div>
+</div>
+</div>
+{% endblock %}

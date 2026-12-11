@@ -1,0 +1,60 @@
+# Kuulotin: settings of this machine (optional).
+#
+#     cp config.ini.example config.ini
+#
+# Without config.ini the values below are used as they stand. Keep only the
+# lines you want to change. config.ini is not overwritten by an update.
+
+[server]
+# 0.0.0.0 = reachable from the home network; 127.0.0.1 = this machine only
+host = 0.0.0.0
+port = 8090
+
+[station]
+# shown under the title; may be left empty
+callsign =
+
+[paths]
+whisper_dir = ~/whisper.cpp
+# uploads and results: one folder per recording under <data_dir>/jobs
+data_dir = ~/kuulotin_data
+ffmpeg = ffmpeg
+
+[llama]
+url = http://127.0.0.1:8080
+# Run before every transcription so that no language model holds the graphics
+# card while Whisper works. It also ends a chat that is open in the llama.cpp
+# web page. Leave empty to switch this off.
+restart_cmd = systemctl --user restart llama-server
+restart_wait_s = 3
+# longest wait for the language model's answer, in seconds
+timeout_s = 3600
+
+[audio]
+# reads the sound devices of this machine (package alsa-utils)
+arecord = arecord
+# longest recording from a sound device, in minutes
+max_record_min = 120
+# sets the input socket (Mic or Line) and the gain of a sound card (package alsa-utils)
+amixer = amixer
+# plays the input to an output of this machine when "Monitor" is ticked on the start page
+# (package alsa-utils)
+aplay = aplay
+# yes: Kuulotin sets the socket and gain used last again if they have changed, for example after
+# a restart of the machine. no: it only shows them.
+restore_input = yes
+
+[live]
+# whisper-server is started on this port, for this machine only, during a live session
+port = 8091
+# a piece of audio goes to Whisper at a pause, or at the latest after this many seconds (6 to 28)
+piece_max_s = 15
+
+[gpu]
+# the graphics card is asked for temperature and power every so many seconds while
+# Kuulotin runs (page "Graphics card"); 0 switches the watch off
+interval_s = 5
+nvidia_smi = nvidia-smi
+
+[limits]
+max_upload_mb = 1024

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">{{ job.title }}</span>
+    <span class="chip" id="jobChip">…</span>
+    <span class="view-sub">{{ job.profile_icon }} {{ job.profile_name }} · {{ job.created | ftime }}{% if job.source %} ({{ job.created | futc }}){% endif %}<span id="logLine">{% if job.frequency_khz %} · {{ job.frequency_khz | ffreq }}{% endif %}{% if job.station %} · {{ job.station }}{% endif %}</span>{% if job.archived %} · archived{% endif %}</span>
+    <span class="actions right">
+        <span class="actions" id="downloads"></span>
+        <a class="quick-btn" id="translateAgain" href="{{ url_for('index', **{'from': job.id, 'only': 'translation'}) }}" title="The transcript as it is, given to the language model once more: with another model, language or settings. The audio is not transcribed again." hidden>Translate again</a>
+        <a class="quick-btn" id="runAgain" href="{{ url_for('index', **{'from': job.id}) }}" title="The same recording with another method or other settings">Run again</a>
+        <form method="post" action="{{ url_for('job_stop', job_id=job.id) }}" id="stopForm" hidden>
+            <button class="quick-btn danger" type="submit" id="stopJobBtn">Stop</button>
+        </form>
+        <form method="post" action="{{ url_for('job_archive', job_id=job.id) }}" id="archiveForm" hidden>
+            <button class="quick-btn" type="submit" title="Delete the audio and keep the texts, in the Archive">Archive</button>
+        </form>
+        <form method="post" action="{{ url_for('job_delete', job_id=job.id) }}" id="deleteForm">
+            <button class="quick-btn danger" type="submit">Delete</button>
+        </form>
+    </span>
+</div>
+<div class="page" id="jobPage">
+    <div class="card">
+        <div class="steps" id="steps"></div>
+        <div class="total-line" id="totalLine" hidden></div>
+    </div>
+    <div id="messages"></div>
+    <form class="card logrow" id="logForm" data-url="{{ url_for('job_log', job_id=job.id) }}" autocomplete="off">
+        <label for="logFrequency">Frequency</label>
+        <input type="text" id="logFrequency" inputmode="decimal" maxlength="24" placeholder="kHz" value="{{ (job.frequency_khz | ffreq).replace(' kHz', '') }}"
+               title="In kHz, as 12045 or 3699,5; or with its unit, as 7.1 MHz">
+        <label for="logStation">Station</label>
+        <input type="text" id="logStation" maxlength="80" list="stationList" placeholder="not noted" value="{{ job.station or '' }}">
+        <datalist id="stationList">{% for name in stations %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+        <button class="quick-btn" type="submit" id="logSave">Save</button>
+        <span class="hint" id="logNote">Optional notes for the list of results. They can be filled in or changed at any time.</span>
+    </form>
+    <div class="card" id="recCard" hidden>
+        <div class="card-lbl"><span><span id="recVerb">Recording from</span> <span id="recDevice"></span></span><span class="right hint" style="margin:0" id="recClock"></span></div>
+        <div id="recMeter"></div>
+        <div class="start-row" style="margin-top:12px">
+            <form method="post" action="{{ url_for('job_stop_recording', job_id=job.id) }}">
+                <button class="main-btn" type="submit" id="stopBtn">Stop and transcribe</button>
+            </form>
+            <form method="post" action="{{ url_for('job_stop_recording', job_id=job.id) }}" id="discardForm">
+                <input type="hidden" name="discard" value="1">
+                <button class="quick-btn danger" type="submit" id="discardBtn">Discard the recording</button>
+            </form>
+            <span class="extend" id="extendBox" data-url="{{ url_for('job_recording_time', job_id=job.id) }}" data-longest="{{ max_record_min * 60 }}">
+                <button class="quick-btn" type="button" data-minutes="-5">−5 min</button>
+                <button class="quick-btn" type="button" data-minutes="-1">−1 min</button>
+                <button class="quick-btn" type="button" data-minutes="5">+5 min</button>
+                <button class="quick-btn" type="button" data-minutes="10">+10 min</button>
+            </span>
+            <form method="post" action="{{ url_for('job_detect_again', job_id=job.id) }}" id="redetectForm" hidden>
+                <button class="quick-btn" type="submit" title="Forget the language found and let the next pieces decide anew">Detect the language again</button>
+            </form>
+            <span class="hint" style="margin:0" id="recHint"></span>
+        </div>
+    </div>
+    <div class="card player" id="playerCard" hidden>
+        <audio id="player" controls preload="metadata" hidden></audio>
+        <div class="find" id="findBar" role="search" hidden>
+            <input type="search" id="findInput" value="{{ find }}" maxlength="200" autocomplete="off"
+                   placeholder="Search in this result" aria-label="Search in the texts of this result"
+                   title="Words, &quot;words kept together&quot;, * for any letters, ? for one letter. Enter goes to the next place, Shift+Enter to the one before.">
+            <span class="find-count" id="findCount" aria-live="polite"></span>
+            <button class="quick-btn" type="button" id="findPrev" title="The place before (Shift+Enter)" aria-label="The place before" disabled>▲</button>
+            <button class="quick-btn" type="button" id="findNext" title="The next place (Enter)" aria-label="The next place" disabled>▼</button>
+        </div>
+    </div>
+    <div class="result-grid" id="resultGrid">
+        <div class="card">
+            <div class="card-lbl"><span class="card-head"><span id="transcriptTitle">{{ job.transcript_title }}</span><span class="right hint" style="margin:0" id="segCount"></span><span class="right hint" style="margin:0" id="whisperModelName">{% if job.settings.whisper_model %}Whisper {{ job.settings.whisper_model }}{% endif %}</span></span><span class="card-tools"><button class="quick-btn copy-btn" type="button" id="copyTranscript" hidden title="Copy this text to the clipboard">Copy</button><button class="quick-btn" type="button" id="tallBtn" hidden title="Show the whole text on the page, or let it scroll inside its card">Show in full</button><button class="quick-btn" type="button" id="followBtn" hidden title="Go back to the end of the text and stay there">Newest line ↓</button></span></div>
+            <div class="segs" id="segs" lang="{{ job.settings.language if job.settings.language != 'auto' else (job.detected.code if job.detected else '') }}"><div class="waiting">The text appears here as Whisper writes it.</div></div>
+        </div>
+        <div class="card" id="englishCard" hidden>
+            <div class="card-lbl"><span class="card-head"><span id="llmTitle">{{ job.settings.llm_title or ((job.settings.target_name or 'English') ~ ' translation') }}</span><span class="right hint" style="margin:0" id="llmCount"></span><span class="right hint" style="margin:0" id="llmModelName"></span></span><span class="card-tools"><button class="quick-btn copy-btn" type="button" id="copyLlm" hidden title="Copy this text to the clipboard">Copy</button></span></div>
+            <div class="prose" id="english"><div class="waiting">{{ 'The tidied text' if job.settings.llm_title else 'The translation' }} follows when the transcript is complete.</div></div>
+        </div>
+    </div>
+    <div class="card" id="summaryCard" hidden>
+        <div class="card-lbl"><span class="card-head"><span id="summaryTitle">Summary</span><span class="right hint" style="margin:0" id="summaryInfo"></span></span><span class="card-tools"><button class="quick-btn copy-btn" type="button" id="copySummary" hidden title="Copy this text to the clipboard">Copy</button></span></div>
+        <div class="start-row" style="margin-bottom:10px">
+            <form method="post" action="{{ url_for('job_summary', job_id=job.id) }}" id="summaryForm" class="start-row" style="margin:0">
+                <select name="summary_length" id="summaryLength" aria-label="Length of the summary, or the whole text translated" style="width:auto">
+                    {% for key, name in summary_lengths %}<option value="{{ key }}"{% if key == 'medium' %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                </select>
+                <select name="summary_language" id="summaryLanguage" aria-label="Language of the summary" style="width:auto">
+                    {% for code, name in targets.items() %}<option value="{{ code }}">in {{ name }}</option>{% endfor %}
+                </select>
+                <button class="quick-btn" type="submit" id="summaryBtn">Make a summary</button>
+            </form>
+            <form method="post" action="{{ url_for('job_stop', job_id=job.id) }}" id="summaryStopForm" hidden>
+                <button class="quick-btn danger" type="submit" id="summaryStopBtn">Stop</button>
+            </form>
+            <span class="hint" style="margin:0" id="summaryNote"></span>
+        </div>
+        <div class="prose" id="summaryText" hidden></div>
+        <div class="hint" id="summaryHint">A summary is made only when you ask for one. The language model writes it from <span id="summaryFrom">the text</span>; it can leave out or misjudge things, so read the full text for anything that matters.</div>
+        <div class="hint" id="translateAllHint" hidden><em>Translate all</em> puts <span id="summaryFrom2">the text</span> into the language chosen, paragraph for paragraph and without shortening. <span id="translateAllSecond">It is a translation of a translation: what the first one got wrong stays wrong, and the second can add slips of its own.</span> It takes the place of a summary on this card.</div>
+    </div>
+    <div class="card" id="correctionsCard" hidden>
+        <div class="card-lbl">Corrections by the language model</div>
+        <div class="prose small" id="corrections"></div>
+        <div class="hint">CERTAIN and GUESS are the model's own marks. The study log found corrections marked CERTAIN that were wrong: check numbers, names and changed words against the transcript.</div>
+    </div>
+    <div class="card" id="termsCard" hidden>
+        <div class="card-lbl">Names and terms from the first reading</div>
+        <div class="prose small" id="terms" dir="auto"></div>
+        <div class="hint">Before the parts were translated, the language model read the whole transcript and made this list: as written &rarr; what is meant = how to write it. Every part was given it, so that the parts agree. The readings are the model's and can be wrong; a wrong one is then wrong in every part. A reading the model itself marked as a guess is left out and listed apart.</div>
+    </div>
+    <div class="card" id="removedCard" hidden>
+        <div class="card-lbl">Removed lines</div>
+        <div class="prose small" id="removed" dir="auto"></div>
+        <div class="hint">Lines Whisper is known to invent, such as subtitle credits. They were left out of the transcript and the translation.</div>
+    </div>
+    <div class="card" id="gpuCard" hidden>
+        <div class="card-lbl"><span>Graphics card during this job</span><a class="right hint" style="margin:0" id="gpuCsv" href="{{ url_for('job_download', job_id=job.id, kind='gpu') }}">Samples as CSV</a></div>
+        <div class="tiles" id="gpuTiles"></div>
+        <div id="gpuChart"></div>
+    </div>
+    <div class="card">
+        <div class="card-lbl">How this result was made</div>
+        <table class="kv" id="details"></table>
+        <div class="hint" id="cmdHint" hidden>The Whisper command, as run (<a href="{{ url_for('job_download', job_id=job.id, kind='wlog') }}">what Whisper wrote while it ran</a>):</div>
+        <div class="code" id="command" hidden></div>
+    </div>
+</div>
+{% endblock %}
+{% block script %}
+<script>RT.initJob({{ job.id | tojson }});</script>
+{% endblock %}

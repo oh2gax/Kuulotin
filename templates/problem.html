@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="view-header"><span class="view-title">That did not work</span></div>
+<div class="page"><div class="narrow">
+    <div class="box err"><strong>Error {{ code }}</strong>{{ text }}</div>
+    <a class="quick-btn" href="{{ url_for('index') }}">New transcription</a>
+    <a class="quick-btn" href="{{ url_for('jobs_page') }}">Results</a>
+</div></div>
+{% endblock %}

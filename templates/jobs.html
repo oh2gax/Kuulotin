@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Archive' if archive else 'Results' }}{% endblock %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">{{ 'Archive' if archive else 'Results' }}</span>
+    {% set what = 'archived result' if archive else 'recording' %}
+    <span class="view-sub">{% if terms %}{{ count }} of {{ total }} {{ what }}{{ '' if total == 1 else 's' }} found{% else %}{{ count }} {{ what }}{{ '' if count == 1 else 's' }}{% endif %}, {{ 'oldest first' if order == 'old' else 'lowest frequency first' if order == 'freq' else 'newest first' }}{% if pages > 1 %} · {{ first + 1 }}–{{ first + jobs | length }} shown{% endif %}{% if archive and freed %} · {{ freed | fsize }} of audio freed{% endif %}</span>
+    <span class="spacer"></span>
+    <a class="quick-btn" href="{{ url_for('index') }}">New transcription</a>
+</div>
+<div class="page">
+    {% if total %}
+    <form class="card search" method="get" action="{{ url_for(endpoint) }}" role="search">
+        <div class="search-row">
+            <input type="search" name="q" value="{{ query }}" maxlength="200" autocomplete="off"
+                   placeholder="Search the texts, stations and frequencies of the {{ 'archived ' if archive else '' }}results" aria-label="Search the texts, stations and frequencies of the {{ 'archived ' if archive else '' }}results">
+            <select name="in" aria-label="Texts to search">
+                <option value="all">Everywhere</option>
+                {% for k, label in kinds %}<option value="{{ k }}" {% if where == k %}selected{% endif %}>{{ label }}s only</option>
+                {% endfor %}
+            </select>
+            {% if order != 'new' %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+            {% if per != per_default %}<input type="hidden" name="per" value="{{ per }}">{% endif %}
+            <button class="quick-btn" type="submit">Search</button>
+            {% if query %}<a class="quick-btn" href="{{ link(q=none, **{'in': none}) }}">Show all {{ 'of the archive' if archive else 'results' }}</a>{% endif %}
+        </div>
+        <div class="hint">Every word must occur in a result. Quotation marks keep words together: <code>"north korea"</code>.
+            <code>*</code> stands for any letters and <code>?</code> for one: <code>korea*</code> also finds Korean, <code>wom?n</code> finds woman and women.</div>
+    </form>
+    {% endif %}
+    <div class="card flush">
+    {% if jobs %}
+    <table class="htbl">
+        <thead><tr>
+            <th aria-sort="{{ 'ascending' if order == 'old' else 'descending' if order == 'new' else 'none' }}"><a class="sort" href="{{ link(order=(none if order == 'old' else 'old')) }}" title="{{ 'Oldest first now. Click for the newest first.' if order == 'old' else 'Newest first now. Click for the oldest first.' if order == 'new' else 'Click for the oldest first.' }}">Started <span aria-hidden="true">{{ '▲' if order == 'old' else '▼' if order == 'new' else '' }}</span></a></th><th class="num" aria-sort="{{ 'ascending' if order == 'freq' else 'none' }}"><a class="sort" href="{{ link(order=(none if order == 'freq' else 'freq')) }}" title="{{ 'Lowest frequency first now. Click for the newest first.' if order == 'freq' else 'The frequency noted with a result. Click for the lowest first.' }}">kHz <span aria-hidden="true">{{ '▲' if order == 'freq' else '' }}</span></a></th><th>Method</th><th>Recording</th><th class="num"{% if archive %} title="The length of the audio that was deleted"{% endif %}>Audio</th>{% if archive %}<th>Archived</th><th class="num" title="The size of the audio that was deleted">Freed</th><th><span class="sr-only">Delete</span></th>{% else %}<th class="num" title="Preparing, transcribing and translating together, without recording and waiting">Processing</th><th class="num">Whisper speed</th><th>State</th><th><span class="sr-only">Archive or delete</span></th>{% endif %}
+        </tr></thead>
+        <tbody>
+        {% for j in jobs %}
+        <tr{% if j.hits %} class="has-hits"{% endif %}>
+            <td class="when"><a href="{{ url_for('job_page', job_id=j.id, q=(query if terms else none)) }}" title="Open this result">{{ j.created | ftime }}</a></td>
+            <td class="num">{% if j.frequency_khz %}{{ (j.frequency_khz | ffreq).replace(' kHz', '') }}{% endif %}</td>
+            <td>{{ j.profile_icon }} {{ j.profile_name }}{% if j.source and j.source.live %}, live{% endif %}{% if j.settings.llm_on %} + {{ j.settings.target_name or 'English' }}{% endif %}{% if j.translate_of %} <span class="dim" title="Only the translation was made; the transcript comes from an earlier result">(translated again)</span>{% endif %}</td>
+            <td class="name"><a href="{{ url_for('job_page', job_id=j.id, q=(query if terms else none)) }}">{{ j.title }}</a>{% if j.station %}<span class="station">{{ j.station }}</span>{% endif %}</td>
+            <td class="num">{{ j.audio_seconds | fdur }}</td>
+            {% if archive %}
+            <td class="when">{{ j.archived.at | ftime }}</td>
+            <td class="num">{% if j.archived.freed %}{{ j.archived.freed | fsize }}{% else %}no audio{% endif %}</td>
+            <td class="num">
+                <form method="post" action="{{ url_for('job_delete', job_id=j.id) }}" class="confirm-delete"
+                      data-confirm="Delete &quot;{{ j.title }}&quot; with its texts from the server?">
+                    <input type="hidden" name="back" value="{{ link(page=page_no) }}">
+                    <button class="quick-btn danger" type="submit" title="Delete this archived result with its texts">Delete</button>
+                </form>
+            </td>
+            {% else %}
+            <td class="num">{% if j.timing.work is not none and j.status in ('done', 'error') %}{{ j.timing.work | ftook }}{% endif %}</td>
+            <td class="num">{% if j.speed %}{{ j.speed }} × real time{% endif %}</td>
+            <td>{% set whole = (j.summary_request or {}).length == 'full' %}{% if j.summary_state == 'running' %}<span class="chip running">{{ 'Translating all' if whole else 'Summarising' }}</span>{% elif j.summary_state == 'queued' %}<span class="chip queued">{{ 'Translation waiting' if whole else 'Summary waiting' }}</span>{% else %}<span class="chip {{ j.status }}">{{ {'done': 'Done', 'running': 'Running', 'queued': 'Waiting', 'error': 'Failed', 'recording': 'Recording'}.get(j.status, j.status) }}</span>{% endif %}{% if j.warning %} <span class="chip queued">no translation</span>{% endif %}</td>
+            <td class="num">
+                {% if j.status in ('done', 'error') and j.summary_state not in ('queued', 'running') %}
+                <span class="row-tools">
+                <form method="post" action="{{ url_for('job_archive', job_id=j.id) }}" class="confirm-delete"
+                      data-confirm="{% if j.audio_bytes %}Archive &quot;{{ j.title }}&quot;? Its audio ({{ j.audio_bytes | fsize }}) is deleted from the server and cannot be brought back. The transcript, the translation and the summary are kept.{% else %}Move &quot;{{ j.title }}&quot; to the Archive? It has no audio; its texts are kept.{% endif %}">
+                    <input type="hidden" name="back" value="{{ link(page=page_no) }}">
+                    <button class="quick-btn" type="submit" title="{% if j.audio_bytes %}Delete the audio ({{ j.audio_bytes | fsize }}) and keep the texts, in the Archive{% else %}Move this result to the Archive{% endif %}">Archive</button>
+                </form>
+                <form method="post" action="{{ url_for('job_delete', job_id=j.id) }}" class="confirm-delete"
+                      data-confirm="Delete &quot;{{ j.title }}&quot; with its recording from the server?">
+                    <input type="hidden" name="back" value="{{ link(page=page_no) }}">
+                    <button class="quick-btn danger" type="submit" title="Delete this result and its recording">Delete</button>
+                </form>
+                </span>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% if j.hits %}
+        <tr class="hits">
+            <td colspan="{{ 8 if archive else 9 }}">
+                {% for h in j.hits %}
+                <div class="hit">
+                    <span class="hit-where">{{ h.label }}, {{ h.count }} place{{ '' if h.count == 1 else 's' }}</span>
+                    {% for sn in h.snippets %}
+                    <div class="hit-text">{% if sn.time is not none %}<span class="hit-time">{{ sn.time | fdur }}</span>{% endif %}{% if sn.cut_before %}… {% endif %}{% for text, found in sn.parts %}{% if found %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}{% if sn.cut_after %} …{% endif %}</div>
+                    {% endfor %}
+                    {% if h.count > h.snippets | length %}<div class="hit-more">and {{ h.count - h.snippets | length }} more</div>{% endif %}
+                </div>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if count > per_choices[0] %}
+    <div class="pager">
+        <span class="pager-per">Show
+            {% for n in per_choices %}<a class="quick-btn seg{{ ' on' if n == per else '' }}" href="{{ link(per=n) }}"{% if n == per %} aria-current="true"{% endif %} title="{{ n }} results on a page">{{ n }}</a>
+            {% endfor %}on a page</span>
+        {% if pages > 1 %}
+        <nav class="pager-pages" aria-label="Pages of the list">
+            {% if page_no > 1 %}<a class="quick-btn" href="{{ link(page=page_no - 1) }}" title="The page before" aria-label="The page before">‹</a>{% endif %}
+            {% for n in page_numbers %}{% if n is none %}<span class="pager-gap">…</span>{% elif n == page_no %}<span class="quick-btn seg on" aria-current="page">{{ n }}</span>{% else %}<a class="quick-btn seg" href="{{ link(page=n) }}">{{ n }}</a>{% endif %}
+            {% endfor %}
+            {% if page_no < pages %}<a class="quick-btn" href="{{ link(page=page_no + 1) }}" title="The next page" aria-label="The next page">›</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% elif terms %}
+    <div class="no-data">No {{ 'archived ' if archive else '' }}result holds {{ 'all of ' if terms | length > 1 else '' }}{% for t in terms %}<strong>{{ t }}</strong>{{ ', ' if not loop.last else '' }}{% endfor %}{% if where != 'all' %} in its {{ where }}{% endif %}.
+        {% if '*' not in query %}A word is found as a whole word: add <code>*</code> for its other forms, as in <code>korea*</code>.{% endif %}</div>
+    {% elif archive %}
+    <div class="no-data">Nothing is archived yet. A result is archived with the button Archive, on the page <a href="{{ url_for('jobs_page') }}">Results</a> or on its own page.</div>
+    {% else %}
+    <div class="no-data">No recordings yet. <a href="{{ url_for('index') }}">Upload or record the first one.</a></div>
+    {% endif %}
+    </div>
+    {% if archive %}
+    <div class="hint">An archived result keeps its transcript, its translation and its summary, and a summary can still be made. Its audio was deleted to save disk space: the lines cannot be played and the recording cannot be run again.</div>
+    {% endif %}
+</div>
+{% endblock %}
