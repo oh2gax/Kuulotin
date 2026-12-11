@@ -512,7 +512,7 @@ core/uyghur.py         Uyghur from its Latin spelling to its Arabic script, for 
 core/config.py         settings and their defaults
 core/changelog.py      reads doc/whats_new.md for the What's new window
 core/guides.py         lists the PDFs of doc/ for the Guides window, with version and date from their sources
-templates/, static/    the pages; the look follows WSPR Logger
+templates/, static/    the pages
 doc/                   the user guide and the study log (PDF), whats_new.md, guides.json
 doc/src/               their LaTeX sources; guide_img/ holds the screenshots of the user guide
 tools/zh-radio         the same Chinese method as a command-line script
