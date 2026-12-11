@@ -227,7 +227,7 @@ const RT = (function () {
             row('Good to know', 'Listening is allowed, but content that is not meant for the public, such as air traffic control, ship or military traffic, is not to be published. ' +
                 'Broadcasts and amateur traffic are not affected.' +
                 '<div class="about-note">A translation is the work of a language model: check numbers, names and corrected words against the transcript.</div>') +
-            row('Software', esc(APP.name) + ' ' + ver + '<div class="about-note">The look follows WSPR Logger.</div>') +
+            row('Software', esc(APP.name) + ' ' + ver) +
             row('Licence', 'Free software under the GNU General Public License, version 3. ' +
                 'The source is at <a href="https://github.com/oh2gax/Kuulotin" target="_blank" rel="noopener">github.com/oh2gax/Kuulotin</a>.');
     }

@@ -36,6 +36,7 @@ page are in `doc/whats_new.md`.
 
 ### Changed
 - `.gitignore`: `venv/` and `.venv/`.
+- *About* tab: the row *Software* gives the name and version only.
 
 ## [v.09122026] - 2026-12-09
 
