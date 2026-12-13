@@ -697,6 +697,10 @@ def list_page(archive):
             # only a finished result that no summary is being made of can be archived
             j["can_archive"] = (j.get("status") in ("done", "error")
                                 and j.get("summary_state") not in ("queued", "running"))
+            j["can_pick"] = j["can_archive"]
+    else:
+        for j in shown:               # an archived result can be ticked for deleting unless it is being summarised
+            j["can_pick"] = j.get("summary_state") not in ("queued", "running")
     resp = make_response(render_template(
         "jobs.html", page="archive" if archive else "jobs", archive=archive, endpoint=endpoint,
         jobs=shown, total=total, count=count, first=first,
@@ -704,7 +708,7 @@ def list_page(archive):
         query=query, where=where, order=order, terms=[t for t, _ in terms], kinds=search.KINDS,
         per=per, per_choices=PER_PAGE, per_default=PER_PAGE_DEFAULT, page_no=page_no, pages=pages,
         page_numbers=page_numbers(page_no, pages), link=link,
-        notice=archived_notice() if not archive else ""))
+        notice=deleted_notice() if archive else archived_notice()))
     if chosen in PER_PAGE:
         resp.set_cookie("results_per", str(chosen), max_age=365 * 86400, samesite="Lax")
     return resp
@@ -726,6 +730,24 @@ def archived_notice():
     if left:
         text += (" 1 was left as it is: it is %s." % busy if left == 1
                  else " %d were left as they are: they are %s." % (left, busy))
+    return text
+
+
+def deleted_notice():
+    """What deleting several archived results at once came to, from the address of the list."""
+    done = max(request.args.get("deleted", 0, type=int) or 0, 0)
+    left = max(request.args.get("left", 0, type=int) or 0, 0)
+    if not done and not left:
+        return ""
+    busy = "a summary of it is being made"
+    many = "summaries of them are being made"
+    if not done:
+        return ("Nothing was deleted: %s." % ("the ticked result is left as it is, because %s" % busy if left == 1
+                                             else "the %d ticked results are left as they are, because %s" % (left, many)))
+    text = "1 archived result was deleted." if done == 1 else "%d archived results were deleted." % done
+    if left:
+        text += (" 1 was left as it is: %s." % busy if left == 1
+                 else " %d were left as they are: %s." % (left, many))
     return text
 
 
@@ -1057,6 +1079,30 @@ def job_archive(job_id):
         abort(409, "%d audio file(s) of this result could not be deleted. The result is in the Archive; "
                    "look at its folder: %s" % (job["archived"]["left"], store.dir(job_id)))
     return redirect(back_to_list(url_for("job_page", job_id=job_id)))
+
+
+@app.route("/archive/delete", methods=["POST"])
+def archive_delete():
+    """Delete the archived results ticked in the list of the Archive, all at once.
+
+    Each is deleted with its texts, as by its own button. Only archived results are touched: an
+    id of a result that is not in the Archive is passed over, so that this address can never
+    delete a recording. A result of which a summary is being made is left as it is.
+    """
+    ids = list(dict.fromkeys(i for i in request.form.getlist("id") if i))[:PER_PAGE[-1]]
+    done = left = 0
+    for job_id in ids:
+        job = store.get(job_id)
+        if not job or not job.get("archived"):      # gone, or not an archived result: nothing to do
+            continue
+        if job.get("summary_state") in ("queued", "running") or not store.delete(job_id):
+            left += 1
+            continue
+        done += 1
+    if done:
+        sysinfo.forget()              # the figures of the Status page have changed
+    back = back_to_list(url_for("archive_page"))
+    return redirect(back + ("&" if "?" in back else "?") + urlencode({"deleted": done, "left": left}))
 
 
 @app.route("/status")

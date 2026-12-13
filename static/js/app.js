@@ -1748,21 +1748,22 @@ const RT = (function () {
         }));
     }
 
-    /* The tick boxes of the Results list: several results are archived at once. */
+    /* The tick boxes of the lists: several results are archived at once on the Results page, and
+       several archived results deleted at once on the Archive page. */
     function initPick() {
         const form = $('pickForm');
         if (!form) return;
         const boxes = Array.from(document.querySelectorAll('input[form=pickForm][name=id]'));
-        const all = $('pickAll'), count = $('pickCount'), go = $('pickArchive'), none = $('pickNone');
-        const idle = count.textContent;
+        const all = $('pickAll'), count = $('pickCount'), go = $('pickGo'), none = $('pickNone');
+        const idle = count.textContent, deleting = form.dataset.does === 'delete';
+        const named = n => (n === 1 ? '1 ' : n + ' ') + (deleting ? 'archived ' : '') + (n === 1 ? 'result' : 'results');
         let last = null;                                   // the box ticked last, for Shift
         const chosen = () => boxes.filter(b => b.checked);
         const update = () => {
             const picked = chosen(), n = picked.length;
             const bytes = picked.reduce((sum, b) => sum + (Number(b.dataset.bytes) || 0), 0);
             boxes.forEach(b => b.closest('tr').classList.toggle('picked', b.checked));
-            count.textContent = !n ? idle : n + (n === 1 ? ' result' : ' results') + ' ticked' +
-                (bytes ? ', ' + sizeText(bytes) + ' of audio' : '');
+            count.textContent = !n ? idle : named(n) + ' ticked' + (bytes ? ', ' + sizeText(bytes) + ' of audio' : '');
             form.classList.toggle('some', n > 0);
             go.disabled = none.disabled = !n;
             all.checked = n > 0 && n === boxes.length;
@@ -1782,8 +1783,10 @@ const RT = (function () {
         form.addEventListener('submit', e => {
             const picked = chosen(), n = picked.length;
             const bytes = picked.reduce((sum, b) => sum + (Number(b.dataset.bytes) || 0), 0);
-            const what = n === 1 ? '1 result' : n + ' results';
-            const text = bytes
+            const what = named(n);
+            const text = deleting
+                ? 'Delete ' + what + ' with ' + (n === 1 ? 'its' : 'their') + ' texts from the server? This cannot be undone.'
+                : bytes
                 ? 'Archive ' + what + '? ' + (n === 1 ? 'Its' : 'Their') + ' audio (' + sizeText(bytes) +
                   ') is deleted from the server and cannot be brought back. The transcripts, the translations and the summaries are kept.'
                 : 'Move ' + what + ' to the Archive? ' + (n === 1 ? 'It has' : 'They have') + ' no audio to delete; the texts are kept.';

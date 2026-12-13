@@ -476,6 +476,7 @@ start page; at 0 dB the signal is cut off.
   the summary; the result moves to the page *Archive*, where it can still be searched, read
   and summarised. It cannot be played or run again, and archiving cannot be undone. Several
   results are archived at once by ticking them in the list and pressing *Archive the ticked*.
+  The Archive has the same tick boxes, for deleting several archived results with their texts.
 - **Status.** The page *Status* shows the free disk space and what takes it, every Whisper
   model and language model with its size, the versions of the programs and of the graphics
   card driver, the state of llama-server, and the memory of the machine. Faults it can

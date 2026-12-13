@@ -16,6 +16,12 @@ page are in `doc/whats_new.md`.
   100) and `back`, archives each as `POST /job/<id>/archive` does, leaves out those that are
   busy, and redirects to the list with `archived`, `left` and `freed` in the address, which the
   list shows as one line.
+- Deleting several archived results at once: the same tick boxes and bar on the Archive page,
+  with the button *Delete the ticked* (`#pickForm` with `data-does="delete"`). `POST
+  /archive/delete` takes the ids as `POST /jobs/archive` does and deletes each as `POST
+  /job/<id>/delete` does. It passes over any id that is not an archived result, so it cannot
+  delete a recording, leaves out a result that is being summarised, and redirects with
+  `deleted` and `left`.
 
 ### Fixed
 - Search of the methods: `find_text()` leaves the languages of `profiles.TARGETS` out of a

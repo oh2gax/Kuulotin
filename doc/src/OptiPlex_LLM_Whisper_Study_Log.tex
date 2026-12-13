@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{10.3}
+\newcommand{\docversion}{10.4}
 \newcommand{\docdate}{13 December 2026}
 
 \pagestyle{fancy}
@@ -2272,8 +2272,12 @@ The rows already hold a form each, for their own buttons, and a form cannot stan
 
 Only archiving was asked for and only that was built. Deleting several results at once would lose texts as well as audio, and was left out.
 
+\textbf{The same boxes in the Archive, for deleting (later the same day).} The author then asked for exactly that, on the Archive page: to tick several archived results and delete them. The column of boxes and the bar are the same; the bar's button reads \emph{Delete the ticked}, and the one question says that the results go with their texts and that it cannot be undone. The server takes the list at \code{POST /archive/delete}. Two rules were put into it. It deletes archived results only: an id of a result that is not in the Archive is passed over, so that no mistaken or made-up request to this address can remove a recording, whatever the page sent. And a result of which a summary is being made is left as it is and counted, as on the Results page. The code of the page is shared by the two lists, with the wording chosen by what the bar is for.
+
 \begin{notebox}
 \textbf{State.} Tried on the bench in a browser: ticking, Shift, the box of the heading, the question refused and accepted, a result without audio, a result that was running when the list was sent, a search with its rows of places found, the Archive page, and requests without ids or from elsewhere. The first trial ran by mistake on the results of the figure installation, through a link that was copied instead of the folder, and archived three of them. They were put back from the recordings they were made from; the recording of the live session among them was cut anew from another file, with the same length. Not yet used on the machine.
+
+The deleting in the Archive was tried the same way, on a copy of the results that was checked to be a copy: ticking, the question refused and accepted, the folders of the deleted results gone and the others in place, an id of a result that is not archived, a result that was being summarised when the list was sent, and a search in the Archive.
 \end{notebox}
 
 \section{Installing the tools}
@@ -3165,6 +3169,7 @@ Version & Date & Changes\\
 10.1 & 11 Dec 2026 & Section~\ref{sec:methodfind}: a search field in the card of methods on the start page.\\
 10.2 & 13 Dec 2026 & Section~\ref{sec:methodfind}: the search of the methods no longer counts the languages of the translation, after \emph{English} had found nearly every card.\\
 10.3 & 13 Dec 2026 & Section~\ref{sec:pick}: several results are ticked in the list and archived at once.\\
+10.4 & 13 Dec 2026 & Section~\ref{sec:pick}: the same tick boxes in the Archive, for deleting several archived results at once.\\
 \bottomrule
 \end{longtable}}
 
