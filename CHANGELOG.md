@@ -5,6 +5,14 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.13122026] - 2026-12-13
+
+### Fixed
+- Search of the methods: `find_text()` leaves the languages of `profiles.TARGETS` out of a
+  method's search text where the summary names them as the language of the output (`in`,
+  `into` or `to` before *English*, *Finnish* or *English or Finnish*; pattern `INTO_TARGET`).
+  *English* and *Finnish* each found 28 of the 29 methods; they now find 4 and 1.
+
 ## [v.11122026] - 2026-12-11
 
 ### Added

@@ -51,8 +51,8 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{10.1}
-\newcommand{\docdate}{11 December 2026}
+\newcommand{\docversion}{10.2}
+\newcommand{\docdate}{13 December 2026}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -2259,6 +2259,8 @@ The start page of the user guide was photographed again (Figure~4 there), which 
 \textbf{State.} Tried on the bench in a browser: single words, two words, capitals, a word of a country, words that find nothing, choosing by click and by Enter, Esc, a narrow window, \emph{Run again} and \emph{Translate again}. Not yet used on the machine.
 \end{notebox}
 
+\textbf{What the first use showed (13 December 2026).} The author searched for \emph{English} and got nearly all the cards. The cause was in the text that is searched: the description of almost every method ends with the languages of its translation, ``a translation into English or Finnish'', so \emph{English} was found in 28 of the 29 texts, and \emph{Finnish} in 28 as well. The bench trial had used \emph{Russia}, \emph{Iran}, \emph{weather} and the like, and no word that stands in every description. The text is now made without these mentions: where a description has \emph{in}, \emph{into} or \emph{to} before the languages a translation can be made into, the words are left out of what is searched, and only of that; the card still shows them. \emph{English} now leaves the four methods for English traffic and \emph{Finnish} the Finnish one. The word \emph{translation} still finds 25 cards, which is true of them. Tried on the bench in a browser.
+
 \section{Installing the tools}
 \label{sec:install}
 
@@ -3146,6 +3148,7 @@ Version & Date & Changes\\
 9.9 & 11 Dec 2026 & Section~\ref{sec:aviation}: a Whisper model trained on air traffic control is offered by \emph{English HF aviation} with a tick box, with the commands that make its file; not yet converted or heard. Section~\ref{sec:github}: the first update with a new commit ran on the machine.\\
 10.0 & 11 Dec 2026 & Section~\ref{sec:ruutil}: the method \emph{Russian utility SSB} for aviation, military, ships and weather broadcasts in Russian; how much of a prompt whisper.cpp uses with a look-back, and what that means for three lists of words. Not yet heard a recording.\\
 10.1 & 11 Dec 2026 & Section~\ref{sec:methodfind}: a search field in the card of methods on the start page.\\
+10.2 & 13 Dec 2026 & Section~\ref{sec:methodfind}: the search of the methods no longer counts the languages of the translation, after \emph{English} had found nearly every card.\\
 \bottomrule
 \end{longtable}}
 

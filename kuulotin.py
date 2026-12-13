@@ -232,6 +232,20 @@ FIND_WORDS = {
 }
 
 
+# The languages a translation can be made into, where a description names them as that ("a
+# translation into English or Finnish", "in English or Finnish"). Nearly every description has
+# these words, so they are left out of what the search looks through: "English" then finds the
+# methods for English traffic and not every method that can translate into English.
+_TARGET = "(?:%s)" % "|".join(re.escape(n) for n in profiles.TARGETS.values())
+INTO_TARGET = re.compile(r"\b(?:in|into|to)\s+%s(?:\s+or\s+%s)*\b" % (_TARGET, _TARGET))
+
+
+def find_text(p):
+    """What the search of the start page looks through for a method, in lower case."""
+    summary = INTO_TARGET.sub(" ", p["summary"])
+    return " ".join(" ".join((p["name"], summary, FIND_WORDS.get(p["language"], ""))).lower().split())
+
+
 def profile_for_page(p, whisper_models, vad_models, llm_list):
     """What the start page needs to know about a method."""
     llm = p.get("llm")
@@ -239,7 +253,7 @@ def profile_for_page(p, whisper_models, vad_models, llm_list):
     return {
         "id": p["id"], "name": p["name"], "icon": p["icon"], "summary": p["summary"],
         # what the search of the methods looks through
-        "find": " ".join((p["name"], p["summary"], FIND_WORDS.get(p["language"], ""))).lower(),
+        "find": find_text(p),
         # a model the method offers with a tick box, if its file is there
         "offer": ({"model": offer["model"], "label": offer["label"], "hint": offer["hint"]}
                   if offer and offer["model"] in whisper_models else None),

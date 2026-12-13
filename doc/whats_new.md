@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.13122026 — The search of the methods looks at the language of the traffic
+
+- **Searching for English or Finnish** — The search of the methods no longer counts the languages a method can translate into. *English* now shows the four methods for English traffic, and *Finnish* the Finnish one, where both used to show nearly every card because the descriptions end with "a translation into English or Finnish".
+
 ## v.11122026 — Kuulotin on GitHub, an update script, two additions for utility traffic, and a search of the methods
 
 - **Updating with one command** — Kuulotin is now published on GitHub (github.com/oh2gax/Kuulotin), and an installation made with `git clone` is brought up to date with `bash update.sh`. The script shows what is new, says whether Kuulotin is in the middle of a job, asks, and then fetches the new version; `--rollback` returns to the one before. Settings and results are left alone. After an update Kuulotin is stopped and started again by hand.

@@ -130,7 +130,8 @@ settings. It shows up on the start page after a restart. The pages list the meth
 of that file: amateur SSB, AM broadcast, then any language and utility traffic, by name within
 each group. The card *Method* of the start page has a search field: it shows the methods that
 hold every word typed, in their name, their description or the name of the country of their
-language.
+language. The languages a method translates into are not counted, so *English* finds the
+methods for English traffic.
 
 ## What the page offers
 
