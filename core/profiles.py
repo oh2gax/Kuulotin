@@ -920,6 +920,66 @@ PROFILES = [
         },
     },
     {
+        "id": "hu_am",
+        "icon": "\U0001F4E1",
+        "name": "Hungarian AM broadcast",
+        "summary": "Broadcasts in Hungarian on shortwave or medium wave. Hungarian transcript, then a translation into English or Finnish.",
+        "tested": "The audio filter and the detection settings of the Chinese method. The turbo "
+                  "model is used, as for the other European languages.",
+        "language": "hu",
+        "transcript_title": "Hungarian transcript",
+        "whisper_model": "large-v3-turbo",
+        "audio_filter": "highpass=f=100,lowpass=f=5000,dynaudnorm",
+        "max_context": 0,
+        "vad_model": "silero-v6.2.0",
+        "vad_threshold": 0.35,
+        "vad_max_speech_s": 20,
+        "vad_min_silence_ms": 500,
+        "vad_speech_pad_ms": 300,
+        "prompt": "",
+        "context_label": "Context for the translation",
+        "context_hint": "Station, frequency, date and time, and the kind of programme if you "
+                        "know it. The language model uses this when a word is unclear.",
+        "context_placeholder": "Hungarian radio news on medium wave, <frequency> kHz, 13 December 2026 at 18:00 UTC",
+        "context_default": "Hungarian radio broadcast on AM.",
+        # Lines Whisper is known to add to Hungarian audio, mostly in pauses and music: a thanks
+        # for watching a video, credits of subtitles, a request to subscribe to a channel.
+        "drop_patterns": [
+            r"[Kk]öszön\w+,? hogy (meg)?néz\w+",
+            r"[Kk]öszön\w+ a megtekintést",
+            r"[Ff]elirat\w*\s*(:|készítette)",
+            r"Amara\.org",
+            r"[Ii]ratkozz(atok)? fel",
+        ],
+        "llm": {
+            "label": "Translate into",
+            "targets": ["en", "fi"],
+            "live_model": SMALL,
+            "live_hint": "It is a radio broadcast in Hungarian. Keep names and numbers as they are; a "
+                         "Hungarian's name is said family name first, so write the given name first.",
+            "default_on": True,
+            "model": GEMMA,
+            "thinking": False,
+            "part_tokens": 1200,
+            "headings": ["{target} translation"],
+            "prompt": (
+                "Context: {context}\n"
+                "The text below is an automatic speech-recognition transcript of a radio "
+                "broadcast in Hungarian, received on shortwave or medium wave. Some words are "
+                "misheard, and fading can cut words. Translate it into natural {target}, as "
+                "running text in paragraphs: one paragraph for each news item or topic. Write "
+                "names of people and places in the spelling usual in {target}, and numbers as "
+                "figures. Hungarian puts the family name before the given name (Orbán Viktor): "
+                "write the names of Hungarians with the given name first, as is usual in "
+                "{target}, and leave the names of other people in the order they have. Mark "
+                "unclear parts with [?]. Do not add anything that is not in the text.\n\n"
+                "Plain text only: no bold marks, no tables, no numbering.\n\n"
+                "Use exactly this heading on its own line: '## {target} translation'.\n\n"
+                "{text}"
+            ),
+        },
+    },
+    {
         "id": "ja_am",
         "icon": "\U0001F4E1",
         "name": "Japanese AM broadcast",

@@ -226,7 +226,7 @@ def llm_title(llm, target):
 # the country, and other names of the language.
 FIND_WORDS = {
     "ar": "Arab Arabia", "cs": "Czechia Czech Republic", "de": "Germany Deutsch", "en": "England Britain America",
-    "es": "Spain Castilian", "fa": "Iran Persian", "fi": "Finland suomi", "fr": "France", "it": "Italy",
+    "es": "Spain Castilian", "fa": "Iran Persian", "fi": "Finland suomi", "fr": "France", "hu": "Hungary magyar", "it": "Italy",
     "ja": "Japan", "ko": "Korea", "mn": "Mongolia", "ro": "Romania", "ru": "Russia", "so": "Somalia",
     "sv": "Sweden svenska", "ta": "India Sri Lanka", "ug": "Xinjiang", "uk": "Ukraine", "ur": "Pakistan",
     "yue": "Hong Kong Guangdong", "zh": "China Mandarin",

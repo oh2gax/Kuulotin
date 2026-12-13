@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{10.4}
+\newcommand{\docversion}{10.5}
 \newcommand{\docdate}{13 December 2026}
 
 \pagestyle{fancy}
@@ -1780,7 +1780,7 @@ A shorter recording is judged as before, from its beginning, and so is one in wh
 \textbf{State.} Tested with stand-ins: a recording whose first place is detected differently from the rest, one without agreement, one without speech at the places, a short one, and one with the language chosen by hand; stopping while waiting, during the detection, during the transcript and during the translation. Not yet tried on a recording.
 \end{notebox}
 
-\subsection{More broadcast methods: Russian, Ukrainian, Romanian, Korean, Czech, Farsi, Somali, Tamil, Cantonese, Spanish, Uyghur, Mongolian, Urdu, German (30 November 2026)}
+\subsection{More broadcast methods: Russian, Ukrainian, Romanian, Korean, Czech, Farsi, Somali, Tamil, Cantonese, Spanish, Uyghur, Mongolian, Urdu, German, Hungarian (30 November 2026)}
 \label{sec:ruam}
 
 Russian had a method for amateur traffic only (Section~\ref{sec:radiolang}). A broadcast is a different kind of audio and of text, so \emph{Russian AM broadcast} was added beside the other broadcast methods (Section~\ref{sec:broadcasts}): the broadcast filter, no look-back, the threshold of 0.35, and the turbo model as for the other European languages. Four patterns remove what Whisper is known to invent in Russian pauses: subtitle credits, \emph{to be continued}, and a thanks for watching.
@@ -1888,6 +1888,8 @@ Both ran on the bench with stand-ins. Neither has heard a recording. What to loo
 \begin{notebox}
 \textbf{State.} The eight methods were tested with stand-ins: an upload into Finnish and a live session with live translation into English. None has heard a recording. The factors of the token estimate are rough values and have not been checked against the tokeniser of the model.
 \end{notebox}
+
+\textbf{Hungarian (13 December 2026).} \emph{Hungarian AM broadcast} is the Czech method with the language \code{hu}: the turbo model, the broadcast filter, no look-back, and a translation in paragraphs. Two things are its own. The patterns remove what Whisper is known to put into Hungarian pauses, a thanks for watching a video, the credits of subtitles and a request to subscribe; they were tried on sample lines, among them three sentences that a broadcast might really contain, which stay. And Hungarian says the family name first, \emph{Orbán Viktor}, so the translation is told to write the names of Hungarians with the given name first, as English and Finnish do, and to leave other names in the order they have. The search of the methods finds it by \emph{Hungary} and \emph{magyar} as well. Run on the bench with stand-ins, into English and into Finnish; untried on a recording.
 
 \subsection{A summary on request (30 November 2026)}
 \label{sec:summary}
@@ -3170,6 +3172,7 @@ Version & Date & Changes\\
 10.2 & 13 Dec 2026 & Section~\ref{sec:methodfind}: the search of the methods no longer counts the languages of the translation, after \emph{English} had found nearly every card.\\
 10.3 & 13 Dec 2026 & Section~\ref{sec:pick}: several results are ticked in the list and archived at once.\\
 10.4 & 13 Dec 2026 & Section~\ref{sec:pick}: the same tick boxes in the Archive, for deleting several archived results at once.\\
+10.5 & 13 Dec 2026 & Section~\ref{sec:ruam}: the method \emph{Hungarian AM broadcast}. Untried on a recording.\\
 \bottomrule
 \end{longtable}}
 

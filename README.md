@@ -41,6 +41,7 @@ can also be opened from the page itself, under *Guides*.
 | Farsi AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | French AM broadcast | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | German AM broadcast | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
+| Hungarian AM broadcast | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Japanese AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Korean AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Mongolian AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
@@ -60,7 +61,7 @@ can also be opened from the page itself, under *Guides*.
 
 The Finnish and Chinese settings come from the study log. The Russian, Swedish, Italian and
 English amateur methods start from the Finnish settings, the Russian, Ukrainian, Romanian, Czech,
-French, German, Arabic, Farsi, Urdu, Somali, Tamil, Mongolian, Uyghur, Japanese, Korean and English broadcast methods from the
+Hungarian, French, German, Arabic, Farsi, Urdu, Somali, Tamil, Mongolian, Uyghur, Japanese, Korean and English broadcast methods from the
 Chinese ones, and the two aviation methods from the amateur ones. The translations of
 the amateur methods are told the customs of the traffic (the word for "over", signal
 reports, 73, Q codes) and the spelling alphabet of the language, so that a spelled call sign is

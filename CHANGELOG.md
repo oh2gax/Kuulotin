@@ -22,6 +22,10 @@ page are in `doc/whats_new.md`.
   /job/<id>/delete` does. It passes over any id that is not an archived result, so it cannot
   delete a recording, leaves out a result that is being summarised, and redirects with
   `deleted` and `left`.
+- Method `hu_am` (*Hungarian AM broadcast*): the settings of the other European broadcast
+  methods (`-l hu`, `large-v3-turbo`, the broadcast filter, `-mc 0`, Silero 6.2.0 at 0.35),
+  `drop_patterns` for the lines Whisper invents in Hungarian pauses, and a translation prompt
+  that turns Hungarian names to given name first. `FIND_WORDS` has `hu`.
 
 ### Fixed
 - Search of the methods: `find_text()` leaves the languages of `profiles.TARGETS` out of a
