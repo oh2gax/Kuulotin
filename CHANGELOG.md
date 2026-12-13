@@ -7,6 +7,16 @@ page are in `doc/whats_new.md`.
 
 ## [v.13122026] - 2026-12-13
 
+### Added
+- Archiving several results at once. The list of results has a column of tick boxes for the
+  results that can be archived (`can_archive`: finished, no summary under way), a box in the
+  heading for the whole page, Shift-click for a run of rows, and a bar above the table
+  (`#pickForm`) with the number ticked, the size of their audio and the buttons *Archive the
+  ticked* and *Untick all*. `POST /jobs/archive` takes the ids as repeated `id` fields (at most
+  100) and `back`, archives each as `POST /job/<id>/archive` does, leaves out those that are
+  busy, and redirects to the list with `archived`, `left` and `freed` in the address, which the
+  list shows as one line.
+
 ### Fixed
 - Search of the methods: `find_text()` leaves the languages of `profiles.TARGETS` out of a
   method's search text where the summary names them as the language of the output (`in`,

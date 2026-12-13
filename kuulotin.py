@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import time
+from urllib.parse import urlencode
 
 from flask import (Flask, abort, jsonify, make_response, redirect, render_template, request,
                    send_file, send_from_directory, url_for)
@@ -693,21 +694,74 @@ def list_page(archive):
     if not archive:
         for j in shown:               # what archiving this result would free
             j["audio_bytes"] = store.audio_bytes(j["id"])
+            # only a finished result that no summary is being made of can be archived
+            j["can_archive"] = (j.get("status") in ("done", "error")
+                                and j.get("summary_state") not in ("queued", "running"))
     resp = make_response(render_template(
         "jobs.html", page="archive" if archive else "jobs", archive=archive, endpoint=endpoint,
         jobs=shown, total=total, count=count, first=first,
         freed=sum((j["archived"].get("freed") or 0) for j in jobs) if archive else 0,
         query=query, where=where, order=order, terms=[t for t, _ in terms], kinds=search.KINDS,
         per=per, per_choices=PER_PAGE, per_default=PER_PAGE_DEFAULT, page_no=page_no, pages=pages,
-        page_numbers=page_numbers(page_no, pages), link=link))
+        page_numbers=page_numbers(page_no, pages), link=link,
+        notice=archived_notice() if not archive else ""))
     if chosen in PER_PAGE:
         resp.set_cookie("results_per", str(chosen), max_age=365 * 86400, samesite="Lax")
     return resp
 
 
+def archived_notice():
+    """What archiving several results at once came to, from the address the list was opened with."""
+    done = max(request.args.get("archived", 0, type=int) or 0, 0)
+    left = max(request.args.get("left", 0, type=int) or 0, 0)
+    freed = max(request.args.get("freed", 0, type=int) or 0, 0)
+    if not done and not left:
+        return ""
+    busy = "still being worked on"
+    if not done:
+        return ("Nothing was archived: the ticked result is %s." % busy if left == 1
+                else "Nothing was archived: the %d ticked results are %s." % (left, busy))
+    text = "1 result was archived" if done == 1 else "%d results were archived" % done
+    text += " and %s of audio deleted." % sysinfo.fmt_size(freed) if freed else "."
+    if left:
+        text += (" 1 was left as it is: it is %s." % busy if left == 1
+                 else " %d were left as they are: they are %s." % (left, busy))
+    return text
+
+
 @app.route("/jobs")
 def jobs_page():
     return list_page(archive=False)
+
+
+@app.route("/jobs/archive", methods=["POST"])
+def jobs_archive():
+    """Archive the results ticked in the list of results, all at once.
+
+    Each is archived as by its own button: the audio is deleted and the texts are kept. A result
+    that is recording, waiting or running, or of which a summary is being made, is left as it is.
+    The list is shown again with a line that says what was done.
+    """
+    ids = list(dict.fromkeys(i for i in request.form.getlist("id") if i))[:PER_PAGE[-1]]
+    done = left = freed = 0
+    for job_id in ids:
+        job = store.get(job_id)
+        if not job or job.get("archived"):          # gone, or archived already: nothing to do
+            continue
+        if job.get("summary_state") in ("queued", "running"):
+            left += 1
+            continue
+        job = store.archive(job_id)
+        if not job:
+            left += 1
+            continue
+        done += 1
+        freed += job["archived"].get("freed") or 0
+    if done:
+        sysinfo.forget()              # the figures of the Status page have changed
+    back = back_to_list(url_for("jobs_page"))
+    result = urlencode({"archived": done, "left": left, "freed": freed})
+    return redirect(back + ("&" if "?" in back else "?") + result)
 
 
 @app.route("/archive")

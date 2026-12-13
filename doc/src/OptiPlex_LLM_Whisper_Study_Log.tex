@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{10.2}
+\newcommand{\docversion}{10.3}
 \newcommand{\docdate}{13 December 2026}
 
 \pagestyle{fancy}
@@ -2261,6 +2261,21 @@ The start page of the user guide was photographed again (Figure~4 there), which 
 
 \textbf{What the first use showed (13 December 2026).} The author searched for \emph{English} and got nearly all the cards. The cause was in the text that is searched: the description of almost every method ends with the languages of its translation, ``a translation into English or Finnish'', so \emph{English} was found in 28 of the 29 texts, and \emph{Finnish} in 28 as well. The bench trial had used \emph{Russia}, \emph{Iran}, \emph{weather} and the like, and no word that stands in every description. The text is now made without these mentions: where a description has \emph{in}, \emph{into} or \emph{to} before the languages a translation can be made into, the words are left out of what is searched, and only of that; the card still shows them. \emph{English} now leaves the four methods for English traffic and \emph{Finnish} the Finnish one. The word \emph{translation} still finds 25 cards, which is true of them. Tried on the bench in a browser.
 
+\subsection{Archiving several results at once (13 December 2026)}
+\label{sec:pick}
+
+The author asked whether several results could be chosen on the Results page and archived together. Until now each row had its own button, and each press its own question.
+
+Every row that can be archived got a tick box in a new first column: a finished or failed result of which no summary is being made, the same condition as for the button of the row. The box in the heading ticks the whole page, and a click with Shift ticks the run of rows from the box ticked last. A bar above the table is always there, so that the list does not jump when the first box is ticked. Idle it says what the boxes are for; with boxes ticked it counts them and adds up their audio, and its two buttons come alive: \emph{Archive the ticked} and \emph{Untick all}. One question is asked for all, with the number and the size, in the wording of the single button.
+
+The rows already hold a form each, for their own buttons, and a form cannot stand inside another. The boxes are therefore tied to the bar's form by its name and need not lie inside it. The server takes the list at \code{POST /jobs/archive} and archives each result exactly as the single route does, one after another. A result that has meanwhile started work, or is having a summary made, is left as it is and counted. The list is then shown again with one line: how many were archived, how much audio that deleted, and how many were left. The numbers travel in the address of the page, which keeps the server from having to remember anything between the two requests; the links of the list do not carry them on.
+
+Only archiving was asked for and only that was built. Deleting several results at once would lose texts as well as audio, and was left out.
+
+\begin{notebox}
+\textbf{State.} Tried on the bench in a browser: ticking, Shift, the box of the heading, the question refused and accepted, a result without audio, a result that was running when the list was sent, a search with its rows of places found, the Archive page, and requests without ids or from elsewhere. The first trial ran by mistake on the results of the figure installation, through a link that was copied instead of the folder, and archived three of them. They were put back from the recordings they were made from; the recording of the live session among them was cut anew from another file, with the same length. Not yet used on the machine.
+\end{notebox}
+
 \section{Installing the tools}
 \label{sec:install}
 
@@ -3149,6 +3164,7 @@ Version & Date & Changes\\
 10.0 & 11 Dec 2026 & Section~\ref{sec:ruutil}: the method \emph{Russian utility SSB} for aviation, military, ships and weather broadcasts in Russian; how much of a prompt whisper.cpp uses with a look-back, and what that means for three lists of words. Not yet heard a recording.\\
 10.1 & 11 Dec 2026 & Section~\ref{sec:methodfind}: a search field in the card of methods on the start page.\\
 10.2 & 13 Dec 2026 & Section~\ref{sec:methodfind}: the search of the methods no longer counts the languages of the translation, after \emph{English} had found nearly every card.\\
+10.3 & 13 Dec 2026 & Section~\ref{sec:pick}: several results are ticked in the list and archived at once.\\
 \bottomrule
 \end{longtable}}
 

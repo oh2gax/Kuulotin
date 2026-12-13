@@ -28,15 +28,26 @@
             <code>*</code> stands for any letters and <code>?</code> for one: <code>korea*</code> also finds Korean, <code>wom?n</code> finds woman and women.</div>
     </form>
     {% endif %}
+    {% if notice %}<div class="card notice" role="status">{{ notice }}</div>{% endif %}
     <div class="card flush">
     {% if jobs %}
+    {% if not archive %}
+    <form method="post" action="{{ url_for('jobs_archive') }}" id="pickForm" class="pickbar">
+        <input type="hidden" name="back" value="{{ link(page=page_no) }}">
+        <span id="pickCount">Tick results to archive several at once.</span>
+        <button class="quick-btn" type="submit" id="pickArchive" disabled title="Delete the audio of the ticked results and keep their texts, in the Archive">Archive the ticked</button>
+        <button class="quick-btn" type="button" id="pickNone" disabled>Untick all</button>
+    </form>
+    {% endif %}
     <table class="htbl">
         <thead><tr>
+            {% if not archive %}<th class="pick"><input type="checkbox" id="pickAll" title="Tick every result on this page" aria-label="Tick every result on this page"></th>{% endif %}
             <th aria-sort="{{ 'ascending' if order == 'old' else 'descending' if order == 'new' else 'none' }}"><a class="sort" href="{{ link(order=(none if order == 'old' else 'old')) }}" title="{{ 'Oldest first now. Click for the newest first.' if order == 'old' else 'Newest first now. Click for the oldest first.' if order == 'new' else 'Click for the oldest first.' }}">Started <span aria-hidden="true">{{ '▲' if order == 'old' else '▼' if order == 'new' else '' }}</span></a></th><th class="num" aria-sort="{{ 'ascending' if order == 'freq' else 'none' }}"><a class="sort" href="{{ link(order=(none if order == 'freq' else 'freq')) }}" title="{{ 'Lowest frequency first now. Click for the newest first.' if order == 'freq' else 'The frequency noted with a result. Click for the lowest first.' }}">kHz <span aria-hidden="true">{{ '▲' if order == 'freq' else '' }}</span></a></th><th>Method</th><th>Recording</th><th class="num"{% if archive %} title="The length of the audio that was deleted"{% endif %}>Audio</th>{% if archive %}<th>Archived</th><th class="num" title="The size of the audio that was deleted">Freed</th><th><span class="sr-only">Delete</span></th>{% else %}<th class="num" title="Preparing, transcribing and translating together, without recording and waiting">Processing</th><th class="num">Whisper speed</th><th>State</th><th><span class="sr-only">Archive or delete</span></th>{% endif %}
         </tr></thead>
         <tbody>
         {% for j in jobs %}
         <tr{% if j.hits %} class="has-hits"{% endif %}>
+            {% if not archive %}<td class="pick">{% if j.can_archive %}<input type="checkbox" form="pickForm" name="id" value="{{ j.id }}" data-bytes="{{ j.audio_bytes or 0 }}" aria-label="Tick {{ j.title }}">{% endif %}</td>{% endif %}
             <td class="when"><a href="{{ url_for('job_page', job_id=j.id, q=(query if terms else none)) }}" title="Open this result">{{ j.created | ftime }}</a></td>
             <td class="num">{% if j.frequency_khz %}{{ (j.frequency_khz | ffreq).replace(' kHz', '') }}{% endif %}</td>
             <td>{{ j.profile_icon }} {{ j.profile_name }}{% if j.source and j.source.live %}, live{% endif %}{% if j.settings.llm_on %} + {{ j.settings.target_name or 'English' }}{% endif %}{% if j.translate_of %} <span class="dim" title="Only the translation was made; the transcript comes from an earlier result">(translated again)</span>{% endif %}</td>
@@ -57,7 +68,7 @@
             <td class="num">{% if j.speed %}{{ j.speed }} × real time{% endif %}</td>
             <td>{% set whole = (j.summary_request or {}).length == 'full' %}{% if j.summary_state == 'running' %}<span class="chip running">{{ 'Translating all' if whole else 'Summarising' }}</span>{% elif j.summary_state == 'queued' %}<span class="chip queued">{{ 'Translation waiting' if whole else 'Summary waiting' }}</span>{% else %}<span class="chip {{ j.status }}">{{ {'done': 'Done', 'running': 'Running', 'queued': 'Waiting', 'error': 'Failed', 'recording': 'Recording'}.get(j.status, j.status) }}</span>{% endif %}{% if j.warning %} <span class="chip queued">no translation</span>{% endif %}</td>
             <td class="num">
-                {% if j.status in ('done', 'error') and j.summary_state not in ('queued', 'running') %}
+                {% if j.can_archive %}
                 <span class="row-tools">
                 <form method="post" action="{{ url_for('job_archive', job_id=j.id) }}" class="confirm-delete"
                       data-confirm="{% if j.audio_bytes %}Archive &quot;{{ j.title }}&quot;? Its audio ({{ j.audio_bytes | fsize }}) is deleted from the server and cannot be brought back. The transcript, the translation and the summary are kept.{% else %}Move &quot;{{ j.title }}&quot; to the Archive? It has no audio; its texts are kept.{% endif %}">
@@ -76,7 +87,7 @@
         </tr>
         {% if j.hits %}
         <tr class="hits">
-            <td colspan="{{ 8 if archive else 9 }}">
+            <td colspan="{{ 8 if archive else 10 }}">
                 {% for h in j.hits %}
                 <div class="hit">
                     <span class="hit-where">{{ h.label }}, {{ h.count }} place{{ '' if h.count == 1 else 's' }}</span>

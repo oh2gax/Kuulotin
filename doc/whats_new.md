@@ -4,8 +4,9 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
-## v.13122026 — The search of the methods looks at the language of the traffic
+## v.13122026 — Archiving several results at once, and a search of the methods that looks at the language of the traffic
 
+- **Archive several results at once** — Every finished result in the list of *Results* has a tick box, and the box in the heading ticks all on the page; Shift with a click ticks a run of rows. The line above the list says how many are ticked and how much audio they hold, and *Archive the ticked* archives them together after one question. A result that is still being worked on is left as it is, and a line at the top then says what was archived and how much space it freed.
 - **Searching for English or Finnish** — The search of the methods no longer counts the languages a method can translate into. *English* now shows the four methods for English traffic, and *Finnish* the Finnish one, where both used to show nearly every card because the descriptions end with "a translation into English or Finnish".
 
 ## v.11122026 — Kuulotin on GitHub, an update script, two additions for utility traffic, and a search of the methods

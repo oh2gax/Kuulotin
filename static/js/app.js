@@ -1748,9 +1748,55 @@ const RT = (function () {
         }));
     }
 
+    /* The tick boxes of the Results list: several results are archived at once. */
+    function initPick() {
+        const form = $('pickForm');
+        if (!form) return;
+        const boxes = Array.from(document.querySelectorAll('input[form=pickForm][name=id]'));
+        const all = $('pickAll'), count = $('pickCount'), go = $('pickArchive'), none = $('pickNone');
+        const idle = count.textContent;
+        let last = null;                                   // the box ticked last, for Shift
+        const chosen = () => boxes.filter(b => b.checked);
+        const update = () => {
+            const picked = chosen(), n = picked.length;
+            const bytes = picked.reduce((sum, b) => sum + (Number(b.dataset.bytes) || 0), 0);
+            boxes.forEach(b => b.closest('tr').classList.toggle('picked', b.checked));
+            count.textContent = !n ? idle : n + (n === 1 ? ' result' : ' results') + ' ticked' +
+                (bytes ? ', ' + sizeText(bytes) + ' of audio' : '');
+            form.classList.toggle('some', n > 0);
+            go.disabled = none.disabled = !n;
+            all.checked = n > 0 && n === boxes.length;
+            all.indeterminate = n > 0 && n < boxes.length;
+            all.disabled = !boxes.length;
+        };
+        boxes.forEach(b => b.addEventListener('click', e => {
+            if (e.shiftKey && last && last !== b) {        // Shift: every box from the last one to this
+                const i = boxes.indexOf(last), j = boxes.indexOf(b);
+                boxes.slice(Math.min(i, j), Math.max(i, j) + 1).forEach(x => { x.checked = b.checked; });
+            }
+            last = b;
+            update();
+        }));
+        all.addEventListener('change', () => { boxes.forEach(b => { b.checked = all.checked; }); update(); });
+        none.addEventListener('click', () => { boxes.forEach(b => { b.checked = false; }); update(); });
+        form.addEventListener('submit', e => {
+            const picked = chosen(), n = picked.length;
+            const bytes = picked.reduce((sum, b) => sum + (Number(b.dataset.bytes) || 0), 0);
+            const what = n === 1 ? '1 result' : n + ' results';
+            const text = bytes
+                ? 'Archive ' + what + '? ' + (n === 1 ? 'Its' : 'Their') + ' audio (' + sizeText(bytes) +
+                  ') is deleted from the server and cannot be brought back. The transcripts, the translations and the summaries are kept.'
+                : 'Move ' + what + ' to the Archive? ' + (n === 1 ? 'It has' : 'They have') + ' no audio to delete; the texts are kept.';
+            if (!n || !confirm(text)) e.preventDefault();
+        });
+        window.addEventListener('pageshow', update);       // a browser may bring ticks back with the page
+        update();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initTheme();
         initDeleteButtons();
+        initPick();
         initInfo();
         pollStatus();
         setInterval(pollStatus, 3000);

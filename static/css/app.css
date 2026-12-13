@@ -270,6 +270,15 @@ details.adv[open] > summary { margin-bottom: 11px; }
 .htbl th a.sort { color: inherit; text-decoration: none; white-space: nowrap; }
 .htbl th a.sort:hover, .htbl th a.sort:focus-visible { color: var(--accent); }
 .htbl td.when { white-space: nowrap; }
+/* ticking several results of the list, to archive them at once */
+.htbl th.pick, .htbl td.pick { width: 1%; padding-right: 0; }
+.htbl .pick input { margin: 2px 0 0; cursor: pointer; }
+.htbl tbody tr.picked td { background: var(--accent-bg); }
+.pickbar { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+.pickbar #pickCount { margin-right: auto; }
+.pickbar.some #pickCount { color: var(--text-primary); }
+.pickbar .quick-btn { padding: 4px 10px; font-size: 12px; }
+.card.notice { padding: 10px 14px; font-size: 13px; color: var(--text-primary); border-color: var(--accent-dim); }
 .htbl td.when a { color: inherit; text-decoration: none; }
 .htbl td.when a:hover, .htbl td.when a:focus-visible { color: var(--accent); text-decoration: underline; }
 .htbl tr.has-hits td { border-bottom: 0; padding-bottom: 4px; }
