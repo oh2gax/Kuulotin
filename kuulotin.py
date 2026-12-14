@@ -228,7 +228,7 @@ FIND_WORDS = {
     "ar": "Arab Arabia", "cs": "Czechia Czech Republic", "de": "Germany Deutsch", "en": "England Britain America",
     "es": "Spain Castilian", "fa": "Iran Persian", "fi": "Finland suomi", "fr": "France", "hu": "Hungary magyar", "it": "Italy",
     "ja": "Japan", "ko": "Korea", "mn": "Mongolia", "ro": "Romania", "ru": "Russia", "so": "Somalia",
-    "sv": "Sweden svenska", "ta": "India Sri Lanka", "ug": "Xinjiang", "uk": "Ukraine", "ur": "Pakistan",
+    "sv": "Sweden svenska", "ta": "India Sri Lanka", "tr": "Turkey Türkiye Turkiye", "ug": "Xinjiang", "uk": "Ukraine", "ur": "Pakistan",
     "yue": "Hong Kong Guangdong", "zh": "China Mandarin",
 }
 

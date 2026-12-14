@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.14122026 — Turkish broadcasts
+
+- **Turkish AM broadcast** — A new broadcast method. It produces a Turkish transcript and a translation into English or Finnish as running text, one paragraph per news item. Turkish has one word for he, she and it; the translation is told not to guess which is meant where the text does not show it.
+
 ## v.13122026 — Archiving and deleting several results at once, Hungarian broadcasts, and a search of the methods that looks at the language of the traffic
 
 - **Archive several results at once** — Every finished result in the list of *Results* has a tick box, and the box in the heading ticks all on the page; Shift with a click ticks a run of rows. The line above the list says how many are ticked and how much audio they hold, and *Archive the ticked* archives them together after one question. A result that is still being worked on is left as it is, and a line at the top then says what was archived and how much space it freed.

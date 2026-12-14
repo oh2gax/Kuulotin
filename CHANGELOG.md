@@ -5,6 +5,14 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.14122026] - 2026-12-14
+
+### Added
+- Method `tr_am` (*Turkish AM broadcast*): the settings of the other European broadcast
+  methods (`-l tr`, `large-v3-turbo`, the broadcast filter, `-mc 0`, Silero 6.2.0 at 0.35),
+  `drop_patterns` for the lines Whisper invents in Turkish pauses, and a translation prompt
+  that does not guess he or she where Turkish leaves it open. `FIND_WORDS` has `tr`.
+
 ## [v.13122026] - 2026-12-13
 
 ### Added

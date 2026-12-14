@@ -50,6 +50,7 @@ can also be opened from the page itself, under *Guides*.
 | Somali AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Spanish AM broadcast | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Tamil AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
+| Turkish AM broadcast | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Ukrainian AM broadcast | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Urdu AM broadcast | large-v3, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish |
 | Uyghur AM broadcast | small-uyghur if installed, else large-v3; `-l uz`, `-mc 0` | Silero 6.2.0, threshold 0.35, 20 s limit | translation into English or Finnish, from the transcript in Uyghur script |
@@ -61,7 +62,7 @@ can also be opened from the page itself, under *Guides*.
 
 The Finnish and Chinese settings come from the study log. The Russian, Swedish, Italian and
 English amateur methods start from the Finnish settings, the Russian, Ukrainian, Romanian, Czech,
-Hungarian, French, German, Arabic, Farsi, Urdu, Somali, Tamil, Mongolian, Uyghur, Japanese, Korean and English broadcast methods from the
+Hungarian, Turkish, French, German, Arabic, Farsi, Urdu, Somali, Tamil, Mongolian, Uyghur, Japanese, Korean and English broadcast methods from the
 Chinese ones, and the two aviation methods from the amateur ones. The translations of
 the amateur methods are told the customs of the traffic (the word for "over", signal
 reports, 73, Q codes) and the spelling alphabet of the language, so that a spelled call sign is

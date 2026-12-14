@@ -1444,6 +1444,67 @@ PROFILES = [
         },
     },
     {
+        "id": "tr_am",
+        "icon": "\U0001F4E1",
+        "name": "Turkish AM broadcast",
+        "summary": "Broadcasts in Turkish on shortwave or medium wave. Turkish transcript, then a translation into English or Finnish.",
+        "tested": "The audio filter and the detection settings of the Chinese method. The turbo "
+                  "model is used, as for the other European languages.",
+        "language": "tr",
+        "transcript_title": "Turkish transcript",
+        "whisper_model": "large-v3-turbo",
+        "audio_filter": "highpass=f=100,lowpass=f=5000,dynaudnorm",
+        "max_context": 0,
+        "vad_model": "silero-v6.2.0",
+        "vad_threshold": 0.35,
+        "vad_max_speech_s": 20,
+        "vad_min_silence_ms": 500,
+        "vad_speech_pad_ms": 300,
+        "prompt": "",
+        "context_label": "Context for the translation",
+        "context_hint": "Station, frequency, date and time, and the kind of programme if you "
+                        "know it. The language model uses this when a word is unclear.",
+        "context_placeholder": "Turkish radio news on shortwave, <frequency> kHz, 14 December 2026 at 18:00 UTC",
+        "context_default": "Turkish radio broadcast on AM.",
+        # Lines Whisper is known to add to Turkish audio, mostly in pauses and music: the credit of
+        # a subtitler, a thanks for watching, a request to subscribe, a goodbye until the next video.
+        "drop_patterns": [
+            r"[Aa]ltyaz[ıi]\s*(M\.\s?K\.?|:)",
+            r"Çeviri ve [Aa]ltyaz[ıi]",
+            r"[İIi]zlediğiniz için teşekkür",
+            r"[Aa]bone ol(mayı|un|arak)\b",
+            r"[Ss]onraki video\w* görüşmek üzere",
+            r"Amara\.org",
+        ],
+        "llm": {
+            "label": "Translate into",
+            "targets": ["en", "fi"],
+            "live_model": SMALL,
+            "live_hint": "It is a radio broadcast in Turkish. Keep names and numbers as they are. Turkish "
+                         "does not tell he from she: do not guess which is meant.",
+            "default_on": True,
+            "model": GEMMA,
+            "thinking": False,
+            "part_tokens": 1200,
+            "headings": ["{target} translation"],
+            "prompt": (
+                "Context: {context}\n"
+                "The text below is an automatic speech-recognition transcript of a radio "
+                "broadcast in Turkish, received on shortwave or medium wave. Some words are "
+                "misheard, and fading can cut words. Translate it into natural {target}, as "
+                "running text in paragraphs: one paragraph for each news item or topic. Write "
+                "names of people and places in the spelling usual in {target}, and numbers as "
+                "figures. Turkish has one word for he, she and it: where the text does not show "
+                "whether a person is a man or a woman, do not guess, and use the name, the "
+                "office or a neutral word. Mark unclear parts with [?]. Do not add anything "
+                "that is not in the text.\n\n"
+                "Plain text only: no bold marks, no tables, no numbering.\n\n"
+                "Use exactly this heading on its own line: '## {target} translation'.\n\n"
+                "{text}"
+            ),
+        },
+    },
+    {
         "id": "uk_am",
         "icon": "\U0001F4E1",
         "name": "Ukrainian AM broadcast",
