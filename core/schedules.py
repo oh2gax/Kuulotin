@@ -69,6 +69,14 @@ ISO3 = {
     "tuk": "tk", "ukr": "uk", "urd": "ur", "uzn": "uz", "uzb": "uz", "vie": "vi", "cym": "cy", "ydd": "yi",
     "yor": "yo",
 }
+# Other names a language is looked for by, which EiBi's own name for it does not hold: its name
+# is Mandarin, and a listener types "chinese". By ISO 639-3; only the search uses them.
+ALSO = {
+    "cmn": "chinese", "yue": "chinese", "hak": "chinese", "nan": "chinese min nan hokkien", "wuu": "chinese shanghainese",
+    "hsn": "chinese", "cdo": "chinese", "czh": "chinese", "uig": "uyghur", "hau": "hausa", "pes": "persian", "prs": "persian",
+    "tgl": "filipino", "khm": "cambodian", "bel": "belarusian belorussian", "kir": "kyrgyz kirghiz", "ell": "hellenic",
+    "bod": "tibetan", "adx": "tibetan", "khg": "tibetan", "arq": "arabic", "apd": "arabic", "pga": "arabic",
+}
 # A language with a broadcast method of its own that is not named after Whisper's code for it.
 OWN_METHOD = {"uig": "ug_am"}
 POINTS = {"C": "Central", "E": "Eastern", "N": "Northern", "S": "Southern", "W": "Western"}
@@ -382,7 +390,8 @@ class StationList:
         e["country"] = tables["countries"].get(e["itu"], e["itu"])
         e["to"] = self._target(e["target"], tables)
         e["from"] = self._site(e, tables)
-        e["hay"] = " ".join((e["station"], e["language"], e["lang"], e["country"], e["itu"], e["to"],
+        also = " ".join(ALSO.get(tables["languages"].get(c, ("", ""))[1], "") for c in e["langs"])
+        e["hay"] = " ".join((e["station"], e["language"], also, e["lang"], e["country"], e["itu"], e["to"],
                              e["target"], e["from"])).lower()
 
     # what the list knows
@@ -479,7 +488,7 @@ class StationList:
         """Entries by frequency, words and language. Returns (rows, number found, the frequency asked for or None).
 
         Every word must occur in an entry: in its station, language, country, target or
-        transmitter. A number is a frequency in kHz, found within ± width. With a frequency the
+        transmitter. A language is also found by the other names in ALSO. A number is a frequency in kHz, found within ± width. With a frequency the
         nearest come first and, among them, what is on the air; otherwise the order is by frequency.
         """
         now = now or datetime.datetime.now(datetime.timezone.utc)

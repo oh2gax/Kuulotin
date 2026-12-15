@@ -11,7 +11,9 @@ page are in `doc/whats_new.md`.
 - The station list. `core/schedules.py` reads the EiBi schedule of the season (`sked-Xzz.csv`)
   and the code tables of its `README.TXT`, judges each entry against the clock in UTC (`state`:
   `on`, `maybe`, `off`, `out`; times over midnight, EiBi's day forms, dates of a part season,
-  winter-only and summer-only entries), and searches by frequency, words and language.
+  winter-only and summer-only entries), and searches by frequency, words and language. A
+  language is also found by the names in `ALSO` (by ISO 639-3): `chinese` for Mandarin,
+  Cantonese, Hakka and Min Nan, `uyghur`, `hausa`, `persian`.
 - Page `GET /stations` with the menu link *Stations*: the search, *On air now*, and the state of
   the copy. `POST /stations/update` asks the server at once. `GET /api/stations?f=<frequency>`
   gives the entries near a frequency for the start page.
