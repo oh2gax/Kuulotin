@@ -51,8 +51,8 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{10.6}
-\newcommand{\docdate}{14 December 2026}
+\newcommand{\docversion}{11.1}
+\newcommand{\docdate}{15 December 2026}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -226,8 +226,8 @@ Part & Details\\
 Computer & Dell OptiPlex 9020, four memory slots, room for a graphics card\\
 Processor & 4th-generation Intel (Haswell), 4 threads, AVX2\\
 Graphics card & Gigabyte GeForce RTX 3050 6\,GB, 70\,W, powered from the slot. It replaced a GTX 1050 Ti 4\,GB on 24 November 2026\\
-Memory & 24\,GB: 2 $\times$ 4\,GB (slots 1 and 2) and 2 $\times$ 8\,GB (slots 3 and 4), DDR3-1600\\
-Memory on order & 2 $\times$ 8\,GB, expected about mid-December. They replace the 4\,GB modules and give 32\,GB, the most this machine takes (8\,GB is the largest module it accepts)\\
+Memory & 32\,GB since 15 December 2026: 4 $\times$ 8\,GB, DDR3-1600. Until then 24\,GB: 2 $\times$ 4\,GB (slots 1 and 2) and 2 $\times$ 8\,GB (slots 3 and 4); every measurement before that day was made with 24\,GB\\
+Memory, the limit & 32\,GB is the most this machine takes (8\,GB is the largest module it accepts)\\
 Disk & 256\,GB Transcend SSD340 (SATA); about 102\,GB free after a clean-up\\
 Network & host name \code{Tieto}, user \code{tieto}, address \code{192.168.1.162}; used without a screen, over SSH\\
 \bottomrule
@@ -2930,6 +2930,92 @@ Both were tried with a stand-in for the language model, on the real lines and ti
 \textbf{State.} The large Gemma stays the translator of a recording. The small one gives the subject of every item and most of what is said, and its translation step took a third of the time (about 650\,s against 1,900\,s); for a first look at what a recording holds that can be enough, but its sentences follow Whisper's errors and its figures need checking. The large model's text reads far better and is the less safe in one respect: where it does not know a name it may write a known one, and a reader cannot see it. A name of a person in a translated news item is to be checked against another source before it is used. The wrong names of this run came from the first reading and were passed on by Kuulotin; that path is closed. The cuts were tried with the small model the same evening: they fall at the two silences and, where the model was asked, at the beginning of a sentence four times of six and one line late twice. The large model was run the same evening: its first reading gave no list, so the filter for guesses is still untried, and the rule about names made it write pinyin for names it knows. Both were changed again. The third run of the large model gave a list again, and in it the name of another wrong politician, unmarked, which the translation used throughout. Instructions do not keep wrong names out. A check of names by their sound, made in code, was considered and left out as too much machinery for one name in a broadcast; the names card and a second source are the guard. With the large model the method works as intended otherwise.
 \end{notebox}
 
+\subsection{Thirty-two gigabytes: the models sorted out, Qwen4 at 4 bits and a Gemma trained for 4 bits (15 December 2026)}
+\label{sec:mem32}
+
+\textbf{The memory.} The two ordered modules arrived and replaced the 4\,GB ones: the machine has 4 $\times$ 8\,GB, the most it takes. \code{free -h} shows 30\,Gi in all, as expected, and 4\,Gi of swap.
+
+\textbf{The disk decided what could be tried.} 36\,GB were free, and the first file on the list for the new memory, Qwen4 at 4 bits, is 36.2\,GB. The models were therefore sorted out first. Removed: Qwen4 at 3 bits, whose result is in Section~\ref{sec:qwen4} and which the 4-bit file replaces; Qwen3.6 35B-A3B, of the same shape as Qwen4 and without a use of its own in Table~\ref{tab:models}; gpt-oss 20B and Qwen3.5 9B, likewise without a noted use. The author kept Ministral 3 8B and the Llama 3.3 upload, which had been on the same list. Added: Qwen4 35B-A3B \code{UD-Q4_K_XL} and the two files described below. 46\,GB are free after all of it. The preset \code{qwen4-precise} still named the 3-bit file and would have fetched it again when chosen; its line \code{hf-repo} was changed to the 4-bit file.
+
+\textbf{What the lists of ``best models for 32\,GB'' say, and why they do not apply.} Current lists put dense models of 27 to 31 billion parameters first for a machine with 32\,GB~[19]. Here the measure is another: a dense model that does not fit the 6\,GB card wrote 4 to 7 tokens a second at 12 to 14 billion parameters (Section~\ref{sec:speed}), and one twice that size would be slower still. The models that suit this machine are those of which only a few billion parameters work on each token, which is what Gemma 26B-A4B, Qwen4 and Nemotron are. A translation model of its own family from Google, TranslateGemma, was looked at and left: it takes its request in a fixed form, so the instructions of a method would not reach it.
+
+\textbf{A Gemma trained for 4 bits.} What did turn up is a second file of the model Kuulotin already uses. In June 2026 Google published versions of every Gemma 4 that were trained with the 4-bit storage in mind (quantization-aware training, QAT), where the file in use here is a finished model cut down afterwards. The 4-bit QAT file of Gemma 26B-A4B is 14.2\,GB against 17\,GB, and that of E4B 4.2\,GB~[20]. Others who set the two side by side found them about equal in quality and the QAT file some 14 to 22\,\% faster; those trials were mostly in English. Both files were downloaded.
+
+\textbf{One recording, three translations into Finnish.} A programme of China's international radio in Czech, through \emph{Czech AM broadcast}: a cultural fair of the Belt and Road in Gansu, a week of Chinese culture in Yangon, Argentina's efforts to attract Chinese tourists, and eight things to do in Macau. The result was translated again twice, changing only the language model. The Czech transcript was not seen here; the three texts were read against each other, against what can be checked from outside, and as Finnish.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{0.97\textwidth}{@{}L{5.2cm} r r r Y@{}}
+\toprule
+Model & Done in & Words & Marks \code{[?]} & \\
+\midrule
+Gemma 26B-A4B, 4 bits (in use) & 7:35 & 1,575 & 11 & \\
+Gemma 26B-A4B, 4 bits, QAT & 6:39 & 1,544 & 21 & 12\,\% less time\\
+Qwen4 35B-A3B, 4 bits, \code{qwen4-precise} & 9:06 & 1,642 & 32 & 20\,\% more time; 16 gaps written as three dots\\
+\bottomrule
+\end{tabularx}
+\caption{The three translations of one Czech broadcast into Finnish. Each time includes the loading of the model.}
+\label{tab:mem32}
+\end{table}
+
+\emph{Qwen4 at 4 bits} settles the question left open on 6 December. It understands as well as before and in places better than either Gemma: it alone named the news agency by its own name, gave the station's announcement nearly right, and kept the sentence in which China is the large market for Myanmar's tourism. And it still cannot write Finnish. Czech words stand in the text, half translated, for the Belt and Road and for dumplings; a whole clause is in English; a province became a word about bronze, and the jump on a rope a word that does not exist. It gave the hotel manager's statement to another man of the same report, put a church of Macau into a sentence about Myanmar, and added a museum of a car maker and a hotel chain that the other two texts do not have. One more bit does not change what the 3-bit file showed.
+
+\emph{The two Gemma files} are about even in content and not even in Finnish. The QAT text has several words that do not exist where the other has typing slips, and it leaves the name of the initiative in English where the file in use writes the Finnish term. Each is right where the other is wrong. The file in use has visas of ten years, the term Argentina is known to grant, where the QAT text has ten days; it names a bakery and a museum of Macau that exist, where the QAT text marks a gap; it has the chargé d'affaires, whom the QAT text lost. The QAT text keeps the name of an Argentine body as the Qwen text also has it, where the file in use has another; it gives a theme that fits its paragraph where the other's does not; and it does not miscount the items of the list, as the file in use does once. Both get the station's announcement wrong. The QAT text has two inventions without a mark, a meaning for the name of a hotel programme and the name of a university. The file in use has one of its own, Myanmar as one of the largest destinations of the world, and it writes the city of Yangon wrongly at the end of one part and rightly at the start of the next.
+
+\begin{notebox}
+\textbf{State.} Gemma 26B-A4B at 4 bits, the file in use since November, stays Kuulotin's translator. The QAT file is faster by an eighth and showed no gain in the text; in Finnish it was a little behind. That is one recording, and Section~\ref{sec:qwen4} found that two runs of one model differ as much as two files do, so it is a reason not to change, not a verdict on the file. Qwen4 is closed as a translator into Finnish, at 3 bits and at 4. Not tried: the QAT file into English or on a method with a step of corrections, the small QAT file for the live translation, Gemma at 6 bits on a Chinese recording, and Nemotron in a more precise file. The disputed places of this recording can be settled against the Czech transcript.
+\end{notebox}
+
+\textbf{Against the Czech transcript (the same afternoon).} The author sent the transcript: 146 lines by the turbo model, and badly damaged. The hotel chain, the city of the fair, the bakery in Macau and the largest city of Myanmar are all written as sounds, and many ordinary words with them. Read against it, the two Gemma files come apart in favour of the file in use, and Qwen4 looks better as a reader and no better as a writer.
+
+\begin{itemize}
+\item \textbf{Where the two Gemma files differ and the transcript decides,} the file in use is right in nine places and the QAT file in five. The visas are of ten years. The chargé d'affaires is in the transcript, and so are the names of the two speakers that only the file in use kept. The bakery stands there as four words without meaning; the file in use made the right name of them, which is a repair and a correct one. The maritime museum, the \emph{week} of Chinese culture, the warning not to rely on scenery alone and \emph{on every corner} are its other four. The QAT file has the Argentine body as the transcript has it, Yunnan where the file in use wrote China twice, poverty in the theme of the fair, \emph{another} field of co-operation where the file in use wrote \emph{the second most important}, and no miscounted item.
+\item \textbf{Two of my first judgements were wrong.} \emph{For the local soul}, which read oddly, is what the transcript says; the QAT file's \emph{culture} is a guess. And the theme is \emph{Beauty defeats poverty}: the file in use has the beauty and turns the poverty into environment, the QAT file has the poverty and loses the beauty and the speaker's name. Neither is ahead there.
+\item \textbf{What only Qwen4 read rightly.} China as the world's largest source of tourists; Argentina betting on the old saying that love goes through the stomach, which both Gemma files turned into its opposite, a country that does not rely on old ways; the director who praised the work of Yunnan and Myanmar, whom the file in use dropped; sites of the East and of the West in Macau, where the file in use wrote new and old without a mark; and the station's announcement.
+\item \textbf{What all three got wrong, led by the transcript.} The fair and the festival carry the Silk Road in their names, and the transcript has both that and the Belt and Road; all three wrote the Belt and Road throughout. \emph{With the aim of}, mis-heard as a word with a capital letter, became co-operation with China. Yunnan's advantages of position became eastern traditions, and links by air became links between people. The city of the fair and the name of the hotel chain are in none of the texts.
+\item \textbf{Inventions without a mark.} The file in use: a safe destination, and Myanmar as one of the largest destinations of the world. The QAT file: a popular destination at the same place, a university, a meaning for the name of the hotel programme, the name of the wrong event for the week's programme, and casinos in every hotel. Qwen4 marked that place as unreadable, which it is.
+\end{itemize}
+
+\begin{notebox}
+\textbf{State after the transcript.} The file in use is ahead of the QAT file on this recording, in Finnish and in content, and stays. The larger finding is the transcript. Most of what went wrong in all three translations was wrong before the language model saw it, and \emph{Czech AM broadcast} uses the turbo model. The same recording through \code{large-v3} is the next thing to try; a better transcript would help every one of the three more than a change of language model did.
+\end{notebox}
+
+\textbf{The same recording through \code{large-v3} (the same afternoon).} The author ran it again with the larger Whisper model and the Gemma file in use: 120 lines and 1,910 words in 3 min 21 s, against 146 lines and 1,953 words by the turbo model. The transcript is better where the sense of a sentence hangs on a word, and it is not better throughout.
+
+\begin{itemize}
+\item \textbf{Gained.} The Nepalese speaker with his full name; the name of the chargé d'affaires, which the turbo model did not have at all; \emph{Hilton} in the name of the programme; Yunnan's \emph{geographical advantages}, which had been eastern traditions; \emph{with the aim of}, written as the two small words it is; the director of Yunnan's office and what he praised; a whole sentence of the Argentine speaker about tourism as an export of services; East and West in Macau; the year 1601 of the second fire, where the turbo model had 1661. And tourists come to Myanmar \emph{for the local culture}: the turbo model's \emph{soul} was a mis-hearing. That turns the second of the judgements above round once more. The QAT file had guessed rightly and the file in use had followed a wrong transcript faithfully.
+\item \textbf{Lost.} Four sentences at the start of the part on Macau are missing, the tower, its height and what it offers; so is the name of the hotel's manager, and the last line. Whether Whisper dropped them or a filter of Kuulotin did was not looked up.
+\item \textbf{New errors.} \emph{Important platforms} became \emph{3D platforms}, twice; January became a word for summer; and the Silk Road is spelt half in English, further from the Czech than the turbo model's spelling.
+\item \textbf{The translation made from it} has the gains: the theme \emph{Beauty defeats poverty} with the speaker's agreement, the advantages of position, the director's praise, Hilton, the news agency by its own name, burnt caramel, East and West. It also shows how much of the first translation was luck in repairing. From the same damaged words as before it no longer made the bakery, the maritime museum, the name of the casino, the temples of Bagan or the city of Yangon; it kept \emph{3D} and the summer; and for the Belt and Road, which the first run wrote in its Finnish form throughout, it invented a word and used it twelve times. The station is the foreign ministry again, and Myanmar one of the largest destinations of the world again: both transcripts write \emph{China} there without its capital letter, as a verb.
+\end{itemize}
+
+\begin{notebox}
+\textbf{State after the run with large-v3.} The larger Whisper model gives the better transcript of this recording in the places that carry meaning, and it lost a passage; one recording does not decide the model of the method, and \emph{Czech AM broadcast} stays with the turbo model until the lost passage is explained and a second recording is tried. The model can be chosen for a run under \emph{Settings of the method}. Two errors survived both transcripts and all four translations, the station and the Silk Road. A line of context naming the station and the two terms is the cheap thing to try next, since the method gives the context to the language model.
+\end{notebox}
+
+\textbf{The same transcript translated again with a line of context (the same afternoon).} The author used \emph{Translate again} on the result of \code{large-v3} with one line in the context field: the station by its English and its Czech name, that it is the Czech service, and the two terms, Belt and Road and Silk Road, each with its Czech form. The translation took 7 min 20 s, as long as the others, and has 14 marks of doubt where the one without context had 26.
+
+\begin{itemize}
+\item \textbf{What the line was aimed at is repaired.} The station is the foreign radio of China and no longer a ministry. The invented word is gone, all twelve of it. The Silk Road is written in its Finnish form twelve times, which is nearly what the transcript holds: it has the Silk Road eleven times and the Belt and Road five times, a thing the translation without context had hidden by writing one invented name for both. The \emph{3D platforms} are gone as well, replaced by a mark of doubt.
+\item \textbf{What the line did not say is not repaired.} For the Belt and Road the model made a Finnish word that is one letter from the right one and wrong, three times. The line gave the term in English and in Czech and not in the language of the translation, and the lesson is plain: \emph{a term in the context should be given in the language translated into}.
+\item \textbf{Everything else moved as it does between any two runs.} The casino has its name again and the easing of customs checks is right; the bungee jump, right before, is three damaged words now, the economic corridor grew a syllable, and the opening ceremony became a vertical one. Yangon, Bagan, the bakery, the summer for January and the largest number of the world stayed wrong. None of these was named in the line, and none can be said to be better or worse because of it.
+\end{itemize}
+
+\begin{notebox}
+\textbf{State after the run with context.} One line of context does what a change of language model and a change of Whisper model did not: it settles the name of the station and the terms that run through a whole broadcast, at no cost in time. It settles nothing it does not name, and it wants the terms in the language of the translation. For a station heard often, the line is worth keeping at hand. The fields \emph{Station} and \emph{Frequency} of a result are not given to the language model at present; only the context is.
+\end{notebox}
+
+\textbf{The station is given to the language model (the same afternoon, Kuulotin v.15122026).} The note at the end of the box above was a decision of 7 December, when the two fields were made: they were notes for the listening log and nothing else, and what the model should know belonged in the context. The run with context showed what that costs. A station heard every week has to be typed into the context every time, or the model makes a ministry of it. The name is now passed on.
+
+\begin{itemize}
+\item \code{radio.told_context(job)} puts \code{Station: <name>.} before the context. It is used wherever a request held the context: the prompt of the method, the first reading for names and terms, summaries, \emph{Translate all}, and the line about the recording that a live translation is given.
+\item The field is read when the request is written and not when the job is made. A station noted or corrected on the page of a result is therefore used by the next request for that result, and \emph{Translate again} carries it in its form as it carries the context.
+\item A station whose name stands in the context already is not put before it a second time. The frequency is not passed on: a number in kHz tells a language model nothing about the words.
+\item On the bench, with the stand-in programs: a station with a context, a station alone (it comes before the method's own default context), no station (the request is as it was), a station named in the context (not repeated), a station changed after the job and then a summary, a full translation and \emph{Translate again} (all three had the new name), and the three cases of the live request. Not yet run with a real model.
+\end{itemize}
+
+The user guide said in so many words that neither note reaches the language model; version 7.1 says what is true now, and adds the lesson of the run with context, that a term is given as it should stand in the translation.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -2992,7 +3078,7 @@ journalctl --user -u llama-server --since "15 min ago" | grep -iE "offloaded|n_c
 \label{sec:open}
 
 \begin{enumerate}
-\item \textbf{32\,GB of memory.} When the modules arrive, they replace the 4\,GB modules in slots 1 and 2; \code{free -h} should then show about 30\,Gi. How much do the full 4-bit files of the large mixture-of-experts models gain (Qwen3.6 35B-A3B at Q4, Nemotron at \opt{Q4\_K\_M}), and can \code{nemotron-long} get a longer context?
+\item \textbf{32\,GB of memory.} When the modules arrive, they replace the 4\,GB modules in slots 1 and 2; \code{free -h} should then show about 30\,Gi. How much do the full 4-bit files of the large mixture-of-experts models gain (Qwen3.6 35B-A3B at Q4, Nemotron at \opt{Q4\_K\_M}), and can \code{nemotron-long} get a longer context? \emph{State on 15 December (Section~\ref{sec:mem32}):} the modules are in and \code{free -h} shows 30\,Gi. Qwen3.6 was removed instead of being tried at 4 bits; Qwen4 at 4 bits was tried and does not write Finnish; Nemotron at \opt{Q4\_K\_M} and a longer context for \code{nemotron-long} are still open.
 \item \textbf{Live aviation English.} Which audio source: a sound card or an RTL-SDR? Which method: \code{whisper-stream} (for example \opt{-{}-step 0 -vth 0.6 -f log.txt}), or a script that records each transmission when the squelch opens and sends it to \code{whisper-server} with a prompt of aviation vocabulary? \emph{Answer in part (Section~\ref{sec:linein}):} a sound card works as a source, and Kuulotin records from its Line-In. The live method is still open. \emph{Second answer in part (Section~\ref{sec:live}):} \code{whisper-server} is fast enough, and Kuulotin has a live mode that cuts the audio at pauses; it is not yet tried on the machine, and not with aviation English. \emph{Third answer in part (Section~\ref{sec:aviation}):} Kuulotin has two methods for aviation English on HF, VOLMET and the oceanic traffic, in which the language model tidies the text instead of translating it; neither has heard a recording yet.
 \item \textbf{Unattended recording from KiwiSDR.} Why does the connection close after ten seconds? \emph{Answer (Section~\ref{sec:kiwicut}):} the owners of the receivers limit connections from programs; one of the two allows none. Still open: which receivers to record from. If kiwiclient cannot be made to work, a browser without a screen is the alternative (Chromium, a virtual sound device and ffmpeg; KiwiSDR addresses accept forms like \code{?f=3699lsb}).
 \item \textbf{Other speech models.} Is Qwen3-ASR (1.7B or 0.6B) better than Whisper for Chinese? FunASR and Parakeet could be compared too, and the Whisper models tuned for air traffic control (Section~\ref{sec:aviation} names some).
@@ -3015,7 +3101,7 @@ Only these dates are recorded.
 \item[24 Nov 2026] The Gigabyte GeForce RTX 3050 6\,GB replaces the GTX 1050 Ti. Nothing has to be rebuilt.
 \item[27 Nov 2026] A news broadcast on 12\,044\,kHz is recorded at 09:30\,UTC and is the first recording to go through the script \code{zh-radio}. The state is written down in handover notes. Versions 1.0 and 1.1 of this log are made, the first from the notes, the second with the shell history. In the evening \code{zh-radio} gets its third argument, the same news recording is run with Silero 6.2.0, and the two results are compared (Section~\ref{sec:silero}, version 1.2). Later the Finnish 80\,m recording is run with both models, the detection is looked at alone, and a third run with a limit on the segment length keeps everything (Section~\ref{sec:silero-fi}, version 1.3). Late in the evening the web page Kuulotin is written, tested with stand-ins and run on the OptiPlex for the first time (Section~\ref{sec:kuulotin}, version 1.5). The first Russian recording, from 3\,688\,kHz at 21:06\,UTC, is transcribed but not translated; the cause is found and Kuulotin changed (Section~\ref{sec:kuulotin-fault}, version 1.6).
 \item[28 Nov 2026] The cut-off of kiwirecorder is explained from the source of the KiwiSDR server and the status pages of the two receivers (Section~\ref{sec:kiwicut}, version 1.8). Before noon an old USB sound unit is connected to the OptiPlex, its Line-In is selected and its level found with test recordings, and Kuulotin learns to record from a sound device (Section~\ref{sec:linein}, version 1.9). At noon the first recording through the unit is transcribed on the OptiPlex, \code{whisper-server} is measured, and live transcription is added to Kuulotin (Section~\ref{sec:live}, version 2.0). The first live session runs on the OptiPlex soon after; its lines ran out of the bottom of the page, which is corrected, and live translation is added as an experiment (Section~\ref{sec:livetr}, version 2.1). With Swedish amateurs on the band, a Swedish method and translation into Finnish follow (Section~\ref{sec:swedish}, version 2.2). At 12:54 a Chinese broadcast is transcribed and translated live. At 14:25, in a live English session, the graphics card falls off the bus; the machine has to be switched off and on (Section~\ref{sec:gpulost}, version 3.0). At 13:10 five minutes of a Chinese commentary are recorded; its translation takes sixteen minutes, a limit on reasoning is added, and the second run takes seven (Sections~\ref{sec:thinklimit} and~\ref{sec:thinkcmp}, versions 2.4 and 2.5).
-\item[Mid-December 2026] Expected: 2 $\times$ 8\,GB of memory, for 32\,GB.
+\item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3178,6 +3264,11 @@ Version & Date & Changes\\
 10.4 & 13 Dec 2026 & Section~\ref{sec:pick}: the same tick boxes in the Archive, for deleting several archived results at once.\\
 10.5 & 13 Dec 2026 & Section~\ref{sec:ruam}: the method \emph{Hungarian AM broadcast}. Untried on a recording.\\
 10.6 & 14 Dec 2026 & Section~\ref{sec:ruam}: the method \emph{Turkish AM broadcast}, untried on a recording; the first Hungarian recording was reported to come out well.\\
+10.7 & 15 Dec 2026 & Section~\ref{sec:mem32}: 32\,GB of memory; the models sorted out; Qwen4 at 4 bits and a Gemma trained for 4 bits compared with the file in use on a Czech broadcast into Finnish. The file in use stays.\\
+10.8 & 15 Dec 2026 & Section~\ref{sec:mem32}: the three translations read against the Czech transcript. The file in use is ahead of the QAT file; the transcript by the turbo model is the weak part.\\
+10.9 & 15 Dec 2026 & Section~\ref{sec:mem32}: the Czech recording once more with Whisper \code{large-v3}. A better transcript where meaning hangs on a word, a lost passage, and a translation that shows how much of the first was luck in repairing.\\
+11.0 & 15 Dec 2026 & Section~\ref{sec:mem32}: the translation made again with one line of context. The station and the Silk Road are right, the invented word is gone; what the line did not name stayed as it was, and a term wants to be given in the language translated into.\\
+11.1 & 15 Dec 2026 & Section~\ref{sec:mem32}: the station of a result is given to the language model before the context (Kuulotin v.15122026), which turns round a decision of 7 December.\\
 \bottomrule
 \end{longtable}}
 
@@ -3205,6 +3296,8 @@ Version & Date & Changes\\
 \item Hugging Face, model descriptions of \code{jacktol/whisper-large-v3-finetuned-for-ATC} and \code{SingularityUS/ATC-whisper-turbo-v1} (word error rates as reported by their authors). \code{huggingface.co}, read 28 November 2026.
 \item Hugging Face, model description and file list of \code{jlvdoorn/whisper-large-v3-atco2-asr}, and file list of \code{openai/whisper-large-v3}. \code{huggingface.co}, read 11 December 2026.
 \item \emph{Adapting Automatic Speech Recognition for Accented Air Traffic Control Communications} (word error rates of the Whisper-ATC models on ATCO2, ATCOSIM and recordings of Southeast Asian accents). \code{arxiv.org/abs/2502.20311}, read 11 December 2026.
+\item Guides to local models for 32\,GB of memory, among them Micro Center, \emph{Run AI Locally: The Best LLMs for 8GB, 16GB, 32GB Memory and Beyond}, and \code{modelgrep.com/best-local-llm/32gb-ram}; Unsloth, \emph{Qwen4 35B-A3B: How to Run Locally}, and the file list of \code{unsloth/Qwen4-35B-A3B-GGUF}. Read 15 December 2026.
+\item Unsloth, \emph{Gemma 4 QAT}, \code{unsloth.ai/docs/models/gemma-4/qat}; two comparisons of the QAT and the ordinary 4-bit file by users (\code{kmarble.dev}, \code{note.com/zephel01}). Read 15 December 2026.
 \end{enumerate}}
 
 \end{document}

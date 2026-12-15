@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 import wave
 
-from core import languages, live, profiles, uyghur
+from core import languages, live, profiles, radio, uyghur
 
 SEG_LINE = re.compile(
     r"^\[(\d\d):(\d\d):(\d\d)[.,](\d{3}) --> (\d\d):(\d\d):(\d\d)[.,](\d{3})\]\s?(.*)$")
@@ -1061,7 +1061,7 @@ class Pipeline:
         chunks = split_into_parts(lines, TERMS_INPUT_TOKENS)
         found, problem, guesses, answers = [], "", [], []
         for n, chunk in enumerate(chunks):
-            prompt = (TERMS_PROMPT.replace("{context}", job["context"])
+            prompt = (TERMS_PROMPT.replace("{context}", radio.told_context(job))
                       .replace("{language}", languages.spoken(job)[1])
                       .replace("{target}", s.get("target_name", "English"))
                       .replace("{limit}", str(TERMS_LIMIT)).replace("{text}", "\n".join(chunk)))
@@ -1127,7 +1127,7 @@ class Pipeline:
                 return
 
             def prompt(what, how, lines):
-                return (SUMMARY_PROMPT.replace("{context}", job.get("context", "")).replace("{what}", what)
+                return (SUMMARY_PROMPT.replace("{context}", radio.told_context(job)).replace("{what}", what)
                         .replace("{language}", language).replace("{how}", how).replace("{text}", "\n".join(lines)))
 
             words = SUMMARY_WORDS.get(req.get("length"))
@@ -1221,7 +1221,7 @@ class Pipeline:
             most = int(estimate_tokens(body) * 2.6) + 300
 
             def prompt(firm=""):
-                return (FULL_PROMPT.replace("{context}", job.get("context", ""))
+                return (FULL_PROMPT.replace("{context}", radio.told_context(job))
                         .replace("{what}", what if one else "part %d of %d of %s" % (n + 1, len(chunks), what))
                         .replace("{language}", language).replace("{again}", firm).replace("{text}", body))
             shown = "".join(x + "\n\n" for x in done)
@@ -1312,7 +1312,7 @@ class Pipeline:
                 text_given = part_notes(i, len(parts), terms, earlier_corrections(sections_so_far),
                                         parts[i - 1][-2:] if i else []) + text_given
             def with_text(before=""):
-                return (s["llm_prompt"].replace("{context}", job["context"])
+                return (s["llm_prompt"].replace("{context}", radio.told_context(job))
                         .replace("{language}", languages.spoken(job)[1]).replace("{text}", before + text_given))
             prompt = with_text()
             shown = "\n\n".join(raw_answers) + ("\n\n" if raw_answers else "")

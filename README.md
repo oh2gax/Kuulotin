@@ -149,7 +149,8 @@ methods for English traffic.
   the same recording through another method or other settings. *Translate again* keeps the
   transcript and repeats only the translation, with another model, language or settings.
 - Frequency and station as optional notes of a result, on the start page or added later; the
-  list of results sorts and searches by them.
+  list of results sorts and searches by them, and the language model is told the station
+  together with the context.
 - A watch on the graphics card: temperature and power every five seconds while Kuulotin runs,
   as graphs on the page *Graphics card* and as a record in every result.
 - An archive for results whose audio is no longer needed, and a status page for disk space,

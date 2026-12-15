@@ -1,7 +1,8 @@
 """The frequency and the station of a recording: two optional notes for the listening log.
 
 Neither is needed for a transcript. They are kept with a result so that the list of results
-can be read, sorted and searched as a log of what was heard where.
+can be read, sorted and searched as a log of what was heard where. The name of the station is
+also told to the language model, before the context (told_context).
 """
 import re
 
@@ -69,6 +70,19 @@ def clean_station(text):
     """A station's name as it is kept: one line, without control characters."""
     text = "".join(ch if ch.isprintable() else " " for ch in (text or ""))
     return " ".join(text.split())[:STATION_MAX].strip()
+
+
+def told_context(job, key="context"):
+    """The context as the language model is given it: the station of the result, then the context.
+
+    The station is read when the request is written, so a station noted or changed later is
+    used by the next translation or summary. It is left out when the context names it already.
+    """
+    context = (job.get(key) or "").strip()
+    station = clean_station(job.get("station") or "").rstrip(".")
+    if not station or station.lower() in context.lower():
+        return context
+    return ("Station: %s. %s" % (station, context)).strip()
 
 
 def log_line(job):

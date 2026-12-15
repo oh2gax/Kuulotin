@@ -30,7 +30,7 @@ import urllib.error
 import urllib.request
 import wave
 
-from core import languages
+from core import languages, radio
 from core.capture import CHUNK_FRAMES, RATE
 
 CHUNK_S = CHUNK_FRAMES / float(RATE)        # 0.1 s
@@ -574,7 +574,7 @@ class LiveSession:
         t_ask = time.time()
         answer = llama_chat(self.cfg, self.tr_model,
                             translation_prompt(languages.spoken(self.job)[0], self.tr_hint,
-                                               self.job.get("context_given", ""), earlier, lines,
+                                               radio.told_context(self.job, "context_given"), earlier, lines,
                                                self.job["settings"].get("target_name", "English")))
         english = read_translation(answer, len(lines))
         with self.store.lock:

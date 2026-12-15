@@ -4,13 +4,13 @@
     "title": "Kuulotin – User guide",
     "description": "How to use the web page: what Kuulotin does with a recording, the menu, the three ways to bring audio (upload, record from a sound device, live transcription), the input and level of the sound device, the methods and their settings, the result page with transcript, translation, corrections, summary and downloads, a recording and a live session, the list of results and the search in their texts, the Archive for results whose audio is no longer needed, the Methods, Graphics card and Status pages, what helps to get a good result, limitations and a quick reference.",
     "source": "src/kuulotin_user_guide.tex",
-    "date": "2026-12-14"
+    "date": "2026-12-15"
   },
   {
     "file": "OptiPlex_LLM_Whisper_Study_Log.pdf",
     "title": "OptiPlex LLM lab – study log",
     "description": "How a Dell OptiPlex 9020 with a 6 GB graphics card was set up for local language models and speech-to-text of radio traffic, and what was measured: model speeds, Finnish 80 m SSB and Chinese shortwave broadcasts with whisper.cpp, two voice activity detection models compared, why a KiwiSDR recorder was cut off, a USB sound unit's Line-In as an audio source, live transcription with whisper-server, the installation steps for every tool, and Kuulotin itself.",
     "source": "src/OptiPlex_LLM_Whisper_Study_Log.tex",
-    "date": "2026-12-14"
+    "date": "2026-12-15"
   }
 ]

@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.15122026 — The station of a result is told to the language model
+
+- **Station and the language model** — The name in the *Station* field is now given to the language model together with the context: for the translation, for summaries and *Translate all*, and for the translation of a live session. It helps where the transcript garbles the station's own name. A station noted or changed later on the page of the result is used the next time, by *Translate again* and by a new summary. A station the context already names is not repeated. The frequency stays a note for the list of results.
+
 ## v.14122026 — Turkish broadcasts
 
 - **Turkish AM broadcast** — A new broadcast method. It produces a Turkish transcript and a translation into English or Finnish as running text, one paragraph per news item. Turkish has one word for he, she and it; the translation is told not to guess which is meant where the text does not show it.

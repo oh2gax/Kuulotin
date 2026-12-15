@@ -5,6 +5,17 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.15122026] - 2026-12-15
+
+### Changed
+- The station of a result (job field `station`) is given to the language model before the
+  context. `radio.told_context(job)` writes `Station: <name>. <context>` into the `{context}`
+  of the method's prompt, of the first reading for names and terms, of summaries and of
+  *Translate all*, and into the line about the recording of a live translation. The field is
+  read when a request is written, so a station set later with `POST /job/<id>/log` is used by
+  the next request. It is left out when the context contains the name already. The frequency
+  is not passed on. The hint under the two fields on the start page says so.
+
 ## [v.14122026] - 2026-12-14
 
 ### Added
