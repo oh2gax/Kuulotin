@@ -24,7 +24,8 @@
                 {% for w in widths %}<option value="{{ w }}" {% if w == width %}selected{% endif %}>{{ 'that frequency only' if w == 0 else '± %d kHz' % w }}</option>
                 {% endfor %}
             </select>
-            <label class="check"><input type="checkbox" name="on" value="1" {% if on %}checked{% endif %}> On air now</label>
+            <input type="hidden" name="on" value="0"><label class="check"><input type="checkbox" name="on" value="1" {% if on %}checked{% endif %}> On air now</label>
+            {% if order %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
             <button class="quick-btn" type="submit">Search</button>
             {% if asked %}<a class="quick-btn" href="{{ url_for('stations_page') }}">Clear</a>{% endif %}
         </div>
@@ -36,7 +37,8 @@
     {% if rows %}
     <table class="htbl sked-tbl">
         <thead><tr>
-            <th>Now</th><th class="num">kHz</th><th>UTC</th><th>Days</th><th>Station</th><th>Language</th><th>Target</th><th>Transmitter</th><th></th>
+            {% macro head(col, label, cls='') %}<th{% if cls %} class="{{ cls }}"{% endif %} aria-sort="{{ heads[col].aria }}"><a class="sort" href="{{ url_for('stations_page', q=(query or none), lang=(lang or none), width=(width | int if width != 5 else none), on=(1 if on else 0), order=heads[col].next) }}" title="{{ heads[col].title }}">{{ label }} <span aria-hidden="true">{{ heads[col].mark }}</span></a></th>{% endmacro %}
+            <th>Now</th>{{ head('khz', 'kHz', 'num') }}{{ head('utc', 'UTC') }}<th>Days</th>{{ head('name', 'Station') }}<th>Language</th><th>Target</th><th>Transmitter</th><th></th>
         </tr></thead>
         <tbody>
         {% for r in rows %}
@@ -63,8 +65,8 @@
     <div class="card">
         <div class="card-lbl">What to search for</div>
         <table class="kv wide">
-            <tr><td><code>7325</code></td><td>What is scheduled on a frequency and near it. The nearest come first and, among them, what is on the air.</td></tr>
-            <tr><td>a language</td><td>Choose it from the list and tick <em>On air now</em> to see where it can be heard at this minute. Typing its name works too, also a name the schedule does not use itself: <code>chinese</code> finds Mandarin, Cantonese and the other Chinese languages.</td></tr>
+            <tr><td><code>7325</code></td><td>What is on the air on a frequency and near it, the nearest first. Untick <em>On air now</em> to see every programme of the frequency through the day.</td></tr>
+            <tr><td>a language</td><td>Choose it from the list to see where it can be heard at this minute; <em>On air now</em> is ticked from the start. Untick it for the whole schedule of the language. Typing its name works too, also a name the schedule does not use itself: <code>chinese</code> finds Mandarin, Cantonese and the other Chinese languages.</td></tr>
             <tr><td><code>prague</code></td><td>A station, country, target area or transmitter site by name. Several words narrow the search: <code>china english</code>.</td></tr>
             <tr><td><em>Use</em></td><td>Starts a new transcription with the frequency, the station and a line of context filled in, and the method chosen for the language.</td></tr>
         </table>

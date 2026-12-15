@@ -837,6 +837,9 @@ def methods_page():
 
 # ── the station list ───────────────────────────────────────
 SKED_WIDTHS = (0, 1, 2, 5, 10)                # kHz either side of a frequency that is searched
+SKED_ORDERS = {"khz": "the lowest frequency first", "khz-": "the highest frequency first",
+               "utc": "the earliest start first", "utc-": "the latest start first",
+               "name": "the stations from A to Z", "name-": "the stations from Z to A"}
 
 
 def sked_width(default):
@@ -850,13 +853,34 @@ def sked_width(default):
 def stations_page():
     """Who is scheduled where, in which language and when: a search in the station list."""
     a = request.args
-    q, on, lang, width = a.get("q", "").strip()[:120], a.get("on") == "1", a.get("lang", "")[:8], sked_width(5)
+    q, lang, width = a.get("q", "").strip()[:120], a.get("lang", "")[:8], sked_width(5)
+    # "On air now" is ticked unless the address says otherwise. The form sends 0 before the
+    # tick box's 1, so the last value is the box's when it is ticked and 0 when it is not.
+    on = a.getlist("on")[-1] == "1" if "on" in a else True
+    order = a.get("order") if a.get("order") in SKED_ORDERS else ""
     now = datetime.now(timezone.utc)
-    asked = bool(q or lang or on)
-    rows, found, khz = sked.search(q, on, lang, width, now) if asked else ([], 0, None)
+    asked = bool(q or lang or "on" in a)          # a first visit shows what can be searched for
+    rows, found, khz = sked.search(q, on, lang, width, now, order=order) if asked else ([], 0, None)
+    # The headings of three columns sort: a click puts a column in rising order, the next in
+    # falling order, the third brings back the order the search began with. That is the nearest
+    # first after a frequency was asked for, and the lowest frequency first otherwise.
+    begins = "" if khz is not None else "khz"
+    shown = order or begins
+    names = dict(SKED_ORDERS, **{"": "the nearest to %s kHz first" % schedules.fmt_khz(khz or 0)})
+    heads = {}
+    for col in ("khz", "utc", "name"):
+        turn = col + "-" if shown == col else begins if shown == col + "-" else col
+        mine = shown in (col, col + "-")
+        heads[col] = {
+            "mark": "▲" if shown == col else "▼" if mine else "",
+            "aria": "ascending" if shown == col else "descending" if mine else "none",
+            "next": turn if turn != begins else None,
+            "title": ("%s%s now. Click for %s." % (names[shown][0].upper(), names[shown][1:], names[turn])) if mine
+                     else "Click for %s." % names[turn]}
     said_at, said = sked.said
     return render_template(
         "stations.html", page="stations", query=q, on=on, lang=lang, width=width, widths=SKED_WIDTHS,
+        order=order, heads=heads,
         asked=asked, rows=rows, found=found, khz=khz, utc=now.strftime("%H:%M"), weekday=now.strftime("%A"),
         languages=sked.language_choices(), info=sked.summary(), ready=sked.ready(),
         said=said if time.time() - said_at < 30 else "", limit=schedules.ROWS)

@@ -533,12 +533,15 @@ class StationList:
         with self.lock:
             return self.entries[n] if isinstance(n, int) and 0 <= n < len(self.entries) else None
 
-    def search(self, text="", on_air=False, language="", width=5.0, now=None, limit=ROWS, suggest=False, khz=None):
+    def search(self, text="", on_air=False, language="", width=5.0, now=None, limit=ROWS, suggest=False, khz=None,
+               order=""):
         """Entries by frequency, words and language. Returns (rows, number found, the frequency asked for or None).
 
         Every word must occur in an entry: in its station, language, country, target or
         transmitter. A language is also found by the other names in ALSO. A number is a frequency in kHz, found within ± width. With a frequency the
         nearest come first and, among them, what is on the air; otherwise the order is by frequency.
+        order sorts by a column whatever was asked: 'khz' (lowest first), 'utc' (earliest start
+        first) or 'name' (stations from A to Z), each with '-' at its end for the reverse.
         """
         now = now or datetime.datetime.now(datetime.timezone.utc)
         words = []
@@ -564,7 +567,13 @@ class StationList:
                 continue
             found.append((e, s))
         rank = {"on": 0, "maybe": 1, "off": 2, "out": 3}
-        if khz is not None:
+        column = {"khz": lambda x: x[0]["khz"], "utc": lambda x: x[0]["t0"],
+                  "name": lambda x: x[0]["station"].lower()}.get(order.rstrip("-"))
+        if column:
+            # equal values stay in the order of the frequencies, also when the column is reversed
+            found.sort(key=lambda x: (x[0]["khz"], x[0]["t0"], x[0]["station"]))
+            found.sort(key=column, reverse=order.endswith("-"))
+        elif khz is not None:
             found.sort(key=lambda x: (abs(x[0]["khz"] - khz), rank[x[1]], x[0]["khz"], x[0]["t0"]))
         else:
             found.sort(key=lambda x: (x[0]["khz"], x[0]["t0"], x[0]["station"]))

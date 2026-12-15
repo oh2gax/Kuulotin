@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{11.4}
+\newcommand{\docversion}{12.2}
 \newcommand{\docdate}{15 December 2026}
 
 \pagestyle{fancy}
@@ -462,7 +462,7 @@ A long context costs memory: most dense 8B models need about 8--9\,GB for 131\,0
 These are observations from ordinary use and a few test questions, not from a test set.
 
 \begin{itemize}
-\item \textbf{Old knowledge, and no warning.} All local models are out of date on recent events and do not say so. With the test question ``Who is Donald Trump?'', only Nemotron knew about the 2024 election.
+\item \textbf{Old knowledge, and no warning.} All local models are out of date on recent events and do not say so. With the test question ``Who is Donald Trump?'', only Nemotron knew about the 2024 election. Flint 1.1, tried on 15 December 2026, knows it as well, and the second term from January 2025; its card gives June 2026 as the end of its knowledge. Its answer was right in what could be checked, left out that both impeachments ended in acquittal, and closed with one sentence that was out of date, that he still faces several trials: the criminal cases had been dropped, dismissed or ended with the sentence in New York by the end of 2025~[23]. It gave no date for its knowledge either.
 \item \textbf{Detail and accuracy.} Small models stayed vague and made few errors. A dense model of middle size (Ministral 14B) gave detailed answers with invented facts. The large mixture-of-experts models were both detailed and mostly accurate.
 \item \textbf{Added statements.} On a political topic Qwen added a sentence that had nothing to do with the question (``China respects the sovereign choices of all nations\ldots''). For politics, history and the translation of news, Gemma, Nemotron, gpt-oss, Ministral or Poro are used instead of the models developed in China (Qwen, DeepSeek).
 \item \textbf{Small models and tools.} Llama 3.2 3B produced broken tool calls on the web page; the browser tools are switched off for such models.
@@ -3016,6 +3016,62 @@ Qwen4 35B-A3B, 4 bits, \code{qwen4-precise} & 9:06 & 1,642 & 32 & 20\,\% more ti
 
 The user guide said in so many words that neither note reaches the language model; version 7.1 says what is true now, and adds the lesson of the run with context, that a term is given as it should stand in the translation.
 
+\textbf{Qwen4 at 4 bits and the author's cat (15 December, evening).} The author has a test of his own for a new model: \emph{Create Python program which draws a Cat in 2D}, typed into the web page of the server. He gave it to Qwen4 at 4 bits and got nothing back after 9 min 51 s: 8,150 tokens of reasoning, and the page marked the reasoning as cancelled.
+
+\begin{itemize}
+\item \textbf{The numbers said what had happened.} The question was 42 tokens. 42 and 8,150 are 8,192, the context the preset file gives a model that has no section of its own. The model had thought until the context was full, and the server ended the run there. It is the pitfall of Section~\ref{sec:answers} once more, \emph{thinking that fills the context}, now with a large model.
+\item \textbf{It was not the number of bits.} The author remembered the 3-bit file doing the task; this log has no such run, so the two cannot be compared. Nothing in a file of 4 bits makes it reason longer than one of 3.
+\item \textbf{The entry chosen was the plain one,} \code{unsloth/Qwen4-35B-A3B-GGUF:Q4_K_XL}, which runs with the server's own sampling and not with that of \code{qwen4-precise}.
+\item \textbf{A preset with room.} \code{qwen4-code} in the preset file: the same file and the same sampling as \code{qwen4-precise} (temperature 0.7, top-p 0.8, top-k 20), and \code{ctx-size = 32768}. Switching the reasoning off in a preset would not have worked: the service starts the server with \code{--reasoning on}, and the command line overrides the preset file.
+\item \textbf{The second run went through:} 9,669 tokens in 11 min 31 s, 13.99 tokens a second, as fast as with the small context. The answer was a program of 115 lines for \code{tkinter}, which needs nothing installed on Windows. It draws the cat from the back to the front, the shadow first and the face last, hides the roots of the ears under the head, and outlines the tail by a thick dark line under a thinner orange one. The author's verdict: the best result of his cat test so far, and the first that really looks like a cat.
+\item \textbf{What the run needed.} The program is about 4,400 characters, some 1,300 to 1,600 tokens. The rest of the 9,669, about 8,000 tokens, was reasoning: as much as the whole context of the first run. That run had not gone in circles. It was near the end of its thinking when the room ran out.
+\end{itemize}
+
+For a task of this kind the model wants about eight thousand tokens to think before it writes, and at 14 tokens a second that is ten minutes of waiting before the first line of the answer. Kuulotin is not touched by this: its methods switch the reasoning off or limit it in each request, and a job that ends inside the reasoning is reported as that.
+
+\textbf{The same task for Gemma at 6 bits (the same evening).} The author made a preset for the 6-bit Gemma file with a context of 32,768 tokens and Google's sampling for Gemma 4 (temperature 1.0, top-p 0.95, top-k 64), which has no separate values for code, and gave it the same sentence. The answer came in 3 min 48 s: 2,075 tokens at 9.07 tokens a second, a program of some ninety lines for \code{turtle}.
+
+\begin{itemize}
+\item \textbf{The picture} is a head: a circle, two eyes, a nose, a mouth, whiskers, and two triangles for ears that float above it. Qwen4's picture is a sitting cat with body, paws, tail, stripes and a shadow.
+\item \textbf{Why the ears float} can be read from the program. The head is a circle of radius 100 around the origin, so its top is at 100; the ears are drawn from a height of 130.
+\item \textbf{A second slip, of the kind a run would have shown.} The program makes a turtle of its own, gives it the line width and the speed, and at the end hides it, but draws everything with the other, the default turtle. So the outlines are thin until the mouth sets the width itself, and the arrow of the default turtle stays in the picture at the end of the last whisker.
+\item \textbf{The effort differed more than the files.} About half of Gemma's 2,075 tokens are the program, which leaves about a thousand for thinking; Qwen4 thought for about eight thousand. Qwen4 took three times as long and spent it on working out where things go.
+\end{itemize}
+
+One run of each, and a task that rewards planning of co-ordinates. It says nothing against the result of this section for Kuulotin, where Gemma writes the better Finnish; it says that the two models are good at different things, and that for a program the author would wait the eleven minutes. Open: the same sentence for the 4-bit Gemma, to see whether the bits matter here; in translation they did not. The 6-bit file ran at 9.07 tokens a second with 32\,GB, against 8.4 with 24.
+
+\textbf{And for Gemma at 4 bits, which closes the open point.} The same sentence, the same sampling and context, the 4-bit file: 2,380 tokens in 2 min 56 s at 13.51 tokens a second, again a program for \code{turtle}. The picture has a body under the head this time, two circles, and the ears float again: the head ends at a height of 100 and the ears begin at 110. The program draws with the one turtle it makes, so the lines are even and no arrow is left; a helper for triangles is defined and not used. Set beside the 6-bit picture it is no worse and has more of a cat, in three quarters of the time. Two runs cannot rank two files, but they show no gain from 6 bits here, as the translations showed none, and they show both Gemma files making the same slip with the ears. The distance to Qwen4's cat is between the models and the thinking they did, not between 4 bits and 6.
+
+\textbf{A fourth model in place of the 6-bit file: Flint 1.1.} With the question of the bits answered, the 6-bit Gemma file was to go, and the author asked what could take its 23\,GB. The models that lead the lists of coding models for 32\,GB are dense and were left out for the reason of Section~\ref{sec:speed}; the best placed of them, Nanbeige4.3-33B, is reported at about four tokens a second with half of it on the processor~[21]. Chosen was Flint from Recursive, a model for coding agents of the shape that suits this machine: 39.8 billion parameters, about 2.5 billion at work on each token, text only, Apache 2.0~[22]. The 4-bit file \code{unsloth/flint-v1.1-GGUF:UD-Q4_K_XL} is 25.1\,GB. Its card gives temperature 1.0, top-p 0.95, top-k 20 and asks for room: an output of at least 32,768 tokens, reasoning included, for hard problems; the preset \code{flint-code} has those values and a context of 65,536.
+
+The same sentence: 1,815 tokens in 1 min 54 s, 15.91 tokens a second, the fastest of the four and the weakest picture. The program is for \code{matplotlib}, which a new Python on Windows does not have, where the other three used what comes with it. It draws a head, two ears and two eyes, and then lines across the whole picture:
+
+\begin{itemize}
+\item \textbf{The whiskers and the tail} are given to \code{Line2D} as two points. \code{Line2D} takes all the x values and then all the y values, so every line runs between two other points than were meant, most of them from the lower left to the upper right.
+\item \textbf{The right ear} has its tip over its outer corner and shares its inner corner with the left one; the three points are in the wrong order for the mirror image of the left ear.
+\item \textbf{The nose} lies at the lower edge of the head, where the body, drawn after it and filled white, covers it; and the body is cut off by the lower edge of the plot.
+\end{itemize}
+
+About half of the 1,815 tokens are the program, so it thought no longer than Gemma did. Table~\ref{tab:cat} sets the four runs side by side.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{0.97\textwidth}{@{}L{3.6cm} r r r L{1.7cm} Y@{}}
+\toprule
+Model & Tokens & Time & t/s & Draws with & The picture \\
+\midrule
+Qwen4 35B-A3B, 4 bits & 9,669 & 11:31 & 13.99 & tkinter & a whole sitting cat; nothing wrong found \\
+Gemma 4 26B-A4B, 4 bits & 2,380 & 2:56 & 13.51 & turtle & head and body; the ears float \\
+Gemma 4 26B-A4B, 6 bits & 2,075 & 3:48 & 9.07 & turtle & a head; the ears float, a stray arrow \\
+Flint 1.1, 4 bits & 1,815 & 1:54 & 15.91 & matplotlib & head and ears; lines across the picture \\
+\bottomrule
+\end{tabularx}
+\caption{The author's cat test of 15 December 2026: one run of each model, the same sentence, a context of 32,768 tokens or more.}
+\label{tab:cat}
+\end{table}
+
+One run each, so the order below the first place means little. What the table does show is that the one model that thought for eight thousand tokens drew the cat, and the three that thought for about a thousand did not. Flint is made for work in which a program is run and its errors come back to the model; a single answer in a chat window, never run, is not that work, and its mistake with \code{Line2D} is one that a first run shows at once. Whether it mends the picture when told what is wrong has not been tried.
+
 \subsection{The station list: EiBi's schedule in Kuulotin (15 December 2026)}
 \label{sec:stations}
 
@@ -3085,6 +3141,14 @@ The list does not say whether a signal is AM or SSB. The rule for SSB is therefo
 \textbf{The programme while a recording runs (the same afternoon).} The author asked for the schedule where the length of a recording is decided: if the station he picked has a Chinese programme from 14 to 15 UTC, the page of the recording should say so, and what comes next on the frequency. The card of a running recording and of a live session now has these lines, between the level meter and the time buttons. They come from \code{/api/stations/now}, which gives what is on the air within 2~kHz of the noted frequency, an entry of the noted station first, and the two entries that begin there soonest within a day. The page works out one thing more from what it has: how the end set for the recording lies against the end of the programme, \emph{20 min before that} or \emph{5 min after that}, so that a press on \emph{+10 min} is answered in the sentence beside it. The lines are asked for once a minute and when frequency or station are changed; between two answers the page counts the minutes down itself. For a frequency the list does not have nothing is shown, since on 3699 kHz a line saying \emph{nothing} every evening would only be in the way. On the start page the note after a pick says until when an entry is on the air.
 
 On the bench: the remaining time and the next start on twelve cases by hand, among them a broadcast over midnight, a weekday rule asked on the evening before, and a day that does not come within a day; then a recording with the stand-in sound device on a frequency with four entries on the air, the buttons, and four changes of the frequency in the row above. The figures of a recording and of a live session were taken again; the recording now shows a French programme that was on the air when the figure was made.
+
+\textbf{On the author's machine (the same evening).} The author deployed the version and confirmed both things the bench could not show. The first start fetched the list from EiBi's own server over plain HTTP: the card \emph{The list} reports 8,869 entries, fetched on 15 December at 15:46 local time, a file on the server dated Saturday 5 December 2026, 16:49:26 GMT, and the next question to the server on 22 December. The number of entries is that of the file the bench was built with. And the lines of the programme appear in the card of a running recording. What the bench called its open point, the first fetch from the real server, is closed.
+
+\textbf{Sorting by frequency (the same evening).} With the list in use the author asked for the frequency column to sort. The heading \emph{kHz} now does it, as the headings of the list of results do: lowest first, highest first and, when a frequency was searched for, back to the nearest first, which stays the order such a search begins with. The sorting is done on the whole result before the page cuts it to 200 rows, so that the upper end of a long list can be reached. Checked through the pages of the bench copy with a language, a frequency with 10~kHz either side, and a word with 2,942 entries. The two figures of the station list were taken again; the one of a pick now shows an entry that was on the air, with the sentence that says until when, which the figure of version 7.4 of the guide should have had already.
+
+\textbf{And by time and station.} The author took up the offer that came with it: the headings \emph{UTC} and \emph{Station} sort as well, by the start of a programme and by the name of the station, each in both directions and with a third click back to the order the search began with. Equal values stay in the order of their frequencies in either direction. Eight combinations were checked through the pages of the bench copy, the links of the three headings among them.
+
+\textbf{On air now, ticked from the start.} While that was being made the author asked for the box to be ticked when the page opens, since what is on the air is what he comes for. A tick box that is not ticked sends nothing, so an address without it cannot say whether the box was left empty or the page was opened for the first time; the form therefore sends a 0 before the box's 1, and the page takes the last of the two. A first visit still shows the card of what can be searched for and not a list of everything on the air. \emph{Open in Stations} on the start page asks for the whole day, as the list it comes from shows it.
 
 \subsection{Keeping it up to date}
 
@@ -3342,6 +3406,14 @@ Version & Date & Changes\\
 11.2 & 15 Dec 2026 & Section~\ref{sec:stations}: the station list. EiBi's schedule read into Kuulotin, judged against the clock, searched by frequency and language, and carried into the fields of a new transcription; a copy that is refreshed weekly and only when the server's file has changed.\\
 11.3 & 15 Dec 2026 & Section~\ref{sec:stations}: the search of the station list also finds a language by a name EiBi does not use, after \emph{chinese} had found 8 of 2,942 entries.\\
 11.4 & 15 Dec 2026 & Section~\ref{sec:stations}: the programme on the frequency in the card of a running recording or live session, with what comes next and how the recording's end lies against the programme's.\\
+11.5 & 15 Dec 2026 & Section~\ref{sec:mem32}: Qwen4 at 4 bits on a programming task. A first run that thought until a context of 8,192 tokens was full, a preset with 32,768, and a second run that the author calls the best of his cat tests.\\
+11.6 & 15 Dec 2026 & Section~\ref{sec:mem32}: the cat test for Gemma at 6 bits. A quarter of the tokens, a third of the time, and a head with floating ears where Qwen4 drew a whole cat.\\
+11.7 & 15 Dec 2026 & Section~\ref{sec:mem32}: the cat test for Gemma at 4 bits. No worse than at 6 bits and faster; the same floating ears.\\
+11.8 & 15 Dec 2026 & Section~\ref{sec:mem32}: Flint 1.1 in place of the 6-bit Gemma file, and the cat test of four models in one table. The fastest answer and the weakest picture.\\
+11.9 & 15 Dec 2026 & Section~\ref{sec:answers}: Flint 1.1 and the test question on recent events; it knows the election of 2024.\\
+12.0 & 15 Dec 2026 & Section~\ref{sec:stations}: the station list confirmed on the author's machine: the first fetch from EiBi's server, and the programme lines during a recording.\\
+12.1 & 15 Dec 2026 & Section~\ref{sec:stations}: the list of stations sorts by frequency from the heading of its column.\\
+12.2 & 15 Dec 2026 & Section~\ref{sec:stations}: the list of stations also sorts by start time and by station, and \emph{On air now} is ticked when the page opens.\\
 \bottomrule
 \end{longtable}}
 
@@ -3371,6 +3443,9 @@ Version & Date & Changes\\
 \item \emph{Adapting Automatic Speech Recognition for Accented Air Traffic Control Communications} (word error rates of the Whisper-ATC models on ATCO2, ATCOSIM and recordings of Southeast Asian accents). \code{arxiv.org/abs/2502.20311}, read 11 December 2026.
 \item Guides to local models for 32\,GB of memory, among them Micro Center, \emph{Run AI Locally: The Best LLMs for 8GB, 16GB, 32GB Memory and Beyond}, and \code{modelgrep.com/best-local-llm/32gb-ram}; Unsloth, \emph{Qwen4 35B-A3B: How to Run Locally}, and the file list of \code{unsloth/Qwen4-35B-A3B-GGUF}. Read 15 December 2026.
 \item Unsloth, \emph{Gemma 4 QAT}, \code{unsloth.ai/docs/models/gemma-4/qat}; two comparisons of the QAT and the ordinary 4-bit file by users (\code{kmarble.dev}, \code{note.com/zephel01}). Read 15 December 2026.
+\item Model description of \code{DogukanUrker/Nanbeige4.3-33B-GGUF} (a dense model of 33 billion parameters, and its speed when half of it runs on the processor). \code{huggingface.co}, read 15 December 2026.
+\item Recursive, model description of \code{RecursiveSI/flint-v1.1}; Unsloth, model description and file list of \code{unsloth/flint-v1.1-GGUF}. \code{huggingface.co}, read 15 December 2026.
+\item Associated Press, \emph{Here's where all the legal cases against Trump stand since his return to the White House}, 26 November 2025, as carried by \code{wabe.org}; Reuters, \emph{Donald Trump's criminal and civil cases}. Read 15 December 2026.
 \end{enumerate}}
 
 \end{document}

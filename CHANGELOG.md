@@ -14,9 +14,14 @@ page are in `doc/whats_new.md`.
   winter-only and summer-only entries), and searches by frequency, words and language. A
   language is also found by the names in `ALSO` (by ISO 639-3): `chinese` for Mandarin,
   Cantonese, Hakka and Min Nan, `uyghur`, `hausa`, `persian`.
-- Page `GET /stations` with the menu link *Stations*: the search, *On air now*, and the state of
+- Page `GET /stations` with the menu link *Stations*: the search, *On air now* (ticked unless
+  the address has `on=0`; the form sends `on=0` before the box's `on=1`), and the state of
   the copy. `POST /stations/update` asks the server at once. `GET /api/stations?f=<frequency>`
-  gives the entries near a frequency for the start page.
+  gives the entries near a frequency for the start page. `order` on `/stations` sorts the
+  whole result before it is cut to the rows shown: `khz`, `utc` (start time) or `name`
+  (station), each with `-` at its end for the reverse. The headings of the three columns turn
+  through rising, falling and the order the search began with, which is the nearest first
+  after a frequency was asked for and the lowest frequency first otherwise.
 - Start page: a list under the frequency field (`#skedBox`) of what the schedule has within
   2 kHz. A pick fills *Station* and *Context* and chooses the method; `/?pick=<n>` opens the
   start page from *Use* on the Stations page. `StationList.suggest` chooses the method from the

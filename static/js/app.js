@@ -502,7 +502,7 @@ const RT = (function () {
                 title.textContent = d.rows.length
                     ? 'In the station list near ' + d.frequency + ' kHz (' + d.source + '; it is ' + d.utc + ' UTC)'
                     : 'The station list has nothing within 2 kHz of ' + d.frequency + ' kHz.';
-                all.href = box.dataset.page + '?q=' + encodeURIComponent(d.frequency);
+                all.href = box.dataset.page + '?q=' + encodeURIComponent(d.frequency) + '&on=0';   // every time of day, as in this list
                 d.rows.forEach(r => {
                     const b = el('button', 'sked-row sk-' + r.state);
                     b.type = 'button';
