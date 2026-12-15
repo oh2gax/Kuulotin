@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{11.1}
+\newcommand{\docversion}{11.2}
 \newcommand{\docdate}{15 December 2026}
 
 \pagestyle{fancy}
@@ -3016,6 +3016,70 @@ Qwen4 35B-A3B, 4 bits, \code{qwen4-precise} & 9:06 & 1,642 & 32 & 20\,\% more ti
 
 The user guide said in so many words that neither note reaches the language model; version 7.1 says what is true now, and adds the lesson of the run with context, that a term is given as it should stand in the translation.
 
+\subsection{The station list: EiBi's schedule in Kuulotin (15 December 2026)}
+\label{sec:stations}
+
+\textbf{The wish.} The author finds a signal on a KiwiSDR, and what he needs from then on is its language, because the language decides the method. Until now he looked the frequency up in \emph{On the Dial} (Section~\ref{sec:kiwiotd}) and carried the answer over by hand. He asked for the same look-up inside Kuulotin: a page with the schedule, a search by language that shows what is on the air, a quick look-up on the start page, and the station's data carried into the fields; all of it as simple as possible, and without downloads that are not needed.
+
+\textbf{What was decided before anything was written.}
+\begin{itemize}
+\item \emph{One source, EiBi.} \emph{On the Dial} reads three lists. EiBi's alone has what is wanted here: station, language, times, days and target in one file of the season, for broadcast and utility stations alike. Its README frees the lists for use ``within third-party software''. The lists of HFCC and Aoki were left out: two more formats, zip files and an index page to read, for little that the language needs.
+\item \emph{A pick fills the fields and chooses the method.} The author chose this over a pick that only fills the fields.
+\item \emph{Nothing is taken from On the Dial but the idea.} Its source was read for how it refreshes its lists and which forms of days it knows. The module in Kuulotin is written from EiBi's README and from the list itself.
+\end{itemize}
+
+\textbf{Getting the list to the bench.} The bench reaches the internet only over HTTPS, and the certificate of EiBi's site has run out; the files are served over plain HTTP. The author fetched the list and the README with \code{curl.exe} and put them into \code{tmp_files}. For Kuulotin this means that the address in its settings is an \code{http} one, as it is in \emph{On the Dial}.
+
+\textbf{What the list is.} The file of the winter season 2026/27 has 8,869 entries of eleven fields, in Latin-1, with a heading line. The README holds four tables, and the module reads all four: 560 languages, most with their ISO 639-3 code, 288 countries, 35 target areas and 1,701 transmitter sites. Of the codes the list uses, three found no name: one language, one target area and one site. The entries carry 239 different languages, five of which are not speech (Morse, teletype, time signals, data of aircraft, music).
+
+\textbf{When an entry is on the air.} The days column has 89 different contents in this one file. The module knows the forms the README describes: a range of days, also over the end of the week, single days with or without commas, digits, the first Saturday of the month, the last Sunday, a single date, and Monday to Friday up to the 15th. \emph{irr}, \emph{alt}, \emph{tent} and their like give \emph{maybe}, and so does a form the module does not know. A broadcast over midnight counts for the day it began on. Entries for one half of the year, for part of the season, and those marked inactive are \emph{not in use} outside their time. One thing the README says in a subordinate clause mattered: with the persistence code 1 the dates are for information only, and 397 entries have them; they are applied only with code 6. Forty-six cases worked out by hand agree with the function, and the season code was checked at both changes of 2026 and at the one of spring 2027. At 13:30 UTC on the day of the test the list had 1,562 entries on the air, 36 as maybe, and 584 not in use.
+
+\textbf{From the language to the method.} The README's ISO code leads to the code Whisper knows the language by. Table~\ref{tab:skedmethods} shows what follows for the 8,869 entries.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{0.97\textwidth}{@{}L{6.4cm} r Y@{}}
+\toprule
+\textbf{Chosen} & \textbf{Entries} & \textbf{When} \\
+\midrule
+a broadcast method of the language & 6,067 & the language has one; Chinese alone is 2,761 \\
+\emph{Any language AM broadcast}, language set & 1,161 & Whisper knows the language, Kuulotin has no method for it: Vietnamese, Tibetan, Pashto, Portuguese \ldots \\
+\emph{Any language AM broadcast}, detection & 578 & several languages in one entry, or a language Whisper has no name for \\
+\emph{English HF aviation} & 237 & English in an aeronautical band \\
+\emph{English VOLMET (HF)} & 43 & English, \emph{Volmet} in the name \\
+\emph{Russian utility SSB} & 20 & Russian in an aeronautical band \\
+\emph{Any language SSB} & 45 & other voice in an aeronautical band \\
+the method is left as it is & 718 & no speech, or no language named \\
+\bottomrule
+\end{tabularx}
+\caption{What a pick from the station list chooses, counted over the list of winter 2026/27.}
+\label{tab:skedmethods}
+\end{table}
+
+The list does not say whether a signal is AM or SSB. The rule for SSB is therefore the band: voice between the limits of the aeronautical mobile bands is traffic with aircraft. Outside them a coast station in English gets the English broadcast method, which is wrong for it, and a weather fax listed under Russian gets the Russian one. The page calls the choice a suggestion, and the note under the list says why it was made.
+
+\textbf{Keeping the copy current.} The copy lies in \code{<data_dir>/schedules} with a small file of what is known about it. A check is due when the copy is seven days old, when it was never made, or a day after a new season has begun. The request carries \code{If-Modified-Since}. In the first days of a season, when the new file is not there yet, the list of the season before is asked for instead. A file that is not a schedule is refused, a failure leaves the copy as it is, and after a failure the server is not tried again for six hours. Kuulotin looks at the age when it starts and then once an hour, which costs nothing while the copy is young. On the bench a small stand-in server took the place of EiBi's:
+
+\begin{itemize}
+\item an empty folder: two requests, list and README, and 8,869 entries;
+\item again at once, and six days later: no request at all;
+\item eight days later, and by the button: one request, answered with 304, nothing sent;
+\item the file changed on the server: one download, and the new entry is found by the search;
+\item a date in the next season with no file for it: 404, then the old season's file, 304;
+\item a web page in place of the list: refused, the copy kept, no retry within six hours;
+\item no server, and a name that does not resolve: a sentence on the page, the copy kept.
+\end{itemize}
+
+\textbf{The pages.} \emph{Stations} in the menu has the search, the list of languages, the width around a frequency, \emph{On air now}, and a card on the state of the copy with the button \emph{Check for a new list}. On the start page a list opens under the frequency field as soon as it holds a frequency, also one read from the name of an uploaded file, and shows what lies within 2~kHz: what is on the air first, then the other times, since a recording was not always made just now. A pick fills \emph{Station} and \emph{Context} unless they were typed by hand, chooses the method, and sets the language where the method detects it. The context line holds the language, the target, the times and the transmitter, and not the station, which the language model is told from its own field since this morning.
+
+\textbf{On the bench.} A browser was driven through both pages against the real list: a frequency, a language on the air, \emph{Use}, picks for an aviation weather broadcast, a language without a method, a language Whisper cannot name and an entry without a language, a file whose name holds the frequency, and the button. One recording was started from a pick with the stand-in programs; Whisper was called with \code{-l vi}, and the result carried frequency, station and context. Three slips were found and mended there. A second pick left the language of the first one set, where detection was wanted. The row of an entry and the suggestion for it used the same name for two things. And the first test without a server was no test: the stand-in had not been stopped, which the answer 304 gave away.
+
+\textbf{The user guide} is at version 7.2 with a section on the page and two new figures. The menu has a new line, so every figure that shows the menu was taken again, among them the three of a running job, a recording and a live session. The results of the figure installation are as before, nine and two archived.
+
+\begin{notebox}
+\textbf{State.} The station list is in Kuulotin v.15122026 and has been tried on the bench only, with the real list and a stand-in for the server; the first fetch from EiBi's own server will be the author's. Open points: the list is judged for now and not for the time a recording was made; coast stations and other voice outside the aeronautical bands get a broadcast method; the lists of HFCC and Aoki are not read.
+\end{notebox}
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3269,6 +3333,7 @@ Version & Date & Changes\\
 10.9 & 15 Dec 2026 & Section~\ref{sec:mem32}: the Czech recording once more with Whisper \code{large-v3}. A better transcript where meaning hangs on a word, a lost passage, and a translation that shows how much of the first was luck in repairing.\\
 11.0 & 15 Dec 2026 & Section~\ref{sec:mem32}: the translation made again with one line of context. The station and the Silk Road are right, the invented word is gone; what the line did not name stayed as it was, and a term wants to be given in the language translated into.\\
 11.1 & 15 Dec 2026 & Section~\ref{sec:mem32}: the station of a result is given to the language model before the context (Kuulotin v.15122026), which turns round a decision of 7 December.\\
+11.2 & 15 Dec 2026 & Section~\ref{sec:stations}: the station list. EiBi's schedule read into Kuulotin, judged against the clock, searched by frequency and language, and carried into the fields of a new transcription; a copy that is refreshed weekly and only when the server's file has changed.\\
 \bottomrule
 \end{longtable}}
 

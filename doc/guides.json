@@ -2,7 +2,7 @@
   {
     "file": "Kuulotin_User_Guide.pdf",
     "title": "Kuulotin – User guide",
-    "description": "How to use the web page: what Kuulotin does with a recording, the menu, the three ways to bring audio (upload, record from a sound device, live transcription), the input and level of the sound device, the methods and their settings, the result page with transcript, translation, corrections, summary and downloads, a recording and a live session, the list of results and the search in their texts, the Archive for results whose audio is no longer needed, the Methods, Graphics card and Status pages, what helps to get a good result, limitations and a quick reference.",
+    "description": "How to use the web page: what Kuulotin does with a recording, the menu, the three ways to bring audio (upload, record from a sound device, live transcription), the input and level of the sound device, the methods and their settings, the result page with transcript, translation, corrections, summary and downloads, a recording and a live session, the list of results and the search in their texts, the Archive for results whose audio is no longer needed, the Stations page with the shortwave schedule (who is on a frequency, in which language, and when), the Methods, Graphics card and Status pages, what helps to get a good result, limitations and a quick reference.",
     "source": "src/kuulotin_user_guide.tex",
     "date": "2026-12-15"
   },

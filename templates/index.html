@@ -136,7 +136,7 @@
         <div class="card-lbl">Details</div>
         <div class="field">
             <label for="context" id="contextLbl">Context</label>
-            <textarea name="context" id="context" rows="2">{{ reuse.context_given if reuse else '' }}</textarea>
+            <textarea name="context" id="context" rows="2">{{ picked.context if picked else reuse.context_given if reuse else '' }}</textarea>
             <div class="hint" id="contextHint"></div>
         </div>
         <div class="field-grid" style="margin-bottom:4px">
@@ -149,11 +149,18 @@
             <div class="field">
                 <label for="station">Station (optional)</label>
                 <input type="text" name="station" id="station" maxlength="80" list="stationList" autocomplete="off" placeholder="CNR 1"
-                       value="{{ reuse.station if reuse and reuse.station else '' }}">
+                       value="{{ picked.station if picked else reuse.station if reuse and reuse.station else '' }}">
                 <datalist id="stationList">{% for name in stations %}<option value="{{ name }}"></option>{% endfor %}</datalist>
             </div>
         </div>
         <div class="hint" id="logHint" style="margin:0 0 11px">Notes for the list of results, which can be sorted and searched by them. The language model is told the station together with the context. Both can be left empty and filled in later on the page of the result.</div>
+        {% if sked_ready %}
+        <div class="sked" id="skedBox" hidden data-url="{{ url_for('api_stations') }}" data-page="{{ url_for('stations_page') }}">
+            <div class="sked-head"><span id="skedTitle"></span><a id="skedAll" href="{{ url_for('stations_page') }}">Open in Stations</a></div>
+            <div id="skedRows"></div>
+            <div class="hint" id="skedNote"></div>
+        </div>
+        {% endif %}
         <div class="field" id="offerField" hidden>
             <label class="check"><input type="checkbox" id="offerOn"> <span id="offerLbl"></span></label>
             <div class="hint" id="offerHint"></div>
@@ -244,6 +251,6 @@
 {% endblock %}
 {% block script %}
 <script>
-RT.initStartForm({{ profiles | tojson }}, {{ (reuse.settings if reuse else none) | tojson }}, {{ again_label | tojson }});
+RT.initStartForm({{ profiles | tojson }}, {{ (reuse.settings if reuse else none) | tojson }}, {{ again_label | tojson }}, {{ picked | tojson }});
 </script>
 {% endblock %}

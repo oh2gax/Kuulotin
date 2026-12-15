@@ -151,6 +151,9 @@ methods for English traffic.
 - Frequency and station as optional notes of a result, on the start page or added later; the
   list of results sorts and searches by them, and the language model is told the station
   together with the context.
+- A station list, on the page *Stations* and under the frequency field of the start page: who
+  is scheduled on a frequency, in which language and when, from the EiBi shortwave schedule.
+  An entry fills in the station and a line of context and chooses the method for its language.
 - A watch on the graphics card: temperature and power every five seconds while Kuulotin runs,
   as graphs on the page *Graphics card* and as a record in every result.
 - An archive for results whose audio is no longer needed, and a status page for disk space,
@@ -173,6 +176,7 @@ be on the machine first:
 | `alsa-utils` (`arecord`, `amixer`, `aplay`) | recording from a sound device, live transcription, the monitor | for those only |
 | `nvidia-smi` | the page *Graphics card* | optional |
 | `git` | installing and updating from GitHub | |
+| An internet connection, now and then | fetching the station list from `www.eibispace.de` | optional |
 
 **The machine.** A graphics card that whisper.cpp and llama.cpp can use is what makes the waiting
 short; without one both programs run on the processor, far more slowly. A card with 6 GB of memory
@@ -424,7 +428,22 @@ other way by changing the tick. The page of each result names the Whisper model 
 Optional. `cp config.ini.example config.ini` and change what differs: the port, the call sign
 shown under the title, the folder of whisper.cpp, where results are kept, the address of
 llama-server, the longest recording from a sound device, the port and the piece length of live
-transcription, the interval of the watch on the graphics card.
+transcription, the interval of the watch on the graphics card, and whether and how often a newer
+station list is looked for.
+
+## The station list
+
+The page *Stations* and the list under the frequency field of the start page search the
+[EiBi shortwave schedules](http://www.eibispace.de/) compiled by Eike Bierwirth, who makes them
+free to use, also within other software. Thank you, Eike. The schedule says what is planned, not
+what is on the air: the only certain identification is the one heard on the radio.
+
+Kuulotin keeps one copy of the current season's list in `<data_dir>/schedules` and works from
+that copy alone. When Kuulotin starts, and then once an hour, it looks at the age of the copy.
+Only when the copy is seven days old is the server asked, and the request says which file is
+here already, so an unchanged list is not sent again. Without a connection the copy is used as
+it is, and *Check for a new list* on the page asks at once when there is one. In `config.ini`,
+`[schedules] update = no` leaves the asking to that button, and `update_days` sets the age.
 
 ## Recording from a sound device
 
@@ -521,6 +540,7 @@ core/jobs.py           the queue, the result folders and archiving
 core/sysinfo.py        the Status page: disks, models, versions, the machine
 core/search.py         the search in the texts of the results
 core/radio.py          frequency and station of a result: reading, writing, finding in a file name
+core/schedules.py      the station list: EiBi's schedule, what is on the air, the search, the weekly check
 core/languages.py      the languages of Whisper and their names
 core/uyghur.py         Uyghur from its Latin spelling to its Arabic script, for the language model
 core/config.py         settings and their defaults
@@ -545,7 +565,7 @@ This project is licensed under the **GNU General Public License v3.0**. You are 
 
 See the [LICENSE](LICENSE) file for the full license text, or visit [https://www.gnu.org/licenses/gpl-3.0.html](https://www.gnu.org/licenses/gpl-3.0.html).
 
-Kuulotin uses the open-source library Flask, which retains its own license. whisper.cpp, llama.cpp and ffmpeg are separate programs that Kuulotin runs or talks to; they, and the speech and language models, stay under the terms of their own projects and publishers.
+Kuulotin uses the open-source library Flask, which retains its own license. The station list is the work of EiBi (Eike Bierwirth) and is fetched from his site; it is not part of this repository. whisper.cpp, llama.cpp and ffmpeg are separate programs that Kuulotin runs or talks to; they, and the speech and language models, stay under the terms of their own projects and publishers.
 
 ### Credit and commercial use
 

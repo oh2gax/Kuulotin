@@ -375,7 +375,7 @@ const RT = (function () {
         });
     }
 
-    function initStartForm(profiles, reuseSettings, only) {
+    function initStartForm(profiles, reuseSettings, only, picked) {
         const byId = {};
         profiles.forEach(p => { byId[p.id] = p; });
         const radios = document.querySelectorAll('input[name=profile]');
@@ -456,6 +456,83 @@ const RT = (function () {
         apply();
         initMethodFind(byId);
 
+        /* The station list: what it has on the frequency in the field, to pick from. A pick fills
+           in the station and the context and chooses the method for the language. What was typed
+           by hand is kept; what an earlier pick filled in is replaced. */
+        let skedLookup = () => {};
+        (function () {
+            const box = $('skedBox'), freq = $('frequency'), station = $('station'), context = $('context');
+            if (!box) return;
+            const rowsEl = $('skedRows'), title = $('skedTitle'), note = $('skedNote'), all = $('skedAll');
+            const STATE = { on: 'on air', maybe: 'maybe', off: '', out: 'not in use' };
+            let timer = null, asked = 0, keepNote = '';
+            [station, context].forEach(f => f.addEventListener('input', () => { delete f.dataset.auto; }));
+            function chooseMethod(r) {
+                if (only || !r.method) return only ? '' : r.why;
+                const radio = document.querySelector('input[name=profile][value="' + r.method + '"]');
+                if (!radio) return '';
+                if (!radio.checked) {
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                if (byId[r.method].language === 'auto') {      // also back to detection after an earlier pick
+                    setSelect('language', r.set_language || 'auto');
+                    $('language').dispatchEvent(new Event('change'));
+                }
+                return r.why;
+            }
+            function use(r, btn) {
+                const filled = [];
+                [[station, r.station, 'station'], [context, r.context, 'context']].forEach(([f, v, name]) => {
+                    if (!f.value.trim() || f.dataset.auto) { f.value = v; f.dataset.auto = '1'; filled.push(name); }
+                });
+                const why = chooseMethod(r);
+                rowsEl.querySelectorAll('.sked-row').forEach(b => b.classList.toggle('picked', b === btn));
+                note.textContent = (filled.length ? 'Filled in from the list: ' + filled.join(' and ') + '. '
+                    : 'Station and context are kept as you wrote them. ') + why;
+            }
+            function draw(d) {
+                rowsEl.textContent = '';
+                if (!d.ready || d.khz == null) { box.hidden = true; return; }
+                box.hidden = false;
+                title.textContent = d.rows.length
+                    ? 'In the station list near ' + d.frequency + ' kHz (' + d.source + '; it is ' + d.utc + ' UTC)'
+                    : 'The station list has nothing within 2 kHz of ' + d.frequency + ' kHz.';
+                all.href = box.dataset.page + '?q=' + encodeURIComponent(d.frequency);
+                d.rows.forEach(r => {
+                    const b = el('button', 'sked-row sk-' + r.state);
+                    b.type = 'button';
+                    b.title = 'Fill in this station and choose the method for its language';
+                    b.appendChild(el('span', 'onair' + (r.state === 'maybe' ? ' maybe' : r.state === 'out' ? ' out' : ''), STATE[r.state]));
+                    b.appendChild(el('span', 'sk-time', r.frequency + ' · ' + r.time + (r.days ? ' ' + r.days : '')));
+                    b.appendChild(el('span', 'sk-st', r.station));
+                    b.appendChild(el('span', null, r.language));
+                    b.appendChild(el('span', null, r.to ? '→ ' + r.to : ''));
+                    b.addEventListener('click', () => use(r, b));
+                    rowsEl.appendChild(b);
+                });
+                note.textContent = keepNote || (!d.rows.length ? ''
+                    : d.found > d.rows.length ? 'The first ' + d.rows.length + ' of ' + d.found + ' entries; Stations shows them all. Pick one to fill in the station and the context' + (only ? '.' : ' and to choose the method for its language.')
+                    : 'Pick an entry to fill in the station and the context' + (only ? '.' : ' and to choose the method for its language.'));
+                keepNote = '';
+            }
+            function ask() {
+                const text = freq.value.trim(), mine = ++asked;
+                if (!text) { box.hidden = true; return; }
+                fetch(box.dataset.url + '?f=' + encodeURIComponent(text))
+                    .then(r => r.json()).then(d => { if (mine === asked) draw(d); })
+                    .catch(() => { if (mine === asked) box.hidden = true; });
+            }
+            skedLookup = () => { clearTimeout(timer); timer = setTimeout(ask, 350); };
+            freq.addEventListener('input', skedLookup);
+            if (picked) {                            // came from "Use" on the page Stations: the fields are filled in already
+                station.dataset.auto = '1';
+                context.dataset.auto = '1';
+                keepNote = 'Filled in from the station list: frequency, station and context. ' + chooseMethod(picked);
+            }
+            if (freq.value.trim()) ask();
+        })();
+
         const input = $('recording'), drop = $('drop');
         if (input) {
             // The frequency a receiver wrote into the file's name is put into its field, unless one was typed.
@@ -472,6 +549,7 @@ const RT = (function () {
                     freq.value = khz == null ? '' : String(khz);
                     if (khz == null) delete freq.dataset.auto; else freq.dataset.auto = '1';
                     logHint.textContent = khz == null ? logText : 'The frequency was read from the name of the file; change it if it is wrong. ' + logText;
+                    skedLookup();
                 }
             };
             input.addEventListener('change', show);

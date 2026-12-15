@@ -7,6 +7,25 @@ page are in `doc/whats_new.md`.
 
 ## [v.15122026] - 2026-12-15
 
+### Added
+- The station list. `core/schedules.py` reads the EiBi schedule of the season (`sked-Xzz.csv`)
+  and the code tables of its `README.TXT`, judges each entry against the clock in UTC (`state`:
+  `on`, `maybe`, `off`, `out`; times over midnight, EiBi's day forms, dates of a part season,
+  winter-only and summer-only entries), and searches by frequency, words and language.
+- Page `GET /stations` with the menu link *Stations*: the search, *On air now*, and the state of
+  the copy. `POST /stations/update` asks the server at once. `GET /api/stations?f=<frequency>`
+  gives the entries near a frequency for the start page.
+- Start page: a list under the frequency field (`#skedBox`) of what the schedule has within
+  2 kHz. A pick fills *Station* and *Context* and chooses the method; `/?pick=<n>` opens the
+  start page from *Use* on the Stations page. `StationList.suggest` chooses the method from the
+  language and the frequency: a broadcast method of the language, else `any_am` with the
+  language set; in the aeronautical bands `en_volmet`, `en_hf_air`, `ru_util` or `any_ssb`.
+- The copy lives in `<data_dir>/schedules` (`eibi.csv`, `eibi_readme.txt`, `eibi.json`). A check
+  is due when the copy is `update_days` old or a new season has begun; the request carries
+  `If-Modified-Since`, falls back to the previous season when the new file is not there yet,
+  and a failed check changes nothing in the copy and is not repeated for six hours.
+- `config.ini`: section `[schedules]` with `update`, `update_days` and `eibi_url`.
+
 ### Changed
 - The station of a result (job field `station`) is given to the language model before the
   context. `radio.told_context(job)` writes `Station: <name>. <context>` into the `{context}`

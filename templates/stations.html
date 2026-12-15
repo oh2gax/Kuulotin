@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Stations{% endblock %}
+{% block main %}
+<div class="view-header">
+    <span class="view-title">Stations</span>
+    <span class="view-sub">{% if ready %}{{ info.source }} {{ info.season }}, {{ '{:,}'.format(info.entries) }} entries · now {{ utc }} UTC, {{ weekday }}{% else %}no station list yet{% endif %}</span>
+    <span class="spacer"></span>
+    <a class="quick-btn" href="{{ url_for('index') }}">New transcription</a>
+</div>
+<div class="page">
+    {% if said %}<div class="card notice" role="status">{{ said }}</div>{% endif %}
+    {% if ready %}
+    <form class="card search sked-search" method="get" action="{{ url_for('stations_page') }}" role="search">
+        <div class="search-row">
+            <input type="search" name="q" value="{{ query }}" maxlength="120" autocomplete="off" autofocus
+                   placeholder="Frequency in kHz, station, language or country: 7325, prague, vietnamese"
+                   aria-label="Search the station list by frequency, station, language or country">
+            <select name="lang" aria-label="Language of the programme">
+                <option value="">Any language</option>
+                {% for code, name, n in languages %}<option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }} ({{ n }})</option>
+                {% endfor %}
+            </select>
+            <select name="width" aria-label="How far from the frequency to look" title="How far either side of a frequency the search looks">
+                {% for w in widths %}<option value="{{ w }}" {% if w == width %}selected{% endif %}>{{ 'that frequency only' if w == 0 else '± %d kHz' % w }}</option>
+                {% endfor %}
+            </select>
+            <label class="check"><input type="checkbox" name="on" value="1" {% if on %}checked{% endif %}> On air now</label>
+            <button class="quick-btn" type="submit">Search</button>
+            {% if asked %}<a class="quick-btn" href="{{ url_for('stations_page') }}">Clear</a>{% endif %}
+        </div>
+        <div class="hint">A number is a frequency in kHz. Every word must occur in an entry: in its station, language, country, target or transmitter.
+            <em>On air now</em> keeps what the list has for this minute, so a language with it ticked shows where that language can be heard now. Times are UTC.</div>
+    </form>
+    {% if asked %}
+    <div class="card flush">
+    {% if rows %}
+    <table class="htbl sked-tbl">
+        <thead><tr>
+            <th>Now</th><th class="num">kHz</th><th>UTC</th><th>Days</th><th>Station</th><th>Language</th><th>Target</th><th>Transmitter</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr class="sk-{{ r.state }}">
+            <td class="when">{% if r.state == 'on' %}<span class="onair">on air</span>{% elif r.state == 'maybe' %}<span class="onair maybe" title="The list has this as irregular, alternative or tentative">maybe</span>{% elif r.state == 'out' %}<span class="dim" title="Not in use at this time of the year, or marked inactive in the list">not in use</span>{% endif %}</td>
+            <td class="num">{{ r.frequency }}</td>
+            <td class="when">{{ r.time }}</td>
+            <td class="when">{{ r.days or 'daily' }}</td>
+            <td class="name"><span class="sk-name">{{ r.station }}</span><span class="station">{{ r.country }}{% if r.heard %} · last heard {{ r.heard }}{% endif %}</span></td>
+            <td>{{ r.language }}</td>
+            <td>{{ r.to }}</td>
+            <td>{{ r.from }}</td>
+            <td class="when"><a class="quick-btn" href="{{ url_for('index', pick=r.n) }}" title="Start a new transcription with this frequency, station and language">Use</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if found > rows | length %}<div class="hint sked-more">The first {{ rows | length }} of {{ '{:,}'.format(found) }} entries. Narrow the search to see the others.</div>{% endif %}
+    {% else %}
+    <div class="no-data">The list has nothing for this search{% if on %} at {{ utc }} UTC. Untick <em>On air now</em> to see the other times{% endif %}.</div>
+    {% endif %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-lbl">What to search for</div>
+        <table class="kv wide">
+            <tr><td><code>7325</code></td><td>What is scheduled on a frequency and near it. The nearest come first and, among them, what is on the air.</td></tr>
+            <tr><td>a language</td><td>Choose it from the list and tick <em>On air now</em> to see where it can be heard at this minute.</td></tr>
+            <tr><td><code>prague</code></td><td>A station, country, target area or transmitter site by name. Several words narrow the search: <code>china english</code>.</td></tr>
+            <tr><td><em>Use</em></td><td>Starts a new transcription with the frequency, the station and a line of context filled in, and the method chosen for the language.</td></tr>
+        </table>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div class="card">
+        <div class="card-lbl">The list</div>
+        {% if ready %}
+        <table class="kv wide">
+            <tr><td>Source</td><td><a href="{{ info.home }}" target="_blank" rel="noopener">{{ info.credit }}</a>, {{ info.season_text }} ({{ info.season }}). The list is free to use; it comes without any warranty, and the only certain identification is the one heard on the radio.</td></tr>
+            <tr><td>This copy</td><td>{{ '{:,}'.format(info.entries) }} entries, fetched {{ info.fetched | ftime }}{% if info.age_days %} ({{ info.age_days }} day{{ '' if info.age_days == 1 else 's' }} ago){% endif %}{% if info.modified %}; the file on the server is of {{ info.modified }}{% endif %}.</td></tr>
+            <tr><td>Checked</td><td>{{ info.checked | ftime }}.
+                {% if info.update %}The server is asked again when the copy is {{ info.days }} days old{% if info.next %}, on {{ info.next | ftime }}{% endif %}; it sends the file only if it has changed.
+                {% else %}Kuulotin does not look for a newer list by itself (<code>update = no</code> in config.ini).{% endif %}</td></tr>
+            {% if info.past_season %}<tr><td>Season</td><td>This copy is of {{ info.season_text }}, and that season is over. Its times may no longer hold until the list of the new season has been fetched.</td></tr>{% endif %}
+            {% if info.problem %}<tr><td>Last attempt</td><td>{{ info.tried | ftime }}. {{ info.problem }} The copy above is used until a check succeeds.</td></tr>{% endif %}
+        </table>
+        {% else %}
+        <div class="no-data" style="padding:6px 0 12px">No station list is here yet. Kuulotin fetches the EiBi shortwave schedule from <code>{{ info.home }}</code> when this machine has a connection{% if info.problem %}. {{ info.problem }}{% endif %}</div>
+        {% endif %}
+        <form method="post" action="{{ url_for('stations_update') }}" style="margin-top:10px">
+            <button class="quick-btn" type="submit" title="Ask the server now whether it has a newer list">Check for a new list</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

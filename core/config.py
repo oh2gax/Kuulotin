@@ -46,6 +46,14 @@ DEFAULTS = {
         "interval_s": "5",
         "nvidia_smi": "nvidia-smi",
     },
+    "schedules": {
+        # The station list (page "Stations") is EiBi's schedule of the season. yes: Kuulotin looks
+        # for a newer one by itself; no: only when "Check for a new list" is pressed.
+        "update": "yes",
+        # The server is not asked before the copy is this many days old.
+        "update_days": "7",
+        "eibi_url": "http://www.eibispace.de/dx/",
+    },
     "limits": {"max_upload_mb": "1024"},
 }
 
@@ -92,5 +100,10 @@ class Config:
 
         self.gpu_interval_s = max(0, cp.getint("gpu", "interval_s"))
         self.nvidia_smi = cp.get("gpu", "nvidia_smi").strip() or "nvidia-smi"
+
+        self.sked_update = cp.getboolean("schedules", "update")
+        self.sked_days = max(1, cp.getint("schedules", "update_days"))
+        self.eibi_url = cp.get("schedules", "eibi_url").strip() or DEFAULTS["schedules"]["eibi_url"]
+        self.sked_dir = os.path.join(self.data_dir, "schedules")
 
         self.max_upload_mb = cp.getint("limits", "max_upload_mb")

@@ -56,5 +56,14 @@ piece_max_s = 15
 interval_s = 5
 nvidia_smi = nvidia-smi
 
+[schedules]
+# The station list on the page "Stations" is the EiBi shortwave schedule of the current season,
+# kept in <data_dir>/schedules. yes: Kuulotin looks for a newer list by itself when its copy is
+# older than update_days, and asks the server whether the file has changed before it downloads.
+# no: the server is asked only when "Check for a new list" is pressed on the page.
+update = yes
+update_days = 7
+eibi_url = http://www.eibispace.de/dx/
+
 [limits]
 max_upload_mb = 1024

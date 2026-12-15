@@ -17,12 +17,13 @@ import os
 import re
 import shutil
 import time
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 
 from flask import (Flask, abort, jsonify, make_response, redirect, render_template, request,
                    send_file, send_from_directory, url_for)
 
-from core import changelog, gpuwatch, guides, languages, live, profiles, radio, search, sysinfo
+from core import changelog, gpuwatch, guides, languages, live, profiles, radio, schedules, search, sysinfo
 from core.capture import CHANNEL_CHOICES, RATE as CAPTURE_RATE, Capture
 from core.config import Config
 from core.jobs import AUDIO_EXT, JobStore
@@ -38,6 +39,9 @@ store = JobStore(cfg.jobs_dir)
 capture = Capture(cfg.arecord, cfg.max_record_min, state_dir=cfg.data_dir, amixer=cfg.amixer, aplay=cfg.aplay)
 pipeline = Pipeline(cfg, store, capture)
 gpu = gpuwatch.GpuWatch(os.path.join(cfg.data_dir, "gpu"), cfg.gpu_interval_s, cfg.nvidia_smi)
+# The station list says who it is that asks, as a program should.
+sked = schedules.StationList(cfg.sked_dir, cfg.eibi_url, cfg.sked_days, cfg.sked_update,
+                             agent="Kuulotin (+https://github.com/oh2gax/Kuulotin)")
 atexit.register(capture.shutdown)
 atexit.register(pipeline.stop_server)
 atexit.register(gpu.stop)
@@ -280,6 +284,11 @@ def index():
     whisper_models, vad_models = list_models(cfg)
     llm_list = llama_models(cfg)
     reuse = store.get(request.args.get("from", "")) if request.args.get("from") else None
+    # ?pick=<n>: an entry of the station list, chosen on the page "Stations", to start from
+    picked = None
+    if not reuse and request.args.get("pick", "").isdigit():
+        entry = sked.get(int(request.args["pick"]))
+        picked = sked.row(entry, datetime.now(timezone.utc), suggest=True) if entry else None
     # ?only=translation: the transcript of that result is translated again and nothing else is done
     only = "translation" if request.args.get("only") == "translation" and can_translate_again(reuse) else ""
     if reuse and not only and not reuse.get("input_file"):  # kept as text only, or archived: nothing to run again
@@ -294,9 +303,10 @@ def index():
     return render_template(
         "index.html", page="new", reuse=reuse, only=only, again_label=again_label(reuse) if only else "",
         last_card=capture.last_card(),
-        stations=known_stations(), frequency=radio.fmt_frequency((reuse or {}).get("frequency_khz")).replace(" kHz", ""),
+        stations=known_stations(), picked=picked, sked_ready=sked.ready(),
+        frequency=picked["frequency"] if picked else radio.fmt_frequency((reuse or {}).get("frequency_khz")).replace(" kHz", ""),
         profiles=[profile_for_page(p, whisper_models, vad_models, llm_list) for p in profiles.PROFILES],
-        default_profile=profiles.DEFAULT, whisper_models=whisper_models, vad_models=vad_models, llm_models=llm_list,
+        default_profile=picked["method"] if picked and picked["method"] else profiles.DEFAULT, whisper_models=whisper_models, vad_models=vad_models, llm_models=llm_list,
         max_upload_mb=cfg.max_upload_mb,
         capture_ok=capture.available(), devices=capture.devices(), why_none=capture.why_none(),
         live_ok=os.path.exists(cfg.whisper_server),
@@ -825,6 +835,52 @@ def methods_page():
                            whisper_models=list_models(cfg)[0])
 
 
+# ── the station list ───────────────────────────────────────
+SKED_WIDTHS = (0, 1, 2, 5, 10)                # kHz either side of a frequency that is searched
+
+
+def sked_width(default):
+    try:
+        return min(100.0, max(0.0, float(request.args.get("width", default))))
+    except ValueError:
+        return float(default)
+
+
+@app.route("/stations")
+def stations_page():
+    """Who is scheduled where, in which language and when: a search in the station list."""
+    a = request.args
+    q, on, lang, width = a.get("q", "").strip()[:120], a.get("on") == "1", a.get("lang", "")[:8], sked_width(5)
+    now = datetime.now(timezone.utc)
+    asked = bool(q or lang or on)
+    rows, found, khz = sked.search(q, on, lang, width, now) if asked else ([], 0, None)
+    said_at, said = sked.said
+    return render_template(
+        "stations.html", page="stations", query=q, on=on, lang=lang, width=width, widths=SKED_WIDTHS,
+        asked=asked, rows=rows, found=found, khz=khz, utc=now.strftime("%H:%M"), weekday=now.strftime("%A"),
+        languages=sked.language_choices(), info=sked.summary(), ready=sked.ready(),
+        said=said if time.time() - said_at < 30 else "", limit=schedules.ROWS)
+
+
+@app.route("/stations/update", methods=["POST"])
+def stations_update():
+    """Ask the server for a newer list now, whatever the age of the copy."""
+    sked.said = (time.time(), sked.refresh(force=True))
+    return redirect(url_for("stations_page"))
+
+
+@app.route("/api/stations")
+def api_stations():
+    """What the list has on a frequency, for the start page: ?f=<frequency as typed>&width=<kHz>."""
+    khz = radio.parse_frequency(request.args.get("f", ""))
+    now = datetime.now(timezone.utc)
+    if not sked.ready() or khz is None:
+        return jsonify({"ready": sked.ready(), "khz": khz, "rows": [], "found": 0})
+    rows, found, _ = sked.search("", width=sked_width(2), now=now, limit=40, suggest=True, khz=khz)
+    return jsonify({"ready": True, "khz": khz, "frequency": schedules.fmt_khz(khz), "rows": rows, "found": found,
+                    "utc": now.strftime("%H:%M"), "source": schedules.SOURCE})
+
+
 # ── data for the pages ─────────────────────────────────────
 @app.route("/api/job/<job_id>")
 def api_job(job_id):
@@ -1133,6 +1189,7 @@ def problem(err):
 
 def main():
     gpu.start()
+    sked.watch()
     store.start_worker(run_job)
     if cfg.restore_input:
         for note in capture.restore_mixer():
@@ -1153,6 +1210,11 @@ def main():
                                     else "whisper-server NOT FOUND (live transcription is off)"))
     print("  graphics card : %s" % ("watched every %d s with nvidia-smi" % cfg.gpu_interval_s if cfg.gpu_interval_s
                                     else "not watched (interval_s = 0)"))
+    info = sked.summary()
+    print("  station list  : %s" % (("EiBi %s%d entries%s" % (info["season"] + ", " if info["season"] else "", info["entries"], "" if cfg.sked_update
+                                     else ", not looked for by itself (update = no)")) if sked.ready()
+                                    else "none yet; " + ("it is fetched from %s" % cfg.eibi_url if cfg.sked_update
+                                                         else "use 'Check for a new list' on the page Stations")))
     print("  results in    : %s" % cfg.data_dir)
     print("  open          : http://%s:%d" % ("<address of this machine>" if cfg.host == "0.0.0.0" else cfg.host, cfg.port))
     app.run(host=cfg.host, port=cfg.port, threaded=True, debug=False)

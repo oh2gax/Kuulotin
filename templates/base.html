@@ -35,6 +35,7 @@
         <a class="nav-item {% if page == 'new' %}active{% endif %}" href="{{ url_for('index') }}"><span class="nav-icon">🎧</span> New transcription</a>
         <a class="nav-item {% if page == 'jobs' %}active{% endif %}" href="{{ url_for('jobs_page') }}"><span class="nav-icon">🗂️</span> Results</a>
         <a class="nav-item {% if page == 'archive' %}active{% endif %}" href="{{ url_for('archive_page') }}"><span class="nav-icon">📦</span> Archive</a>
+        <a class="nav-item {% if page == 'stations' %}active{% endif %}" href="{{ url_for('stations_page') }}"><span class="nav-icon">🌍</span> Stations</a>
         <a class="nav-item {% if page == 'methods' %}active{% endif %}" href="{{ url_for('methods_page') }}"><span class="nav-icon">🧪</span> Methods</a>
         <a class="nav-item {% if page == 'gpu' %}active{% endif %}" href="{{ url_for('gpu_page') }}"><span class="nav-icon">🌡️</span> Graphics card</a>
         <a class="nav-item {% if page == 'status' %}active{% endif %}" href="{{ url_for('status_page') }}"><span class="nav-icon">🩺</span> Status</a>

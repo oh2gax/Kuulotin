@@ -4,8 +4,11 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
-## v.15122026 — The station of a result is told to the language model
+## v.15122026 — A station list to search, and the station of a result told to the language model
 
+- **Stations** — A new page in the menu answers who is scheduled on a frequency, in which language and when. It searches the EiBi shortwave schedule by frequency, station, country, target area or language. *On air now* keeps what is scheduled for this minute, so a language with it ticked shows where that language can be heard now. *Use* on an entry starts a new transcription with the frequency, the station and a line of context filled in, and the method chosen for the language.
+- **The station list on the start page** — When the frequency field holds a frequency, typed or read from the name of a file, the start page lists what the schedule has near it. Picking an entry fills in the station and the context and chooses the method for its language; what you typed yourself is kept.
+- **Keeping the list current** — Kuulotin works from its own copy of the schedule, so the search also works without an internet connection. It looks for a newer list only when the copy is seven days old, and nothing is downloaded when the file on the server has not changed. *Check for a new list* on the Stations page asks at once.
 - **Station and the language model** — The name in the *Station* field is now given to the language model together with the context: for the translation, for summaries and *Translate all*, and for the translation of a live session. It helps where the transcript garbles the station's own name. A station noted or changed later on the page of the result is used the next time, by *Translate again* and by a new summary. A station the context already names is not repeated. The frequency stays a note for the list of results.
 
 ## v.14122026 — Turkish broadcasts
