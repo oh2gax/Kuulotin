@@ -564,3 +564,7 @@ mark.spot.cur { background: var(--amber); color: #111; }
     .sked-row { grid-template-columns: 62px minmax(0, 1fr); }
     .sked-row span:nth-child(n+3) { grid-column: 2; }
 }
+.rec-sked { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--mini-card-bg);
+            font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); }
+.rec-sked strong { color: var(--text-primary); font-weight: 600; }
+.rec-sked .dim { margin-top: 2px; }

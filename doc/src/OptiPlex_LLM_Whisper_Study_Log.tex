@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{11.3}
+\newcommand{\docversion}{11.4}
 \newcommand{\docdate}{15 December 2026}
 
 \pagestyle{fancy}
@@ -3082,6 +3082,10 @@ The list does not say whether a signal is AM or SSB. The rule for SSB is therefo
 
 \textbf{The first search by the author, and what it showed (the same afternoon).} He typed \emph{Chinese} into \emph{On the Dial} and got more than 800 entries, and asked whether that program has a database Kuulotin lacks. It reads three lists where Kuulotin reads one, but the difference lay elsewhere. EiBi calls the language \emph{Mandarin}. The word \emph{chinese} found 8 entries in Kuulotin, while \emph{mandarin} found 2,791, of which 412 were on the air. The README does say \emph{Standard Chinese} beside the name, in brackets that the module had cut off with the number of speakers. Taking the brackets into the search was considered and left: the same brackets say \emph{Beijing dialect}, and a search for the transmitter site Beijing would then have found every Mandarin entry of the list. The search has a short table instead, by ISO code, of names a listener types and EiBi does not use: \emph{chinese} for Mandarin, Cantonese, Hakka and Min Nan, \emph{uyghur} beside EiBi's \emph{Uighur}, \emph{hausa} beside \emph{Haussa}, \emph{persian} for Farsi and Dari. With it \emph{chinese} finds 2,942 entries. The bench had searched for many words, and none of them was a language's other name.
 
+\textbf{The programme while a recording runs (the same afternoon).} The author asked for the schedule where the length of a recording is decided: if the station he picked has a Chinese programme from 14 to 15 UTC, the page of the recording should say so, and what comes next on the frequency. The card of a running recording and of a live session now has these lines, between the level meter and the time buttons. They come from \code{/api/stations/now}, which gives what is on the air within 2~kHz of the noted frequency, an entry of the noted station first, and the two entries that begin there soonest within a day. The page works out one thing more from what it has: how the end set for the recording lies against the end of the programme, \emph{20 min before that} or \emph{5 min after that}, so that a press on \emph{+10 min} is answered in the sentence beside it. The lines are asked for once a minute and when frequency or station are changed; between two answers the page counts the minutes down itself. For a frequency the list does not have nothing is shown, since on 3699 kHz a line saying \emph{nothing} every evening would only be in the way. On the start page the note after a pick says until when an entry is on the air.
+
+On the bench: the remaining time and the next start on twelve cases by hand, among them a broadcast over midnight, a weekday rule asked on the evening before, and a day that does not come within a day; then a recording with the stand-in sound device on a frequency with four entries on the air, the buttons, and four changes of the frequency in the row above. The figures of a recording and of a live session were taken again; the recording now shows a French programme that was on the air when the figure was made.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3337,6 +3341,7 @@ Version & Date & Changes\\
 11.1 & 15 Dec 2026 & Section~\ref{sec:mem32}: the station of a result is given to the language model before the context (Kuulotin v.15122026), which turns round a decision of 7 December.\\
 11.2 & 15 Dec 2026 & Section~\ref{sec:stations}: the station list. EiBi's schedule read into Kuulotin, judged against the clock, searched by frequency and language, and carried into the fields of a new transcription; a copy that is refreshed weekly and only when the server's file has changed.\\
 11.3 & 15 Dec 2026 & Section~\ref{sec:stations}: the search of the station list also finds a language by a name EiBi does not use, after \emph{chinese} had found 8 of 2,942 entries.\\
+11.4 & 15 Dec 2026 & Section~\ref{sec:stations}: the programme on the frequency in the card of a running recording or live session, with what comes next and how the recording's end lies against the programme's.\\
 \bottomrule
 \end{longtable}}
 

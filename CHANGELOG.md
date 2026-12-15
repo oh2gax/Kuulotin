@@ -22,6 +22,13 @@ page are in `doc/whats_new.md`.
   start page from *Use* on the Stations page. `StationList.suggest` chooses the method from the
   language and the frequency: a broadcast method of the language, else `any_am` with the
   language set; in the aeronautical bands `en_volmet`, `en_hf_air`, `ru_util` or `any_ssb`.
+- The programme of a running recording or live session. `GET /api/stations/now?f=&station=`
+  gives what is on the air on a frequency (`ends_in`, `until`) and the two entries that begin
+  there next (`starts_in`), from `StationList.programme`, `remaining` and `next_start`. The
+  result page shows it in the recording card (`#recSked`) with the difference to the end set
+  for the recording, asks again every minute and when frequency or station are changed, and
+  shows nothing for a frequency the list does not have. The start page's note after a pick
+  says until when an entry is on the air.
 - The copy lives in `<data_dir>/schedules` (`eibi.csv`, `eibi_readme.txt`, `eibi.json`). A check
   is due when the copy is `update_days` old or a new season has begun; the request carries
   `If-Modified-Since`, falls back to the previous season when the new file is not there yet,

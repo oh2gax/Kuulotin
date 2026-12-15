@@ -881,6 +881,18 @@ def api_stations():
                     "utc": now.strftime("%H:%M"), "source": schedules.SOURCE})
 
 
+@app.route("/api/stations/now")
+def api_stations_now():
+    """The programme on a frequency at this minute and what follows, for a recording that runs: ?f=&station=."""
+    khz = radio.parse_frequency(request.args.get("f", ""))
+    now = datetime.now(timezone.utc)
+    if not sked.ready() or khz is None:
+        return jsonify({"ready": sked.ready(), "khz": khz, "now": [], "next": []})
+    on, soon = sked.programme(khz, now, radio.clean_station(request.args.get("station", "")))
+    return jsonify({"ready": True, "khz": khz, "frequency": schedules.fmt_khz(khz), "now": on, "next": soon,
+                    "utc": now.strftime("%H:%M"), "source": schedules.SOURCE})
+
+
 # ── data for the pages ─────────────────────────────────────
 @app.route("/api/job/<job_id>")
 def api_job(job_id):

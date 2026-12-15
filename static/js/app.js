@@ -467,6 +467,10 @@ const RT = (function () {
             const STATE = { on: 'on air', maybe: 'maybe', off: '', out: 'not in use' };
             let timer = null, asked = 0, keepNote = '';
             [station, context].forEach(f => f.addEventListener('input', () => { delete f.dataset.auto; }));
+            // For the length of a recording: until when a picked entry is on the air.
+            const onUntil = r => r.state !== 'on' || r.ends_in == null ? ''
+                : ' It is on the air until ' + r.until + ' UTC, another ' + (r.ends_in < 60 ? r.ends_in + ' min'
+                    : Math.floor(r.ends_in / 60) + ' h' + (r.ends_in % 60 ? ' ' + (r.ends_in % 60) + ' min' : '')) + '.';
             function chooseMethod(r) {
                 if (only || !r.method) return only ? '' : r.why;
                 const radio = document.querySelector('input[name=profile][value="' + r.method + '"]');
@@ -489,7 +493,7 @@ const RT = (function () {
                 const why = chooseMethod(r);
                 rowsEl.querySelectorAll('.sked-row').forEach(b => b.classList.toggle('picked', b === btn));
                 note.textContent = (filled.length ? 'Filled in from the list: ' + filled.join(' and ') + '. '
-                    : 'Station and context are kept as you wrote them. ') + why;
+                    : 'Station and context are kept as you wrote them. ') + why + onUntil(r);
             }
             function draw(d) {
                 rowsEl.textContent = '';
@@ -528,7 +532,7 @@ const RT = (function () {
             if (picked) {                            // came from "Use" on the page Stations: the fields are filled in already
                 station.dataset.auto = '1';
                 context.dataset.auto = '1';
-                keepNote = 'Filled in from the station list: frequency, station and context. ' + chooseMethod(picked);
+                keepNote = 'Filled in from the station list: frequency, station and context. ' + chooseMethod(picked) + onUntil(picked);
             }
             if (freq.value.trim()) ask();
         })();
@@ -1307,6 +1311,53 @@ const RT = (function () {
                     '. The parts were not told ' + (guessed.length === 1 ? 'it' : 'them') + ':\n' + guessed.join('\n') : '');
         }
 
+        /* The programme on the frequency of a recording that runs, from the station list: what is on
+           the air there and until when, and what comes next. It is asked for once a minute, and
+           anew when the frequency or the station of the result changes. */
+        const span = minutes => minutes < 60 ? minutes + ' min'
+            : Math.floor(minutes / 60) + ' h' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '');
+        let prog = null, progKey = '', progAsked = 0;
+        function drawProgramme(left) {
+            const box = $('recSked');
+            // nothing is shown for a frequency the list does not know, such as one of an amateur band
+            if (!prog || !prog.ready || prog.khz == null || !(prog.now.length + prog.next.length)) { box.hidden = true; return; }
+            box.hidden = false;
+            box.textContent = '';
+            const gone = Math.floor((Date.now() - prog.at) / 60000);         // minutes since the answer
+            const line = (label, text) => { const d = el('div'); d.appendChild(el('strong', null, label)); d.appendChild(document.createTextNode(' ' + text)); box.appendChild(d); };
+            const what = r => r.station + (r.language ? ', ' + r.language : '') + (r.to ? ' → ' + r.to : '');
+            const on = prog.now.filter(r => r.ends_in == null || r.ends_in - gone > 0);
+            if (on.length) {
+                const r = on[0];
+                let text = what(r) + ', ' + (r.ends_in == null ? 'all day.' : r.time + ' UTC: it ends in ' + span(r.ends_in - gone) + '.');
+                if (r.ends_in != null && left != null) {
+                    const apart = Math.round(left / 60) - (r.ends_in - gone);
+                    text += apart === 0 ? ' This ' + noun + ' is set to end with it.'
+                        : ' This ' + noun + ' is set to end ' + span(Math.abs(apart)) + (apart < 0 ? ' before that.' : ' after that.');
+                }
+                line(r.state === 'maybe' ? 'Perhaps on ' + prog.frequency + ' kHz now:' : 'On ' + prog.frequency + ' kHz now:', text);
+                if (on.length > 1) line('Also on the air there:', on.slice(1, 5).map(x => x.station).join(', ') + (on.length > 5 ? ' and others.' : '.'));
+            } else line('On ' + prog.frequency + ' kHz now:', 'nothing, by the station list.');
+            prog.next.forEach((r, i) => {
+                const wait = r.starts_in - gone;
+                if (wait > 0) line(i ? 'Then:' : 'Next:', r.time + ' UTC ' + what(r) + ', in ' + span(wait) + '.');
+            });
+            box.appendChild(el('div', 'dim', 'From the station list (' + prog.source + '), which says what is planned.'));
+        }
+        let noun = 'recording';
+        function programme(job, left) {
+            const box = $('recSked');
+            const f = job.frequency_khz ? String(job.frequency_khz) : '', key = f + '|' + (job.station || '');
+            if (!f) { prog = null; progKey = ''; box.hidden = true; return; }
+            if (key !== progKey || Date.now() - progAsked > 60000) {
+                progKey = key; progAsked = Date.now();
+                fetch(box.dataset.url + '?f=' + encodeURIComponent(f) + '&station=' + encodeURIComponent(job.station || ''))
+                    .then(r => r.json()).then(d => { if (key === progKey) { prog = d; prog.at = Date.now(); drawProgramme(left); } })
+                    .catch(() => {});
+            }
+            drawProgramme(left);
+        }
+
         function renderRecording(job) {
             const live = !!(job.source && job.source.live);
             const on = job.status === 'recording' || (live && job.status === 'running' && job.step === 'live' && !!job.capture);
@@ -1342,6 +1393,8 @@ const RT = (function () {
             // and taken away as long as more than that is left.
             const limit = cap && cap.limit_s ? cap.limit_s : src.limit_s, longest = Number($('extendBox').dataset.longest);
             const left = limit - (cap ? cap.seconds : 0);
+            noun = live ? 'session' : 'recording';
+            programme(job, cap ? left : null);
             for (const btn of $('extendBox').querySelectorAll('button')) {
                 const m = Number(btn.dataset.minutes), n = Math.abs(m), unit = n === 1 ? ' minute' : ' minutes';
                 if (m > 0) {

@@ -277,6 +277,24 @@ def state(e, now):
     return "maybe" if rule is None or running is None else "on"
 
 
+def remaining(e, now):
+    """Minutes until an entry that is on the air ends; None for one that runs all day."""
+    if (e["t0"], e["t1"]) in ((0, 1440), (0, 0)) or e["t0"] == e["t1"]:
+        return None
+    minute = now.hour * 60 + now.minute
+    return e["t1"] - minute if e["t1"] > minute else e["t1"] + 1440 - minute
+
+
+def next_start(e, now):
+    """Minutes until an entry begins the next time within a day, by the list; None if it does not."""
+    if e["t0"] == e["t1"] and e["t0"] not in (0, 1440):
+        return None
+    minute = now.hour * 60 + now.minute
+    wait = e["t0"] - minute if e["t0"] > minute else e["t0"] + 1440 - minute
+    then = now + datetime.timedelta(minutes=wait)
+    return wait if state(e, then) in ("on", "maybe") else None
+
+
 # --- names for the codes, and what follows for a transcription ----------------------------
 
 def hhmm(minutes):
@@ -461,10 +479,41 @@ class StationList:
             "heard": "%s %s" % (MONTHS[int(e["heard"][:2]) - 1], 2000 + int(e["heard"][2:]))
                      if e["heard"] and 1 <= int(e["heard"][:2]) <= 12 else "",
         }
+        if r["state"] in ("on", "maybe"):      # until when, for choosing the length of a recording
+            r["ends_in"] = remaining(e, now)
+            r["until"] = hhmm(e["t1"]) if r["ends_in"] is not None else ""
         if suggest:
             r.update(self.suggest(e))
             r["context"] = self.context(e)
         return r
+
+    def programme(self, khz, now=None, station="", width=2.0, later=2):
+        """What the list has on a frequency at this minute, and what begins there next.
+
+        Returns (rows on the air, rows to come). On the air, an entry of the named station
+        comes first. To come are the entries that begin soonest within a day, each with
+        'starts_in' in minutes.
+        """
+        now = now or datetime.datetime.now(datetime.timezone.utc)
+        with self.lock:
+            near = [e for e in self.entries if abs(e["khz"] - khz) <= width + 1e-6]
+        name = " ".join((station or "").lower().split())
+        on, soon = [], []
+        for e in near:
+            if state(e, now) in ("on", "maybe"):
+                on.append(e)
+            else:
+                wait = next_start(e, now)
+                if wait is not None:
+                    soon.append((wait, e))
+        on.sort(key=lambda e: (not (name and name in e["station"].lower()), abs(e["khz"] - khz), e["t0"]))
+        soon.sort(key=lambda x: (x[0], abs(x[1]["khz"] - khz), x[1]["station"]))
+        rows = []
+        for wait, e in soon[:later]:
+            r = self.row(e, now)
+            r["starts_in"] = wait
+            rows.append(r)
+        return [self.row(e, now) for e in on], rows
 
     def context(self, e):
         """A line for the context field: what the list says about the broadcast, without the station's name."""
