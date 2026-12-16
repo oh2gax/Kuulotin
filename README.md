@@ -457,7 +457,9 @@ it is missing or set differently. `restore_input = no` under `[audio]` leaves th
 
 *Monitor: play this input to* under the level meter makes the input audible on the machine
 itself: while Kuulotin reads the input (level meter, recording, live session) it writes the
-same audio to `aplay` on the output chosen, about half a second late. On a card whose mixer
+same audio to `aplay` on the output chosen, about half a second late. Once it plays, any open
+page of Kuulotin keeps the input being read, so the monitoring goes on from page to page and
+ends a minute and a half after the last page is closed. On a card whose mixer
 can pass the input to the output, the list also offers that direct path, which has no delay.
 The setting is kept in `<data_dir>/monitor.json`.
 

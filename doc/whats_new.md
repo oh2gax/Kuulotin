@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.16122026 — Monitoring goes on from page to page
+
+- **Monitoring on every page** — With *Monitor: play this input to* ticked, the input is now heard on every page of Kuulotin and not only on *New transcription*: you can go to *Stations* or to a result and keep listening. It starts where it always did, with the sound device chosen on the start page, and ends a minute and a half after the last page of Kuulotin is closed. While it plays, the left pane shows a line *Monitoring* with the input and the output, which leads to the page where it is switched off.
+
 ## v.15122026 — A station list to search, and the station of a result told to the language model
 
 - **Stations** — A new page in the menu answers who is scheduled on a frequency, in which language and when. It searches the EiBi shortwave schedule by frequency, station, country, target area or language; a language is also found by a common name the schedule does not use itself, so `chinese` finds Mandarin and Cantonese. *On air now* is ticked from the start and keeps what is scheduled for this minute, so choosing a language shows where it can be heard now; unticked, the whole schedule is shown. The headings of the *kHz*, *UTC* and *Station* columns sort a long list: by frequency, by start time or by station name, in either direction. *Use* on an entry starts a new transcription with the frequency, the station and a line of context filled in, and the method chosen for the language.

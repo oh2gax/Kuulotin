@@ -128,6 +128,18 @@ const RT = (function () {
             sr.textContent = '';
             if (rec && rec.stored !== false) { const a = el('a', null, rec.title || 'Sound device'); a.href = '/job/' + rec.job_id; sr.appendChild(a); }
             else sr.textContent = 'Nothing';
+            // Monitoring goes on from page to page: said here, with the way to where it is switched off.
+            const mon = s.monitor, sm = $('sbMon');
+            if (sm) {
+                sm.hidden = $('sbMonLbl').hidden = !mon;
+                sm.textContent = '';
+                if (mon) {
+                    const a = el('a', null, mon.input + ' \u2192 ' + mon.output);
+                    a.href = '/';
+                    a.title = 'This input is played on the machine while a page of Kuulotin is open. It is switched off on New transcription.';
+                    sm.appendChild(a);
+                }
+            }
             setCheck('ckArecord', s.checks.arecord, 'found', 'not found');
             const inp = s.input, ir = $('ckInputRow');
             if (ir) {

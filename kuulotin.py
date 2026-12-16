@@ -1032,6 +1032,8 @@ def api_status():
     card = gpu.current()
     s["gpu"] = {k: card.get(k) for k in ("state", "temp", "power")}
     s["input"] = capture.input_check()
+    # Every open page asks this: with monitoring on, that keeps the input being read and heard.
+    s["monitor"] = capture.heard()
     level = capture.state()
     s["recording"] = None
     if level.get("recording"):

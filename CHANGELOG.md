@@ -5,6 +5,16 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.16122026] - 2026-12-16
+
+### Changed
+- Monitoring no longer ends when the start page is left. `GET /api/status`, which every page
+  asks every three seconds, calls `Capture.heard()`: with monitoring on and a reading that
+  plays, the session is kept for `MONITOR_KEEP_S` (90 s) from each request, longer than the
+  minute a browser lets a hidden tab wait between requests. A reading is not started this way,
+  and without monitoring it ends after `IDLE_S` as before. The answer carries `monitor`
+  (`input`, `output`), which the left pane shows as *Monitoring*.
+
 ## [v.15122026] - 2026-12-15
 
 ### Added

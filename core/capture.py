@@ -38,6 +38,10 @@ CLIP_AT = 32700                           # a sample this close to full scale co
 HOLD_S = 3.0                              # how long the meter remembers the highest peak
 IDLE_S = 6.0                              # listening ends when nobody has asked for this long
 KEEP_OPEN_S = 300.0                       # ... unless a live session is on its way: it is waited for this long
+# ... or unless the input is monitored and a page of Kuulotin is open somewhere: every page says
+# so when it asks for the state of things. A browser lets a tab that is not looked at ask only
+# once a minute, so the reading is kept for longer than that after each time.
+MONITOR_KEEP_S = 90.0
 MIN_LEFT_S = 5          # a recording cannot be shortened to end sooner than this from now
 
 DEVICE_ID_RE = re.compile(r"^[A-Za-z0-9_\-]{1,32}:\d{1,2}$")
@@ -222,6 +226,7 @@ class _Session:
         self.thread = None
         self.closing = False              # the program itself asked arecord to stop
         self.hold_until = 0.0             # kept open until then although nobody asks (see Capture.hold)
+        self.heard_until = 0.0            # ... and until then while it is monitored (see Capture.heard)
         self.leaving = False              # the reader has decided to end: nothing new may be attached
         self.ended = False
 
@@ -708,6 +713,28 @@ class Capture:
             except OSError:
                 pass
 
+    def heard(self):
+        """A page of Kuulotin is open: if the input is monitored, the reading is kept for it.
+
+        The level meter of the start page keeps the reading only while that page is open. With
+        monitoring on, any page keeps it, so that what is heard goes on from page to page. A
+        reading is never started here: that is done where the device is chosen. Returns what is
+        monitored, {'input', 'output'}, or None.
+        """
+        with self.lock:
+            sess = self.sess
+            if not self.monitor["on"] or not sess or not sess.usable():
+                return None
+            mon = sess.monitor
+            if self.monitor.get("direct"):
+                output = "%s itself" % sess.device["card_name"]
+            elif mon and mon.alive():
+                output = mon.output["label"]
+            else:
+                return None               # nothing plays: nothing to keep
+            sess.heard_until = time.time() + MONITOR_KEEP_S
+            return {"input": sess.device["label"], "output": output}
+
     def release(self):
         """What hold() asked for is no longer needed: the reading may end when nobody asks."""
         with self.lock:
@@ -820,7 +847,8 @@ class Capture:
                 with self.lock:
                     rec = sess.rec
                     now = time.time()
-                    idle = now - sess.last_asked > IDLE_S and now > sess.hold_until
+                    idle = (now - sess.last_asked > IDLE_S and now > sess.hold_until
+                            and not (self.monitor["on"] and now < sess.heard_until))
                     if idle and not rec:
                         # Decided with the lock held: from here on no recording is attached to this
                         # session; whoever wants the device gets a new one.

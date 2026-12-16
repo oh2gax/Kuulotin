@@ -51,8 +51,8 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{12.2}
-\newcommand{\docdate}{15 December 2026}
+\newcommand{\docversion}{12.3}
+\newcommand{\docdate}{16 December 2026}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -1744,6 +1744,17 @@ Both come from the same place. A live session takes the input over only when Whi
 Two changes. The reader's decision to stop is now taken in a way that a session asking in that moment gets a new reader instead of the old one. And when a live session is started, the input is kept open until the session takes it over, for at most five minutes, and let go if the session fails before that. On the test bench, with a model that took ten seconds to load, the same \code{arecord} and the same \code{aplay} ran from the start page through to the end of the session.
 
 
+\textbf{Monitoring from page to page (16 December 2026, Kuulotin v.16122026).} With the station list in use the author left the start page far more often than before, to look a frequency up while listening, and each time the sound stopped after a short pause. He asked whether that was meant. It was: the input is read for the level meter of the start page, the meter asks for it several times a second, and six seconds after the last request the reading ends and the monitoring with it. The six seconds were there to let go of the sound device when nobody looks at it.
+
+Every page already asks the server for the state of things every three seconds, for the left pane. That request now does one thing more: when monitoring is on and a reading plays, it keeps that reading. The reading is never started this way; that stays with the page where the device is chosen. Two details were decided on the way.
+
+\begin{itemize}
+\item \textbf{Ninety seconds, not six.} A browser lets a tab that is not looked at run its timers only once a minute after some minutes. Someone who listens while working in another tab would have lost the sound for that reason alone. Each request therefore keeps the reading for ninety seconds, and the reading ends that long after the last page of Kuulotin is closed. The time is kept in a field of its own, so that the rule by which a second page waits for the first one's device still sees only what the level meter asks.
+\item \textbf{A line in the left pane.} The tick box is on one page and the sound is now on all of them, so the pane shows \emph{Monitoring} with the input and the output while it plays, as a link to the page with the box. When the box is unticked the reading ends after six seconds again, whatever was promised a moment before.
+\end{itemize}
+
+On the bench, with the stand-in sound programs and a browser: the reading ended eleven seconds after leaving the start page without monitoring, as before; with monitoring it went on through 14 s on \emph{Stations} and 12 s on \emph{Results}; unticked, it ended again; and after every page was closed it still ran at 80 s and had ended at 100 s. The consequence is the one the author asked for: while the box is ticked and a page is open, the sound device is in use by Kuulotin.
+
 \subsection{Any language on SSB (30 November 2026)}
 \label{sec:anyssb}
 
@@ -3150,6 +3161,8 @@ On the bench: the remaining time and the next start on twelve cases by hand, amo
 
 \textbf{On air now, ticked from the start.} While that was being made the author asked for the box to be ticked when the page opens, since what is on the air is what he comes for. A tick box that is not ticked sends nothing, so an address without it cannot say whether the box was left empty or the page was opened for the first time; the form therefore sends a 0 before the box's 1, and the page takes the last of the two. A first visit still shows the card of what can be searched for and not a list of everything on the air. \emph{Open in Stations} on the start page asks for the whole day, as the list it comes from shows it.
 
+\textbf{Confirmed, and one thing left out (15 and 16 December).} The author deployed the sorting and the ticked box and saw both work. He then asked for the power of the transmitter in the list. EiBi's schedule has no such field; its README names a power for a few of its 1,700 sites, which says something about a site and nothing about a broadcast. \emph{On the Dial} shows the power because it also reads the lists of HFCC and Aoki, which give it for each transmission. A second source for this one column was not thought worth it: another download, a matching by frequency, time and site that will not find a partner for every row, and nothing for utility stations. The page stays with EiBi; HFCC is where the power would come from if it is wanted later.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3236,6 +3249,7 @@ Only these dates are recorded.
 \item[27 Nov 2026] A news broadcast on 12\,044\,kHz is recorded at 09:30\,UTC and is the first recording to go through the script \code{zh-radio}. The state is written down in handover notes. Versions 1.0 and 1.1 of this log are made, the first from the notes, the second with the shell history. In the evening \code{zh-radio} gets its third argument, the same news recording is run with Silero 6.2.0, and the two results are compared (Section~\ref{sec:silero}, version 1.2). Later the Finnish 80\,m recording is run with both models, the detection is looked at alone, and a third run with a limit on the segment length keeps everything (Section~\ref{sec:silero-fi}, version 1.3). Late in the evening the web page Kuulotin is written, tested with stand-ins and run on the OptiPlex for the first time (Section~\ref{sec:kuulotin}, version 1.5). The first Russian recording, from 3\,688\,kHz at 21:06\,UTC, is transcribed but not translated; the cause is found and Kuulotin changed (Section~\ref{sec:kuulotin-fault}, version 1.6).
 \item[28 Nov 2026] The cut-off of kiwirecorder is explained from the source of the KiwiSDR server and the status pages of the two receivers (Section~\ref{sec:kiwicut}, version 1.8). Before noon an old USB sound unit is connected to the OptiPlex, its Line-In is selected and its level found with test recordings, and Kuulotin learns to record from a sound device (Section~\ref{sec:linein}, version 1.9). At noon the first recording through the unit is transcribed on the OptiPlex, \code{whisper-server} is measured, and live transcription is added to Kuulotin (Section~\ref{sec:live}, version 2.0). The first live session runs on the OptiPlex soon after; its lines ran out of the bottom of the page, which is corrected, and live translation is added as an experiment (Section~\ref{sec:livetr}, version 2.1). With Swedish amateurs on the band, a Swedish method and translation into Finnish follow (Section~\ref{sec:swedish}, version 2.2). At 12:54 a Chinese broadcast is transcribed and translated live. At 14:25, in a live English session, the graphics card falls off the bus; the machine has to be switched off and on (Section~\ref{sec:gpulost}, version 3.0). At 13:10 five minutes of a Chinese commentary are recorded; its translation takes sixteen minutes, a limit on reasoning is added, and the second run takes seven (Sections~\ref{sec:thinklimit} and~\ref{sec:thinkcmp}, versions 2.4 and 2.5).
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
+\item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3414,6 +3428,7 @@ Version & Date & Changes\\
 12.0 & 15 Dec 2026 & Section~\ref{sec:stations}: the station list confirmed on the author's machine: the first fetch from EiBi's server, and the programme lines during a recording.\\
 12.1 & 15 Dec 2026 & Section~\ref{sec:stations}: the list of stations sorts by frequency from the heading of its column.\\
 12.2 & 15 Dec 2026 & Section~\ref{sec:stations}: the list of stations also sorts by start time and by station, and \emph{On air now} is ticked when the page opens.\\
+12.3 & 16 Dec 2026 & Section~\ref{sec:monitor}: monitoring goes on from page to page (Kuulotin v.16122026). Section~\ref{sec:stations}: the sorting confirmed on the author's machine; the power of a transmitter is not in EiBi's list and was left out.\\
 \bottomrule
 \end{longtable}}
 
