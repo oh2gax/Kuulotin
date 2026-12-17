@@ -143,13 +143,14 @@ def job_timing(job, now=None):
     if record is None and (job.get("recorded") or {}).get("seconds") is not None:
         record = job["recorded"]["seconds"]
     out = {"work": None, "wait": None, "record": record, "whole": None, "ratio": None, "running": bool(running and not finished)}
+    held = job.get("held_s") or 0         # a recording kept for later: the time until its transcription was asked for
     if created and end:
-        out["whole"] = round(max(0.0, end - created), 1)
+        out["whole"] = round(max(0.0, end - created - held), 1)
     if started and end:
         listened = live.get("seconds") if live.get("state") == "done" else (end - started if live.get("state") == "running" else 0)
         out["work"] = round(max(0.0, end - started - (listened or 0)), 1)
         before = record if (record is not None and not live) else 0      # a plain recording is made before the job gets its turn
-        out["wait"] = round(max(0.0, started - created - (before or 0)), 1)
+        out["wait"] = round(max(0.0, started - created - (before or 0) - held), 1)
     audio = job.get("audio_seconds")
     if out["work"] is not None and audio and not out["running"]:
         out["ratio"] = round(out["work"] / audio, 2)
@@ -522,7 +523,11 @@ def start():
 
 
 def recording_done(job_id, seconds, error, discarded, info):
-    """Called by the capture when a recording has ended: hand the job to the queue."""
+    """Called by the capture when a recording has ended: hand the job to the queue.
+
+    A recording marked "later" is not handed on. It is kept as a result of its own, with the
+    status "recorded", until its transcription is asked for (job_transcribe).
+    """
     with store.lock:
         job = store.live.get(job_id)
     if job is None:
@@ -540,8 +545,12 @@ def recording_done(job_id, seconds, error, discarded, info):
             job.update(status="error", step=None, error=error, finished=time.time())
         else:
             job["steps"]["record"] = {"state": "done", "seconds": round(seconds, 1)}
-            job.update(status="queued", step=None)
-    if error:
+            if job.get("later"):
+                job.update(status="recorded", step=None, finished=time.time(), audio_seconds=round(seconds, 1))
+            else:
+                job.update(status="queued", step=None)
+        kept = job["status"] == "recorded"
+    if error or kept:
         store.finish(job)
     else:
         store.save(job)
@@ -555,6 +564,36 @@ def job_stop_recording(job_id):
     if not capture.stop_recording(job_id, discard=discard):
         abort(409, "This recording is not running (any more).")
     return redirect(url_for("index") if discard else url_for("job_page", job_id=job_id))
+
+
+@app.route("/job/<job_id>/later", methods=["POST"])
+def job_later(job_id):
+    """A running recording: keep it when it ends and transcribe it when asked (on=1), or transcribe it at once."""
+    on = request.form.get("on") == "1"
+    with store.lock:
+        job = store.live.get(job_id)
+        if not (job and job.get("status") == "recording"):
+            abort(409, "This recording is not running (any more).")
+        job["later"] = on
+    store.save(job)
+    return jsonify(later=on)
+
+
+@app.route("/job/<job_id>/transcribe", methods=["POST"])
+def job_transcribe(job_id):
+    """A recording that was kept for later: transcribe it now, with the method and settings it was started with."""
+    with store.lock:
+        job = None if job_id in store.live else store.get(job_id)
+        if not job or job.get("status") != "recorded":
+            abort(409, "This is not a recording that waits to be transcribed.")
+        if not job.get("input_file") or not os.path.exists(store.path(job_id, job["input_file"])):
+            abort(409, "The recording is not there any more.")
+        now = time.time()
+        job.update(status="queued", step=None, later=False, held_s=round(now - (job.get("finished") or now), 1))
+        job.pop("finished", None)
+        store.create(job)             # back among the jobs that wait or run
+    store.enqueue(job_id)
+    return redirect(url_for("job_page", job_id=job_id))
 
 
 @app.route("/job/<job_id>/recording-time", methods=["POST"])
@@ -1115,7 +1154,11 @@ def serve_doc(name):
 def job_audio(job_id):
     path = store.path(job_id, "audio_16k.wav")
     if not os.path.exists(path):
-        abort(404)
+        # A recording kept for later has not been prepared yet: it is played as it was recorded.
+        job = store.get(job_id) or {}
+        path = store.path(job_id, job["input_file"]) if job.get("recorded") and job.get("input_file") else ""
+        if not (path and path.lower().endswith(".wav") and os.path.exists(path)):
+            abort(404)
     return send_file(path, mimetype="audio/wav", conditional=True)
 
 

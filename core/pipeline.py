@@ -694,7 +694,8 @@ class Pipeline:
             self._step(job, name, state="error")
             # A failed translation still leaves a usable transcript.
             if name == "llm":
-                self.store.update(job, status="done", step=None, warning=str(exc))
+                # llm_stopped: the user stopped it; the pages then say "Stopped", not "Failed"
+                self.store.update(job, status="done", step=None, warning=str(exc), llm_stopped=self._stopping(job))
             else:
                 self.store.update(job, status="error", step=None, error=str(exc))
         self.stop_ids.discard(job["id"])

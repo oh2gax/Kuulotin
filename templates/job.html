@@ -36,6 +36,15 @@
         <button class="quick-btn" type="submit" id="logSave">Save</button>
         <span class="hint" id="logNote">Optional notes for the list of results. They can be filled in or changed at any time.</span>
     </form>
+    <div class="card" id="laterCard" hidden>
+        <div class="card-lbl">Kept for later</div>
+        <div class="start-row">
+            <form method="post" action="{{ url_for('job_transcribe', job_id=job.id) }}">
+                <button class="main-btn" type="submit">Transcribe now</button>
+            </form>
+            <span class="hint" style="margin:0" id="laterHint"></span>
+        </div>
+    </div>
     <div class="card" id="recCard" hidden>
         <div class="card-lbl"><span><span id="recVerb">Recording from</span> <span id="recDevice"></span></span><span class="right hint" style="margin:0" id="recClock"></span></div>
         <div id="recMeter"></div>
@@ -57,6 +66,7 @@
             <form method="post" action="{{ url_for('job_detect_again', job_id=job.id) }}" id="redetectForm" hidden>
                 <button class="quick-btn" type="submit" title="Forget the language found and let the next pieces decide anew">Detect the language again</button>
             </form>
+            <label class="check" id="laterLbl" hidden title="Keep the recording when it ends and do not transcribe it yet. It is transcribed when you ask for it on the page of the result. Can be changed for as long as the recording runs."><input type="checkbox" id="laterBox" data-url="{{ url_for('job_later', job_id=job.id) }}"> Transcribe later</label>
             <span class="hint" style="margin:0" id="recHint"></span>
         </div>
     </div>

@@ -181,7 +181,7 @@ def results_usage(store):
                 out["prepared"] += size
             else:
                 out["original"] += size
-        if audio_total and job.get("status") in ("done", "error"):
+        if audio_total and job.get("status") in ("done", "error", "recorded"):
             rows.append({"id": jid, "title": job.get("title", ""), "created": job.get("created"),
                          "bytes": audio_total, "seconds": job.get("audio_seconds"),
                          "method": job.get("profile_name", "")})

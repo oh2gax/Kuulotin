@@ -109,7 +109,8 @@ A recording comes in one of three ways:
 - **Upload a file.**
 - **Record from a sound device**: Kuulotin records from an input of the machine it runs on, such
   as the Line-In of a USB sound card fed by cable from a radio or another computer, and
-  transcribes when the recording has ended.
+  transcribes when the recording has ended. With *Transcribe later* ticked, the recording is
+  kept as it is and transcribed when you ask for it.
 - **Live transcription**: the same input, but the text is written while the audio comes in, a few
   seconds behind. The audio is cut into pieces at pauses (15 seconds at the latest) and each piece
   goes to `whisper-server`, which keeps the model loaded. The session is recorded as well, and

@@ -315,7 +315,9 @@ mark { background: color-mix(in srgb, var(--amber) 32%, transparent); color: var
 .chip.done { color: var(--green); }
 .chip.running { color: var(--accent); border-color: var(--accent-dim); }
 .chip.error { color: var(--err-text); background: var(--err-bg); border-color: var(--dot-dead); }
-.chip.queued { color: var(--amber); }
+.chip.queued, .chip.recorded { color: var(--amber); }
+.chip.stopped { color: var(--text-secondary); }
+.step.stopped { border-top-color: var(--amber); }
 
 /* ── Job page ── */
 .total-line { margin-top: 11px; font-size: 13.5px; color: var(--text-secondary); }

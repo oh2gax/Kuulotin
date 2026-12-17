@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{13.0}
+\newcommand{\docversion}{13.2}
 \newcommand{\docdate}{17 December 2026}
 
 \pagestyle{fancy}
@@ -3217,6 +3217,26 @@ The translation card differs from the transcript of a live session in two ways, 
 
 Tried on the bench on finished results: an uploaded recording opened with the row and the usual 14\,px; green and \emph{Larger} gave 18\,px in green in both widths; wide turned a text area of $475\times540$ pixels into one of $994\times680$ in a window of $1320\times900$ and hid the transcript; a reload opened two cards with colour and size kept. On the result of a live session the two wide views switched each other off in both directions. A result without a translation has no row. One limit is known: \emph{Show in full} sits on the transcript card, so it cannot be reached while the translation is wide.
 
+\subsection{A recording kept for later (17 December 2026)}
+\label{sec:later}
+
+A recording from the sound device has always gone straight into the queue when it ends: prepared, transcribed and translated. For a long recording that is a long piece of work, and the author is not always there to wait for it, or wants the graphics card for something else that evening. The job can be stopped once it has begun, and that stays. He asked for a way to decide beforehand: a choice on the running recording that it is to be kept and not worked on, to be transcribed later from its own page, and changeable until the recording ends.
+
+\textbf{What was built.}
+\begin{itemize}
+\item The card of a running recording has a tick box \emph{Transcribe later}. It sets a field \code{later} on the job at once, through \code{POST /job/<id>/later}, so the choice lives on the server and not in the browser: the page can be closed, and a second browser shows the same tick. While it is ticked the main button reads \emph{Stop and keep} and the line beside it says what will happen.
+\item When the recording ends, the function that used to queue it looks at the field. Ticked, the job gets a new status, \code{recorded}, and is stored without being queued. Until now a job was recording, waiting, running, done or failed; a recording that is whole and has had nothing done to it is none of these, and calling it done or failed would have put a wrong word on it in the list.
+\item The page of such a result shows the steps as not started, a player, and a card \emph{Kept for later} with one button, \emph{Transcribe now}. It queues the job as it was set up when the recording was started: method, language, translation, context. \emph{Run again} was there already and serves the other wish, another method, by making a second result from the same audio.
+\end{itemize}
+
+\textbf{Details that had to follow.} The player takes the prepared 16\,kHz file, which does not exist before the first step; for a job with a recording of Kuulotin's own the address now serves the recording itself until it does. The length of the audio, otherwise measured in the first step, is taken from the recorder so that the list and the player have it. The time a recording stands kept would have been counted as waiting for its turn, hours of it; it is stored as \code{held_s} when the transcription is asked for and left out of the waiting time and of the time from start to end. Archiving deletes the audio and keeps the texts, so a kept recording, which has only audio, cannot be archived; a summary cannot be asked for either. A live session has no tick box: there the transcription is the session.
+
+\textbf{Tested} on the bench with stand-ins for the sound device, Whisper and the language server. A recording ticked while running and stopped after 12 seconds ended as \code{recorded}, with the steps not started and a playing time of 11.9\,s; asking for \code{later}, archive, stop and a summary on it were each refused with 409. \emph{Transcribe now} 14 seconds later led to a finished result whose line read 5\,s of work and 18\,s from start to end, the 14 seconds left out; a second press was refused. A recording that was not ticked went on by itself as before. One ticked through the address and left to run out its minute ended as \code{recorded} and could be deleted. A live session showed no tick box and refused the address. Not tried on the OptiPlex at the time of writing.
+
+\textbf{Stopped is not failed (the same day, version 13.2).} Before deploying the above the author pointed at a wrong word of long standing. A job ended with \emph{Stop} was listed as \emph{Failed}, and its interrupted step said \emph{Failed} in red. The program stores such a job with the status \code{error} and a field \code{stopped}, and the pages looked at the status alone. Nothing failed: the user chose to end it. The same was true one step later, where a stopped translation leaves the job \emph{Done} with the transcript kept, but showed the translation step as \emph{Failed}.
+
+Only the words and colours were changed; the stored status values stay as they are, so nothing that reads them had to follow. A job with \code{stopped} gets the label \emph{Stopped}, in grey, in the list and on its page, and its interrupted step reads \emph{Stopped} with an amber edge. For the translation the pipeline now notes \code{llm_stopped} when the stop was asked for by the user, the step reads \emph{Stopped}, and the list says \emph{translation stopped} where it said \emph{no translation}. Results stored earlier have no such field and are recognised by the sentence in their warning. \emph{Failed} now means that something went wrong. On the bench, a job stopped during the transcription and one stopped during the translation showed the new labels in the list, in the label beside the title and in the steps.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3304,7 +3324,7 @@ Only these dates are recorded.
 \item[28 Nov 2026] The cut-off of kiwirecorder is explained from the source of the KiwiSDR server and the status pages of the two receivers (Section~\ref{sec:kiwicut}, version 1.8). Before noon an old USB sound unit is connected to the OptiPlex, its Line-In is selected and its level found with test recordings, and Kuulotin learns to record from a sound device (Section~\ref{sec:linein}, version 1.9). At noon the first recording through the unit is transcribed on the OptiPlex, \code{whisper-server} is measured, and live transcription is added to Kuulotin (Section~\ref{sec:live}, version 2.0). The first live session runs on the OptiPlex soon after; its lines ran out of the bottom of the page, which is corrected, and live translation is added as an experiment (Section~\ref{sec:livetr}, version 2.1). With Swedish amateurs on the band, a Swedish method and translation into Finnish follow (Section~\ref{sec:swedish}, version 2.2). At 12:54 a Chinese broadcast is transcribed and translated live. At 14:25, in a live English session, the graphics card falls off the bus; the machine has to be switched off and on (Section~\ref{sec:gpulost}, version 3.0). At 13:10 five minutes of a Chinese commentary are recorded; its translation takes sixteen minutes, a limit on reasoning is added, and the second run takes seven (Sections~\ref{sec:thinklimit} and~\ref{sec:thinkcmp}, versions 2.4 and 2.5).
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
-\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}).
+\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}). A recording can be kept and transcribed later (Section~\ref{sec:later}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3491,6 +3511,8 @@ Version & Date & Changes\\
 12.8 & 17 Dec 2026 & Section~\ref{sec:liveview}: \emph{Newest line} shown for the whole session; it also moves the page to the end of the list.\\
 12.9 & 17 Dec 2026 & Section~\ref{sec:liveview}: the colours stay on the result of a live session, in its two cards as well.\\
 13.0 & 17 Dec 2026 & Section~\ref{sec:liveview}: a wide view, a colour and a letter size for the translation card of every result.\\
+13.1 & 17 Dec 2026 & Section~\ref{sec:later}: \emph{Transcribe later}, a recording kept without transcribing it.\\
+13.2 & 17 Dec 2026 & Section~\ref{sec:later}: a job the user stopped is labelled \emph{Stopped}, not \emph{Failed}.\\
 \bottomrule
 \end{longtable}}
 

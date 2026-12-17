@@ -8,6 +8,15 @@ page are in `doc/whats_new.md`.
 ## [v.17122026] - 2026-12-17
 
 ### Added
+- A recording can be kept without transcribing it. `POST /job/<id>/later` (`on=1` or `0`)
+  sets `later` on a job that is recording; the tick box `#laterBox` of the recording card
+  sends it. When such a recording ends, `recording_done()` gives the job the new status
+  `recorded` and does not put it in the queue. `POST /job/<id>/transcribe` puts a `recorded`
+  job in the queue with its own method and settings; the time it stood kept is stored as
+  `held_s` and left out of the waiting time and the whole time. The result page shows the
+  card `#laterCard` with *Transcribe now*; the list of results shows the chip *Recorded*.
+  A `recorded` job can be played (`/job/<id>/audio` serves the recording itself until the
+  prepared audio exists), run again and deleted; it cannot be archived or summarised.
 - Result page, during a live session: a row `#liveTools` in the transcript card with two tick
   boxes. *Wide view* (`#liveWide`) puts the class `wide` on `#resultGrid`: one column, the
   translation card (`#englishCard`) out of the layout, a taller scrolling area and larger
@@ -30,6 +39,12 @@ page are in `doc/whats_new.md`.
   `rt_tr_size`.
 
 ### Changed
+- A job stopped by the user is named as such. A job with `stopped` set gets the chip
+  *Stopped* (`.chip.stopped`) in the list of results and on its page in place of *Failed*,
+  and its interrupted step reads *Stopped* (`.step.stopped`). The pipeline sets the new field
+  `llm_stopped` when the translation or tidying was stopped; that step then reads *Stopped*
+  and the list says *translation stopped* in place of *no translation*. Results stored
+  before this are recognised by their warning text. The stored `status` values are unchanged.
 - Result page, during a live session: the button `#followBtn` (*Newest line ↓*) is shown for
   the whole session and not only while the list is scrolled back. A click scrolls `#segs` to
   its end and moves the page (`.page`) so that the lower edge of the transcript card is 10 px

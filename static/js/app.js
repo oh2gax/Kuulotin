@@ -938,6 +938,9 @@ const RT = (function () {
                 : 'Move this result to the Archive? It has no audio; its texts are kept.')) e.preventDefault();
         });
 
+        // results made before the field llm_stopped existed say it in their warning
+        const llmStopped = job => !!job.llm_stopped || /^The (translation|tidying) was stopped\.$/.test(job.warning || '');
+
         function renderSteps(job) {
             const box = $('steps');
             box.textContent = '';
@@ -945,13 +948,15 @@ const RT = (function () {
                         : (job.steps.record ? ['record'] : []).concat(['audio', 'whisper', 'llm']);
             order.forEach(name => {
                 const st = job.steps[name], cap = job.capture;
-                const d = el('div', 'step ' + st.state);
+                // a step the user stopped is not a failed one: the whole job, or the translation alone
+                const halted = st.state === 'error' && (!!job.stopped || (name === 'llm' && llmStopped(job)));
+                const d = el('div', 'step ' + (halted ? 'stopped' : st.state));
                 d.appendChild(el('div', 'step-name', name === 'llm' && job.settings.llm_title ? 'Tidying the text' : STEP_NAMES[name]));
                 let text = '';
-                if (st.state === 'wait') text = 'Waiting';
+                if (st.state === 'wait') text = job.status === 'recorded' ? 'Not started' : 'Waiting';
                 else if (st.reused) text = 'From the earlier result';
                 else if (st.state === 'skip') text = 'Not asked for';
-                else if (st.state === 'error') text = 'Failed';
+                else if (st.state === 'error') text = halted ? 'Stopped' : 'Failed';
                 else if (st.state === 'done' && name === 'record') text = clock(st.seconds) + ' recorded';
                 else if (st.state === 'done' && name === 'live') text = clock(st.audio_s) + ' heard · ' + st.lines + (st.lines === 1 ? ' line' : ' lines');
                 else if (name === 'live') {
@@ -1157,6 +1162,7 @@ const RT = (function () {
             if (live && !segs.length && job.status === 'running' && box.firstElementChild && box.firstElementChild.classList.contains('waiting'))
                 box.firstElementChild.textContent = 'The text appears here a few seconds after it is spoken.';
             if (!segs.length && job.status === 'error') { box.textContent = ''; box.appendChild(el('div', 'waiting', 'No transcript was made.')); }
+            if (!segs.length && job.status === 'recorded') { box.textContent = ''; box.appendChild(el('div', 'waiting', 'Not transcribed yet.')); }
             lastSegs = segs;
             if (segs.length) {
                 // Words are counted where a script puts spaces between them. Chinese, Japanese, Thai and
@@ -1494,10 +1500,30 @@ const RT = (function () {
             drawProgramme(left);
         }
 
+        let laterBusy = false;
+        $('laterBox').addEventListener('change', async () => {
+            const box = $('laterBox'), body = new FormData();
+            body.append('on', box.checked ? '1' : '0');
+            laterBusy = true;
+            let ok = false;
+            try { ok = (await fetch(box.dataset.url, { method: 'POST', body })).ok; } catch (err) {}
+            if (!ok) box.checked = !box.checked;        // the recording has ended meanwhile, or the server did not answer
+            laterBusy = false;
+            clearTimeout(timer);
+            load();
+        });
+
         function renderRecording(job) {
             const live = !!(job.source && job.source.live);
             const on = job.status === 'recording' || (live && job.status === 'running' && job.step === 'live' && !!job.capture);
             $('recCard').hidden = !on;
+            // A recording that was kept for later: one button transcribes it with the method it was started with.
+            $('laterCard').hidden = job.status !== 'recorded';
+            if (job.status === 'recorded') {
+                const t = job.settings.llm_title ? ', and the text is tidied' : ', and the translation into ' + (job.settings.target_name || 'English') + ' follows';
+                $('laterHint').textContent = 'This recording has not been transcribed. Transcribe now does it with the method it was recorded with, ' +
+                    job.profile_name + (job.settings.llm_on ? t : '') + '. Run again, at the top of the page, offers another method and makes a result of its own.';
+            }
             $('runAgain').hidden = on || gone(job);              // nothing to run again without a recording
             // A transcript can be given to the language model again, also when the audio is gone.
             $('translateAgain').hidden = on || !job.can_translate || job.summary_state === 'queued' || job.summary_state === 'running';
@@ -1523,7 +1549,11 @@ const RT = (function () {
             $('recDevice').textContent = src.label + ', ' + CHANNEL_NAMES[src.channel];
             $('recClock').textContent = cap ? clock(cap.seconds) + ' of ' + clock(cap.limit_s) : '';
             $('recVerb').textContent = live ? 'Listening to' : 'Recording from';
-            $('stopBtn').textContent = live ? 'Stop listening' : 'Stop and transcribe';
+            // Transcribe later: the recording is kept when it ends; the choice can be changed while it runs.
+            $('laterLbl').hidden = live;
+            if (!laterBusy) $('laterBox').checked = !!job.later;
+            const later = !live && $('laterBox').checked;
+            $('stopBtn').textContent = live ? 'Stop listening' : later ? 'Stop and keep' : 'Stop and transcribe';
             const after = job.settings.llm_on ? (job.settings.llm_title ? 'The text is tidied when it ends.' : 'The translation is made when it ends.') : '';
             // While it runs, time can be added up to the longest recording allowed (max_record_min),
             // and taken away as long as more than that is left.
@@ -1544,7 +1574,7 @@ const RT = (function () {
             }
             $('recHint').textContent = 'It ends by itself at ' + clock(limit) + '. ' + (live
                 ? (job.no_audio ? 'Text only: the audio is not recorded. ' + after : (after || 'The recording and the text are kept.'))
-                : 'The transcription starts when it ends.');
+                : later ? 'The recording is kept when it ends, and transcribed when you ask for it on this page.' : 'The transcription starts when it ends.');
             if ($('discardBtn')) $('discardBtn').textContent = job.no_audio ? 'Discard the session' : 'Discard the recording';
             // A live session that detects its language can be told to detect it anew.
             $('redetectForm').hidden = !(live && job.settings.language === 'auto' && job.steps.live && job.steps.live.listening);
@@ -1579,9 +1609,10 @@ const RT = (function () {
 
         function renderRest(job) {
             const chip = $('jobChip');
-            const names = { done: 'Done', running: 'Running', queued: 'Waiting for its turn', error: 'Failed', recording: 'Recording' };
+            const names = { done: 'Done', running: 'Running', queued: 'Waiting for its turn', error: 'Failed', recording: 'Recording', recorded: 'Recorded' };
             chip.className = 'chip ' + job.status;
             chip.textContent = job.status === 'running' && job.step === 'live' ? 'Live' : names[job.status] || job.status;
+            if (job.stopped) { chip.className = 'chip stopped'; chip.textContent = 'Stopped'; }      // stopped by the user: not a failure
             // A finished job of which a summary is being made is at work again.
             const allOfIt = (job.summary_request || {}).length === 'full';
             if (job.summary_state === 'running') { chip.className = 'chip running'; chip.textContent = allOfIt ? 'Translating all' : 'Summarising'; }
