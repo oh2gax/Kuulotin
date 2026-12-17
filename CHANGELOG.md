@@ -18,10 +18,17 @@ page are in `doc/whats_new.md`.
   `rt_live_wide`, `rt_live_colours`, `rt_live_cx` and `rt_live_ce`. `liveView()` applies
   `rt_live_wide` only while the session runs. When the session ends the class `wide` is
   removed; on the result of a live session the row stays with *Wide view* alone, which then
-  holds for the open page only and is not stored. Ticked there, it shows the colour choices
-  again and the note `#liveWideNote` that the translation card is hidden.
+  holds for the open page only and is not stored; ticked there, it shows the note
+  `#liveWideNote` that the translation card is hidden. *Colours* and its lists stay on the
+  result of a live session, in the two cards as well, and are applied as stored.
 
 ### Changed
+- Result page, during a live session: the button `#followBtn` (*Newest line ↓*) is shown for
+  the whole session and not only while the list is scrolled back. A click scrolls `#segs` to
+  its end and moves the page (`.page`) so that the lower edge of the transcript card is 10 px
+  above the lower edge of the window. While the list does not follow, the button has the
+  class `paused`. The wide list is `100vh - 200px` high, which leaves the heading of the card
+  in view under the search bar.
 - Start page: the method cards (`.method`) show the name alone, without the icon; the summary
   is hidden unless the grid has the class `full`. The chosen method's summary is written into `#methodAbout`
   under the grid, and each card carries it as its `title`. The button `#methodMore`

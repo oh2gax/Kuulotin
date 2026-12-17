@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{12.7}
+\newcommand{\docversion}{12.9}
 \newcommand{\docdate}{17 December 2026}
 
 \pagestyle{fancy}
@@ -3199,6 +3199,16 @@ The row of tick boxes therefore stays on the result of a live session, with \emp
 
 Tested on the bench as before, with the preferences set to wide and coloured: after \emph{Stop listening} the page had two columns, the usual colours and the row with \emph{Wide view} unticked; ticking it gave the wide, coloured list and the note; it held when the job was done; a reload opened the result in two cards with the stored preferences unchanged; the page of an uploaded recording showed no row. One thing the bench cannot show: its stand-in model answers within a second, so the wide view was ticked on a job already done and not during a translation of minutes. The condition is the same for both, a live session that no longer runs.
 
+\textbf{A button to the newest line (the same day, version 12.8).} The wide list is nearly as high as the window, and the page above it still holds the steps, the notes, the meter and the buttons. The page therefore scrolls, and after any look upwards the lower part of the list, where the newest line is, lies below the edge of the window. The author found the place again with the mouse each time and asked for a shortcut near \emph{Copy}.
+
+A button of nearly that purpose existed: \emph{Newest line}, shown only while the list itself was scrolled back, which took the list to its end. It now does both jobs and is shown for the whole session. A click scrolls the list to its end and moves the page so that the lower edge of the transcript card stands 10 pixels above the lower edge of the window. Because it is always there, its appearance can no longer say that the list has stopped following; it is highlighted instead while that is so.
+
+Trying it showed a fault of the first version of the wide view. With the list at \code{100vh - 150px}, a card whose lower edge is at the lower edge of the window has its heading, and with it the button, under the search bar that stays at the top of the page. The wide list is now \code{100vh - 200px} high. On the bench, in a window 900 pixels high, a click from the top of the page moved it by 530 pixels: the list from 175 to 875, the heading with the button at 117, the search bar ending at 101. The measurement showed a second thing: in the two-card view the list has reached below the window since the lines of the programme on the frequency were added above it (Section~\ref{sec:stations}), 1157 against 900 in the same window. The button mends that with one click as well; the height of the list in that view is left as it is.
+
+\textbf{Colours in the two cards as well (the same day, version 12.9).} Version 12.7 tied the colours to the wide view once the session had ended, so that a finished result would look the same to every reader. The author met the consequence in the first session he watched to its end: the page shrank, as it should, and the colours and their lists were gone with the width, leaving \emph{Wide view} alone in the row. He asked for the colour choices in the small window too. The reasoning of 12.7 protected a reader who had not asked for anything; this reader had ticked \emph{Colours} himself and lost it at the moment the translation began.
+
+The colours are now independent of the width. The tick box and the two lists are shown wherever the row is shown, during the session and on its result, and the stored choice is applied in the two cards and in the wide view alike. The end of the session changes the width only. On the bench: after \emph{Stop listening} the list was $475\times425$ pixels in two columns with the transcript in blue and the live translation in green, 16\,px, and the lists in place; a reload showed the same; unticking \emph{Colours} gave the usual colours in either width.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3470,6 +3480,8 @@ Version & Date & Changes\\
 12.5 & 17 Dec 2026 & Section~\ref{sec:methodfind}: the method cards without icons, in four columns.\\
 12.6 & 17 Dec 2026 & Section~\ref{sec:liveview}: a wide view and colours for a running live session.\\
 12.7 & 17 Dec 2026 & Section~\ref{sec:liveview}: confirmed on the OptiPlex; the wide view can be chosen again after the session.\\
+12.8 & 17 Dec 2026 & Section~\ref{sec:liveview}: \emph{Newest line} shown for the whole session; it also moves the page to the end of the list.\\
+12.9 & 17 Dec 2026 & Section~\ref{sec:liveview}: the colours stay on the result of a live session, in its two cards as well.\\
 \bottomrule
 \end{longtable}}
 

@@ -481,7 +481,7 @@ mark.spot.cur { background: var(--amber); color: #111; }
 
 /* ── Graphics card: tiles and time charts ── */
 .filter-row { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-.quick-btn.seg.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-dim); }
+#followBtn.paused, .quick-btn.seg.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-dim); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .card .tiles { margin-bottom: 10px; }
 .tile { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
@@ -605,8 +605,9 @@ mark.spot.cur { background: var(--amber); color: #111; }
 /* wide: one column, the translation's card out of the way, more room and larger letters */
 .result-grid.wide { grid-template-columns: 1fr; }
 .result-grid.wide #englishCard { display: none; }
-.result-grid.wide .segs.live { max-height: calc(100vh - 150px); min-height: 48vh; }
-.result-grid.wide:not(.full) .segs:not(.live) { max-height: calc(100vh - 150px); }
+/* the heights leave room for the heading of the card and the search bar that stays at the top of the page */
+.result-grid.wide .segs.live { max-height: calc(100vh - 200px); min-height: 48vh; }
+.result-grid.wide:not(.full) .segs:not(.live) { max-height: calc(100vh - 220px); }
 .result-grid.wide .seg { padding: 6px 8px; gap: 14px; }
 .result-grid.wide .seg-t { font-size: 13px; }
 .result-grid.wide .seg-x { font-size: 18px; line-height: 1.55; }

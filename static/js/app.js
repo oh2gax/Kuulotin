@@ -892,15 +892,22 @@ const RT = (function () {
             btn.disabled = false;
         });
 
+        // Newest line: the list goes to its end and follows again, and the page is moved so that the
+        // lower edge of the transcript card is at the lower edge of the window. The button is there
+        // for the whole session, and is marked while the list is scrolled back and does not follow.
         $('followBtn').addEventListener('click', () => {
-            const box = $('segs');
+            const box = $('segs'), page = box.closest('.page'), card = box.closest('.card');
             box.scrollTop = box.scrollHeight;
-            $('followBtn').hidden = true;
+            $('followBtn').classList.remove('paused');
+            if (page && card) {
+                const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                page.scrollBy({ top: card.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom + 10, behavior: still ? 'auto' : 'smooth' });
+            }
         });
         $('segs').addEventListener('scroll', () => {
             const box = $('segs');
             if (box.classList.contains('live'))
-                $('followBtn').hidden = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+                $('followBtn').classList.toggle('paused', box.scrollHeight - box.scrollTop - box.clientHeight >= 48);
         });
         $('discardForm').addEventListener('submit', e => {
             if (!confirm('Throw this recording away? Nothing of it is kept.')) e.preventDefault();
@@ -1013,8 +1020,9 @@ const RT = (function () {
            the live translation. While the session runs the page opens as the reader last had it.
            When the session ends the page goes back to its two cards by itself, which also tells
            the reader that the translation has begun. From then on Wide view is a choice for the
-           open page only: ticked again, it brings back the view of the session, colours included,
-           during the translation or on the finished result. */
+           open page only: ticked again, it brings back the wide view, during the translation or on
+           the finished result. The colours are not touched by the end of the session: they stay
+           as chosen, in the two cards as well, on every result of a live session. */
         const viewRecall = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
         const viewKeep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
         let viewJob = null, viewLive = false, viewReady = false, viewAfter = false;
@@ -1047,11 +1055,10 @@ const RT = (function () {
             // after the session: only for a session that left lines to read
             const after = !liveNow && !!job.steps.live && (job.segments || []).length > 0;
             const wide = liveNow ? viewRecall('rt_live_wide') === '1' : after && viewAfter;
-            const colours = (liveNow || wide) && $('liveColours').checked;
+            const colours = (liveNow || after) && $('liveColours').checked;
             $('liveTools').hidden = !(liveNow || after);
             $('liveWide').checked = wide;
             grid.classList.toggle('wide', wide);
-            $('liveColoursBox').hidden = !(liveNow || wide);
             $('liveColourBox').hidden = !colours;
             $('liveCeBox').hidden = !(job.settings.live_translate || (job.segments || []).some(s => s.en));
             $('liveWideNote').hidden = !(after && wide && job.settings.llm_on);
@@ -1073,7 +1080,7 @@ const RT = (function () {
             const liveNow = live && !done && (job.status === 'running' || job.status === 'queued');
             box.classList.toggle('live', liveNow);
             liveView(job, liveNow);
-            if (!liveNow) $('followBtn').hidden = true;
+            $('followBtn').hidden = !liveNow;
             const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
             // While Whisper runs lines are only added; at the end the list is rebuilt once,
             // because the final list comes from the subtitle file and can differ slightly.
@@ -1112,7 +1119,7 @@ const RT = (function () {
             }
             if (liveNow) {
                 if (atEnd) box.scrollTop = box.scrollHeight;
-                $('followBtn').hidden = atEnd;
+                $('followBtn').classList.toggle('paused', !atEnd);
             }
             if (live && !segs.length && job.status === 'running' && box.firstElementChild && box.firstElementChild.classList.contains('waiting'))
                 box.firstElementChild.textContent = 'The text appears here a few seconds after it is spoken.';

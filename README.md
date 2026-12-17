@@ -144,7 +144,7 @@ methods for English traffic.
   of the session can be run again through a method in one piece for a more accurate text.
   *Wide view* gives the transcript the whole width and larger letters, and *Colours* tells the
   lines of the transcript and of the live translation apart. The page returns to its two cards
-  when the session ends; the wide view can be chosen again on the result.
+  when the session ends; the wide view can be chosen again on the result, and the colours stay.
 - The transcript appears line by line while Whisper works, then the translation.
 - Every line starts with its time; a click plays the recording from there.
 - For Chinese: the original and the English side by side, the model's corrections below, and
