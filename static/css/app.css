@@ -617,3 +617,18 @@ mark.spot.cur { background: var(--amber); color: #111; }
 .result-grid.wide .segs[lang=ta] .seg-x, .result-grid.wide .segs[lang=hi] .seg-x, .result-grid.wide .segs[lang=bn] .seg-x, .result-grid.wide .segs[lang=te] .seg-x,
 .result-grid.wide .segs[lang=ml] .seg-x, .result-grid.wide .segs[lang=kn] .seg-x, .result-grid.wide .segs[lang=th] .seg-x, .result-grid.wide .segs[lang=my] .seg-x,
 .result-grid.wide .segs[lang=km] .seg-x, .result-grid.wide .segs[lang=am] .seg-x { font-size: 21px; }
+
+/* ── The view of the translation: wide, in a colour, in larger letters ── */
+#english[data-c=blue] { color: var(--ln-blue); }
+#english[data-c=green] { color: var(--ln-green); }
+#english[data-c=amber] { color: var(--ln-amber); }
+#english[data-c=orange] { color: var(--ln-orange); }
+#english[data-c=pink] { color: var(--ln-pink); }
+#english[data-c=violet] { color: var(--ln-violet); }
+#english[data-c=cyan] { color: var(--ln-cyan); }
+#english[data-s=l] { font-size: 16px; }
+#english[data-s=xl] { font-size: 18px; }
+#english[data-s=xxl] { font-size: 21px; }
+.result-grid.wide-tr { grid-template-columns: 1fr; }
+.result-grid.wide-tr #transcriptCard { display: none; }
+.result-grid.wide-tr:not(.full) .prose { max-height: calc(100vh - 220px); }

@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{12.9}
+\newcommand{\docversion}{13.0}
 \newcommand{\docdate}{17 December 2026}
 
 \pagestyle{fancy}
@@ -3209,6 +3209,14 @@ Trying it showed a fault of the first version of the wide view. With the list at
 
 The colours are now independent of the width. The tick box and the two lists are shown wherever the row is shown, during the session and on its result, and the stored choice is applied in the two cards and in the wide view alike. The end of the session changes the width only. On the bench: after \emph{Stop listening} the list was $475\times425$ pixels in two columns with the transcript in blue and the live translation in green, 16\,px, and the lists in place; a reload showed the same; unticking \emph{Colours} gave the usual colours in either width.
 
+\textbf{The same for the translation (the same day, version 13.0).} With the transcript settled, the author asked for the same on the other card: a colour for the translation, a wide view, and a choice of letter size, with the present size and white as the default.
+
+The translation card differs from the transcript of a live session in two ways, and the row built for it follows them. It exists on every result with a translation, not only after a live session, so the row is shown wherever the card has text, also while the answer is still being written. And it holds one kind of text, so one list of colours is enough; the list starts at \emph{Usual}, which is the white of the dark theme and the dark grey of the light one, and a tick box in front of it would add nothing. The seven colours are those of the transcript lines. \emph{Text size} has four steps: usual (14\,px), 16, 18 and 21\,px. Here the size is a choice of its own and not a consequence of the width, as it is for the transcript: a translation of 1,500 words is read for minutes, and whether larger letters help depends on the reader and the screen, not on whether the transcript happens to be hidden.
+
+\emph{Wide view} takes the transcript card out of the layout and gives the translation the whole width, with a scrolling area of \code{100vh - 220px}. Like the wide view of a finished session it belongs to the open page and is not stored: a result opens with its two cards. Colour and size are stored and apply to every result. Only one of the two cards can be wide; ticking one unticks the other.
+
+Tried on the bench on finished results: an uploaded recording opened with the row and the usual 14\,px; green and \emph{Larger} gave 18\,px in green in both widths; wide turned a text area of $475\times540$ pixels into one of $994\times680$ in a window of $1320\times900$ and hid the transcript; a reload opened two cards with colour and size kept. On the result of a live session the two wide views switched each other off in both directions. A result without a translation has no row. One limit is known: \emph{Show in full} sits on the transcript card, so it cannot be reached while the translation is wide.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3296,7 +3304,7 @@ Only these dates are recorded.
 \item[28 Nov 2026] The cut-off of kiwirecorder is explained from the source of the KiwiSDR server and the status pages of the two receivers (Section~\ref{sec:kiwicut}, version 1.8). Before noon an old USB sound unit is connected to the OptiPlex, its Line-In is selected and its level found with test recordings, and Kuulotin learns to record from a sound device (Section~\ref{sec:linein}, version 1.9). At noon the first recording through the unit is transcribed on the OptiPlex, \code{whisper-server} is measured, and live transcription is added to Kuulotin (Section~\ref{sec:live}, version 2.0). The first live session runs on the OptiPlex soon after; its lines ran out of the bottom of the page, which is corrected, and live translation is added as an experiment (Section~\ref{sec:livetr}, version 2.1). With Swedish amateurs on the band, a Swedish method and translation into Finnish follow (Section~\ref{sec:swedish}, version 2.2). At 12:54 a Chinese broadcast is transcribed and translated live. At 14:25, in a live English session, the graphics card falls off the bus; the machine has to be switched off and on (Section~\ref{sec:gpulost}, version 3.0). At 13:10 five minutes of a Chinese commentary are recorded; its translation takes sixteen minutes, a limit on reasoning is added, and the second run takes seven (Sections~\ref{sec:thinklimit} and~\ref{sec:thinkcmp}, versions 2.4 and 2.5).
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
-\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards (Section~\ref{sec:liveview}).
+\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3482,6 +3490,7 @@ Version & Date & Changes\\
 12.7 & 17 Dec 2026 & Section~\ref{sec:liveview}: confirmed on the OptiPlex; the wide view can be chosen again after the session.\\
 12.8 & 17 Dec 2026 & Section~\ref{sec:liveview}: \emph{Newest line} shown for the whole session; it also moves the page to the end of the list.\\
 12.9 & 17 Dec 2026 & Section~\ref{sec:liveview}: the colours stay on the result of a live session, in its two cards as well.\\
+13.0 & 17 Dec 2026 & Section~\ref{sec:liveview}: a wide view, a colour and a letter size for the translation card of every result.\\
 \bottomrule
 \end{longtable}}
 

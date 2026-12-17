@@ -72,7 +72,7 @@
         </div>
     </div>
     <div class="result-grid" id="resultGrid">
-        <div class="card">
+        <div class="card" id="transcriptCard">
             <div class="card-lbl"><span class="card-head"><span id="transcriptTitle">{{ job.transcript_title }}</span><span class="right hint" style="margin:0" id="segCount"></span><span class="right hint" style="margin:0" id="whisperModelName">{% if job.settings.whisper_model %}Whisper {{ job.settings.whisper_model }}{% endif %}</span></span><span class="card-tools"><button class="quick-btn copy-btn" type="button" id="copyTranscript" hidden title="Copy this text to the clipboard">Copy</button><button class="quick-btn" type="button" id="tallBtn" hidden title="Show the whole text on the page, or let it scroll inside its card">Show in full</button><button class="quick-btn" type="button" id="followBtn" hidden title="Show the newest line at the lower edge of the window, and keep following the text">Newest line ↓</button></span></div>
             <div class="live-tools" id="liveTools" hidden>
                 <label class="check" title="The transcript over the whole width, with larger letters. When the session ends the page goes back to its two cards by itself; tick this again to read the conversation wide."><input type="checkbox" id="liveWide"> Wide view</label>
@@ -87,6 +87,14 @@
         </div>
         <div class="card" id="englishCard" hidden>
             <div class="card-lbl"><span class="card-head"><span id="llmTitle">{{ job.settings.llm_title or ((job.settings.target_name or 'English') ~ ' translation') }}</span><span class="right hint" style="margin:0" id="llmCount"></span><span class="right hint" style="margin:0" id="llmModelName"></span></span><span class="card-tools"><button class="quick-btn copy-btn" type="button" id="copyLlm" hidden title="Copy this text to the clipboard">Copy</button></span></div>
+            <div class="live-tools" id="trTools" hidden>
+                <label class="check" title="This text over the whole width of the page. The transcript card is hidden meanwhile."><input type="checkbox" id="trWide"> Wide view</label>
+                <span class="live-colours">
+                    <label for="trColour">Colour</label><select id="trColour" aria-label="Colour of this text"><option value="">Usual</option><option value="blue">Blue</option><option value="green">Green</option><option value="amber">Amber</option><option value="orange">Orange</option><option value="pink">Pink</option><option value="violet">Violet</option><option value="cyan">Turquoise</option></select>
+                    <span><label for="trSize">Text size</label><select id="trSize" aria-label="Size of this text"><option value="">Usual</option><option value="l">Large</option><option value="xl">Larger</option><option value="xxl">Largest</option></select></span>
+                </span>
+                <span class="hint" style="margin:0" id="trWideNote" hidden>The transcript card is hidden while this is ticked.</span>
+            </div>
             <div class="prose" id="english"><div class="waiting">{{ 'The tidied text' if job.settings.llm_title else 'The translation' }} follows when the transcript is complete.</div></div>
         </div>
     </div>

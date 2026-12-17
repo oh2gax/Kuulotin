@@ -21,6 +21,13 @@ page are in `doc/whats_new.md`.
   holds for the open page only and is not stored; ticked there, it shows the note
   `#liveWideNote` that the translation card is hidden. *Colours* and its lists stay on the
   result of a live session, in the two cards as well, and are applied as stored.
+- Result page: a row `#trTools` in the translation card (`#englishCard`), shown when the card
+  has text. *Wide view* (`#trWide`) puts the class `wide-tr` on `#resultGrid`: one column, the
+  transcript card (`#transcriptCard`) out of the layout; it holds for the open page and is not
+  stored, and it and the wide view of the transcript switch each other off. The lists
+  `#trColour` and `#trSize` set `data-c` (the colours of `--ln-*`) and `data-s` (`l` 16 px,
+  `xl` 18 px, `xxl` 21 px) on `#english`, and are kept in the browser as `rt_tr_colour` and
+  `rt_tr_size`.
 
 ### Changed
 - Result page, during a live session: the button `#followBtn` (*Newest line ↓*) is shown for

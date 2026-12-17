@@ -1045,7 +1045,9 @@ const RT = (function () {
                 $('liveWide').addEventListener('change', () => keepEnd(() => {
                     if (viewLive) viewKeep('rt_live_wide', $('liveWide').checked ? '1' : '');
                     else viewAfter = $('liveWide').checked;
+                    if ($('liveWide').checked) trWide = false;      // one of the two cards is wide, not both
                     liveView(viewJob, viewLive);
+                    trView();
                 }));
                 $('liveColours').addEventListener('change', () => keepEnd(() => {
                     viewKeep('rt_live_colours', $('liveColours').checked ? '1' : '');
@@ -1069,6 +1071,37 @@ const RT = (function () {
                 delete box.dataset.cx;
                 delete box.dataset.ce;
             }
+        }
+
+        /* The view of the translation, or of the text a method tidies. A colour and a size of the
+           letters, kept in this browser and used for every result; and the text over the whole
+           width, the transcript card out of the way, which holds for the open page only. The row
+           is there as soon as the card has text. */
+        let trWide = false, trHas = false, trReady = false;
+        function trView(has) {
+            if (has !== undefined) trHas = has;
+            const text = $('english');
+            if (!trReady) {
+                trReady = true;
+                [['trColour', 'rt_tr_colour', 'c'], ['trSize', 'rt_tr_size', 's']].forEach(([id, key]) => {
+                    const v = viewRecall(key);
+                    if (v && Array.from($(id).options).some(o => o.value === v)) $(id).value = v;
+                    $(id).addEventListener('change', () => { viewKeep(key, $(id).value); trView(); });
+                });
+                $('trWide').addEventListener('change', () => {
+                    trWide = $('trWide').checked;
+                    if (trWide) viewAfter = false;                  // one of the two cards is wide, not both
+                    if (viewJob) liveView(viewJob, viewLive);
+                    trView();
+                });
+            }
+            const wide = trHas && trWide && !viewLive;
+            $('trTools').hidden = !trHas;
+            $('trWide').checked = wide;
+            $('trWideNote').hidden = !wide;
+            $('resultGrid').classList.toggle('wide-tr', wide);
+            if ($('trColour').value) text.dataset.c = $('trColour').value; else delete text.dataset.c;
+            if ($('trSize').value) text.dataset.s = $('trSize').value; else delete text.dataset.s;
         }
 
         function renderSegs(job) {
@@ -1398,6 +1431,7 @@ const RT = (function () {
             const eng = transKey ? sec[transKey] : null;
             const text = eng || job.llm_text;
             if (text) $('english').textContent = text;
+            trView(!!text);
             // When the answer is complete: how long it is.
             const whole = (job.steps.llm || {}).state === 'done' ? (text || '').trim() : '';
             $('llmCount').textContent = whole ? whole.split(/\s+/).length + ' words · ' + whole.length + ' characters' : '';
