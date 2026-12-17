@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{12.5}
+\newcommand{\docversion}{12.6}
 \newcommand{\docdate}{17 December 2026}
 
 \pagestyle{fancy}
@@ -3177,6 +3177,22 @@ On the bench: the remaining time and the next start on twelve cases by hand, amo
 
 \textbf{Confirmed, and one thing left out (15 and 16 December).} The author deployed the sorting and the ticked box and saw both work. He then asked for the power of the transmitter in the list. EiBi's schedule has no such field; its README names a power for a few of its 1,700 sites, which says something about a site and nothing about a broadcast. \emph{On the Dial} shows the power because it also reads the lists of HFCC and Aoki, which give it for each transmission. A second source for this one column was not thought worth it: another download, a matching by frequency, time and site that will not find a partner for every row, and nothing for utility stations. The page stays with EiBi; HFCC is where the power would come from if it is wanted later.
 
+\subsection{A wide view and colours for a live session (17 December 2026)}
+\label{sec:liveview}
+
+During a live session the result page shows two cards side by side: the transcript on the left and, on the right, a translation card that says only that the translation follows when the transcript is complete. Half of the width is unused for as long as the session runs, and in that time the transcript is the thing that is read, often from a chair pushed back from the screen while the receiver is tuned. The author asked for three things: the transcript over that unused half, larger letters when it is, and colours that tell the lines of Whisper and the lines of the live translation (Section~\ref{sec:livetr}) apart, with the page back to normal when the actual translation starts.
+
+\textbf{What was built.} A row with two tick boxes at the top of the transcript card, shown only while a live session runs.
+\begin{itemize}
+\item \emph{Wide view} puts the grid of the two cards into one column and takes the translation card out of the layout. The scrolling area of the transcript, which is sized to the window, grows from \code{100vh - 462px} to \code{100vh - 150px}, and the letters grow: the transcript from 14 to 18\,px (16 to 21\,px for the scripts that are already set larger, such as Chinese and Arabic), the live translation from 13 to 16\,px.
+\item \emph{Colours} sets two attributes on the list of lines, and two small lists choose their values: seven colours, blue for the transcript and green for the translation to begin with, as asked. The colours are variables of the style sheet with one value for the dark theme and a darker one for the light theme, so that they stay readable on both grounds. Without live translation only the list for the transcript is shown.
+\end{itemize}
+The four choices are kept in the browser's storage, so they belong to the reader and the screen, not to the result: a second browser on another machine can show the same session in the normal layout.
+
+\textbf{The way back.} Nothing has to be undone by hand. The page already knows whether a live session is running, because the same condition gives the transcript its own scrolling area; the view options hang on that condition. When the session ends, by its length or by \emph{Stop listening}, the next status answer no longer satisfies it: the row disappears, the grid is two columns again and the translation card is back before the language model has written its first word. The colours go with it. A finished result is read in a different way, with the translation beside the text, and it should look the same whichever way the session was watched.
+
+\textbf{Tested} on the bench with stand-ins for the sound device, \code{whisper-server} and the language server, in a session of the Chinese method with live translation. Ticking \emph{Wide view} turned a list of $475\times438$ pixels into one of $994\times750$ in a window of $1320\times900$ and the letters from 16 to 21\,px; \emph{Colours} gave the two kinds of lines their colours, and other colours when chosen; a reload of the page came back wide and coloured. After \emph{Stop listening} the first look at the page, six seconds later, showed two columns, the translation card and the usual colours. Not seen on the OptiPlex yet at the time of writing.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3264,7 +3280,7 @@ Only these dates are recorded.
 \item[28 Nov 2026] The cut-off of kiwirecorder is explained from the source of the KiwiSDR server and the status pages of the two receivers (Section~\ref{sec:kiwicut}, version 1.8). Before noon an old USB sound unit is connected to the OptiPlex, its Line-In is selected and its level found with test recordings, and Kuulotin learns to record from a sound device (Section~\ref{sec:linein}, version 1.9). At noon the first recording through the unit is transcribed on the OptiPlex, \code{whisper-server} is measured, and live transcription is added to Kuulotin (Section~\ref{sec:live}, version 2.0). The first live session runs on the OptiPlex soon after; its lines ran out of the bottom of the page, which is corrected, and live translation is added as an experiment (Section~\ref{sec:livetr}, version 2.1). With Swedish amateurs on the band, a Swedish method and translation into Finnish follow (Section~\ref{sec:swedish}, version 2.2). At 12:54 a Chinese broadcast is transcribed and translated live. At 14:25, in a live English session, the graphics card falls off the bus; the machine has to be switched off and on (Section~\ref{sec:gpulost}, version 3.0). At 13:10 five minutes of a Chinese commentary are recorded; its translation takes sixteen minutes, a limit on reasoning is added, and the second run takes seven (Sections~\ref{sec:thinklimit} and~\ref{sec:thinkcmp}, versions 2.4 and 2.5).
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
-\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away.
+\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours (Section~\ref{sec:liveview}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3446,6 +3462,7 @@ Version & Date & Changes\\
 12.3 & 16 Dec 2026 & Section~\ref{sec:monitor}: monitoring goes on from page to page (Kuulotin v.16122026). Section~\ref{sec:stations}: the sorting confirmed on the author's machine; the power of a transmitter is not in EiBi's list and was left out.\\
 12.4 & 17 Dec 2026 & Section~\ref{sec:methodfind}: the method cards show the name alone, with the description of the chosen one under them (Kuulotin v.17122026). Section~\ref{sec:monitor}: monitoring from page to page confirmed on the author's machine.\\
 12.5 & 17 Dec 2026 & Section~\ref{sec:methodfind}: the method cards without icons, in four columns.\\
+12.6 & 17 Dec 2026 & Section~\ref{sec:liveview}: a wide view and colours for a running live session.\\
 \bottomrule
 \end{longtable}}
 

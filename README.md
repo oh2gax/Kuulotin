@@ -142,6 +142,8 @@ methods for English traffic.
   buttons to end it early, make it longer or shorter, or throw it away.
 - Live transcription from the same device: the lines appear as they are spoken, and the recording
   of the session can be run again through a method in one piece for a more accurate text.
+  While it runs, *Wide view* gives the transcript the whole width and larger letters, and
+  *Colours* tells the lines of the transcript and of the live translation apart.
 - The transcript appears line by line while Whisper works, then the translation.
 - Every line starts with its time; a click plays the recording from there.
 - For Chinese: the original and the English side by side, the model's corrections below, and

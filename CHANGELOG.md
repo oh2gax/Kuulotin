@@ -7,6 +7,17 @@ page are in `doc/whats_new.md`.
 
 ## [v.17122026] - 2026-12-17
 
+### Added
+- Result page, during a live session: a row `#liveTools` in the transcript card with two tick
+  boxes. *Wide view* (`#liveWide`) puts the class `wide` on `#resultGrid`: one column, the
+  translation card (`#englishCard`) out of the layout, a taller scrolling area and larger
+  letters for `.seg-x` and `.seg-en`. *Colours* (`#liveColours`) sets `data-cx` and `data-ce`
+  on `#segs` from the lists `#liveCx` and `#liveCe` (blue, green, amber, orange, pink, violet,
+  cyan; CSS variables `--ln-*`, with their own values in the light theme), which colour the
+  transcript lines and the live translation lines. The choices are kept in the browser as
+  `rt_live_wide`, `rt_live_colours`, `rt_live_cx` and `rt_live_ce`. `liveView()` applies them
+  only while the session runs; when it ends, the row is hidden and the classes are removed.
+
 ### Changed
 - Start page: the method cards (`.method`) show the name alone, without the icon; the summary
   is hidden unless the grid has the class `full`. The chosen method's summary is written into `#methodAbout`

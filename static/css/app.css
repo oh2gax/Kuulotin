@@ -2,6 +2,8 @@
 
 /* ── CSS Variables: Dark (default) ── */
 :root {
+    /* the colours a reader can give the lines of a live session */
+    --ln-blue: #6cb6ff; --ln-green: #5fd38d; --ln-amber: #f0b84a; --ln-orange: #ff9a5c; --ln-pink: #ff8fb8; --ln-violet: #b9a2ff; --ln-cyan: #5cd6e0;
     color-scheme: dark;
     --bg-base:       #111827;
     --bg-surface:    #1f2937;
@@ -30,6 +32,8 @@
 }
 /* ── CSS Variables: Light ── */
 html.light {
+    /* the colours a reader can give the lines of a live session */
+    --ln-blue: #0b5cad; --ln-green: #17703a; --ln-amber: #8a5a00; --ln-orange: #b04a00; --ln-pink: #b0245a; --ln-violet: #5b3cc4; --ln-cyan: #0b6f78;
     color-scheme: light;
     --bg-base:       #f1f5f9;
     --bg-surface:    #ffffff;
@@ -577,3 +581,37 @@ mark.spot.cur { background: var(--amber); color: #111; }
 .rec-sked strong { color: var(--text-primary); font-weight: 600; }
 .rec-sked .dim { margin-top: 2px; }
 #methodMore { padding: 4px 10px; font-size: 12px; margin: -4px 0 0; }
+
+/* ── The view of a live session: wide, and in colours ── */
+.live-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: -2px 0 8px; font-size: 12.5px; color: var(--text-secondary); }
+.live-tools label.check { white-space: nowrap; }
+.live-colours { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.live-colours > span { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; }
+.live-tools select { width: auto; padding: 2px 6px; font-size: 12px; }
+.segs[data-cx=blue] .seg-x { color: var(--ln-blue); }
+.segs[data-ce=blue] .seg-en { color: var(--ln-blue); }
+.segs[data-cx=green] .seg-x { color: var(--ln-green); }
+.segs[data-ce=green] .seg-en { color: var(--ln-green); }
+.segs[data-cx=amber] .seg-x { color: var(--ln-amber); }
+.segs[data-ce=amber] .seg-en { color: var(--ln-amber); }
+.segs[data-cx=orange] .seg-x { color: var(--ln-orange); }
+.segs[data-ce=orange] .seg-en { color: var(--ln-orange); }
+.segs[data-cx=pink] .seg-x { color: var(--ln-pink); }
+.segs[data-ce=pink] .seg-en { color: var(--ln-pink); }
+.segs[data-cx=violet] .seg-x { color: var(--ln-violet); }
+.segs[data-ce=violet] .seg-en { color: var(--ln-violet); }
+.segs[data-cx=cyan] .seg-x { color: var(--ln-cyan); }
+.segs[data-ce=cyan] .seg-en { color: var(--ln-cyan); }
+/* wide: one column, the translation's card out of the way, more room and larger letters */
+.result-grid.wide { grid-template-columns: 1fr; }
+.result-grid.wide #englishCard { display: none; }
+.result-grid.wide .segs.live { max-height: calc(100vh - 150px); min-height: 48vh; }
+.result-grid.wide .seg { padding: 6px 8px; gap: 14px; }
+.result-grid.wide .seg-t { font-size: 13px; }
+.result-grid.wide .seg-x { font-size: 18px; line-height: 1.55; }
+.result-grid.wide .seg-en { font-size: 16px; line-height: 1.5; margin: 2px 0 5px; }
+.result-grid.wide .segs[lang=zh] .seg-x, .result-grid.wide .segs[lang=ja] .seg-x, .result-grid.wide .segs[lang=ko] .seg-x, .result-grid.wide .segs[lang=yue] .seg-x,
+.result-grid.wide .segs[lang=ar] .seg-x, .result-grid.wide .segs[lang=fa] .seg-x, .result-grid.wide .segs[lang=ur] .seg-x, .result-grid.wide .segs[lang=ps] .seg-x,
+.result-grid.wide .segs[lang=ta] .seg-x, .result-grid.wide .segs[lang=hi] .seg-x, .result-grid.wide .segs[lang=bn] .seg-x, .result-grid.wide .segs[lang=te] .seg-x,
+.result-grid.wide .segs[lang=ml] .seg-x, .result-grid.wide .segs[lang=kn] .seg-x, .result-grid.wide .segs[lang=th] .seg-x, .result-grid.wide .segs[lang=my] .seg-x,
+.result-grid.wide .segs[lang=km] .seg-x, .result-grid.wide .segs[lang=am] .seg-x { font-size: 21px; }

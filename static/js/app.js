@@ -1008,6 +1008,46 @@ const RT = (function () {
             box.hidden = !box.childNodes.length;
         }
 
+        /* The view of a live session. Two choices of the reader, kept in this browser: the transcript
+           over both columns with larger letters, and colours for the lines of the transcript and of
+           the live translation. Both hold only while the session runs. When it ends and the
+           translation is made, the page is as it always is, with the translation beside the text. */
+        const viewRecall = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const viewKeep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        let viewJob = null, viewLive = false, viewReady = false;
+        function liveView(job, liveNow) {
+            viewJob = job; viewLive = liveNow;
+            const grid = $('resultGrid'), box = $('segs');
+            if (!viewReady) {
+                viewReady = true;
+                $('liveWide').checked = viewRecall('rt_live_wide') === '1';
+                $('liveColours').checked = viewRecall('rt_live_colours') === '1';
+                [['liveCx', 'rt_live_cx'], ['liveCe', 'rt_live_ce']].forEach(([id, key]) => {
+                    const v = viewRecall(key);
+                    if (v && Array.from($(id).options).some(o => o.value === v)) $(id).value = v;
+                    $(id).addEventListener('change', () => { viewKeep(key, $(id).value); liveView(viewJob, viewLive); });
+                });
+                [['liveWide', 'rt_live_wide'], ['liveColours', 'rt_live_colours']].forEach(([id, key]) =>
+                    $(id).addEventListener('change', () => {
+                        const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+                        viewKeep(key, $(id).checked ? '1' : '');
+                        liveView(viewJob, viewLive);
+                        if (atEnd) box.scrollTop = box.scrollHeight;       // the newest line stays in view
+                    }));
+            }
+            $('liveTools').hidden = !liveNow;
+            grid.classList.toggle('wide', liveNow && $('liveWide').checked);
+            $('liveColourBox').hidden = !$('liveColours').checked;
+            $('liveCeBox').hidden = !job.settings.live_translate;
+            if (liveNow && $('liveColours').checked) {
+                box.dataset.cx = $('liveCx').value;
+                box.dataset.ce = $('liveCe').value;
+            } else {
+                delete box.dataset.cx;
+                delete box.dataset.ce;
+            }
+        }
+
         function renderSegs(job) {
             const box = $('segs'), segs = job.segments || [];
             const live = !!job.steps.live, done = (job.steps.live || job.steps.whisper).state === 'done';
@@ -1016,6 +1056,7 @@ const RT = (function () {
             // scrolling back to the end, or the button, takes it up again.
             const liveNow = live && !done && (job.status === 'running' || job.status === 'queued');
             box.classList.toggle('live', liveNow);
+            liveView(job, liveNow);
             if (!liveNow) $('followBtn').hidden = true;
             const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
             // While Whisper runs lines are only added; at the end the list is rebuilt once,

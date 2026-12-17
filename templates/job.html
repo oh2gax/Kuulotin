@@ -74,6 +74,14 @@
     <div class="result-grid" id="resultGrid">
         <div class="card">
             <div class="card-lbl"><span class="card-head"><span id="transcriptTitle">{{ job.transcript_title }}</span><span class="right hint" style="margin:0" id="segCount"></span><span class="right hint" style="margin:0" id="whisperModelName">{% if job.settings.whisper_model %}Whisper {{ job.settings.whisper_model }}{% endif %}</span></span><span class="card-tools"><button class="quick-btn copy-btn" type="button" id="copyTranscript" hidden title="Copy this text to the clipboard">Copy</button><button class="quick-btn" type="button" id="tallBtn" hidden title="Show the whole text on the page, or let it scroll inside its card">Show in full</button><button class="quick-btn" type="button" id="followBtn" hidden title="Go back to the end of the text and stay there">Newest line ↓</button></span></div>
+            <div class="live-tools" id="liveTools" hidden>
+                <label class="check" title="The transcript over the whole width, with larger letters, while the session runs. The translation gets its place back when the session ends."><input type="checkbox" id="liveWide"> Wide view</label>
+                <label class="check" title="A colour for the lines of the transcript and another for the lines of the live translation, to tell them apart at a glance"><input type="checkbox" id="liveColours"> Colours</label>
+                <span class="live-colours" id="liveColourBox" hidden>
+                    <label for="liveCx">Transcript</label><select id="liveCx" aria-label="Colour of the transcript"><option value="blue" selected>Blue</option><option value="green">Green</option><option value="amber">Amber</option><option value="orange">Orange</option><option value="pink">Pink</option><option value="violet">Violet</option><option value="cyan">Turquoise</option></select>
+                    <span id="liveCeBox"><label for="liveCe">Translation</label><select id="liveCe" aria-label="Colour of the live translation"><option value="blue">Blue</option><option value="green" selected>Green</option><option value="amber">Amber</option><option value="orange">Orange</option><option value="pink">Pink</option><option value="violet">Violet</option><option value="cyan">Turquoise</option></select></span>
+                </span>
+            </div>
             <div class="segs" id="segs" lang="{{ job.settings.language if job.settings.language != 'auto' else (job.detected.code if job.detected else '') }}"><div class="waiting">The text appears here as Whisper writes it.</div></div>
         </div>
         <div class="card" id="englishCard" hidden>
