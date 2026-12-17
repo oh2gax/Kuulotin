@@ -15,8 +15,11 @@ page are in `doc/whats_new.md`.
   on `#segs` from the lists `#liveCx` and `#liveCe` (blue, green, amber, orange, pink, violet,
   cyan; CSS variables `--ln-*`, with their own values in the light theme), which colour the
   transcript lines and the live translation lines. The choices are kept in the browser as
-  `rt_live_wide`, `rt_live_colours`, `rt_live_cx` and `rt_live_ce`. `liveView()` applies them
-  only while the session runs; when it ends, the row is hidden and the classes are removed.
+  `rt_live_wide`, `rt_live_colours`, `rt_live_cx` and `rt_live_ce`. `liveView()` applies
+  `rt_live_wide` only while the session runs. When the session ends the class `wide` is
+  removed; on the result of a live session the row stays with *Wide view* alone, which then
+  holds for the open page only and is not stored. Ticked there, it shows the colour choices
+  again and the note `#liveWideNote` that the translation card is hidden.
 
 ### Changed
 - Start page: the method cards (`.method`) show the name alone, without the icon; the summary

@@ -1010,36 +1010,52 @@ const RT = (function () {
 
         /* The view of a live session. Two choices of the reader, kept in this browser: the transcript
            over both columns with larger letters, and colours for the lines of the transcript and of
-           the live translation. Both hold only while the session runs. When it ends and the
-           translation is made, the page is as it always is, with the translation beside the text. */
+           the live translation. While the session runs the page opens as the reader last had it.
+           When the session ends the page goes back to its two cards by itself, which also tells
+           the reader that the translation has begun. From then on Wide view is a choice for the
+           open page only: ticked again, it brings back the view of the session, colours included,
+           during the translation or on the finished result. */
         const viewRecall = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
         const viewKeep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-        let viewJob = null, viewLive = false, viewReady = false;
+        let viewJob = null, viewLive = false, viewReady = false, viewAfter = false;
         function liveView(job, liveNow) {
             viewJob = job; viewLive = liveNow;
             const grid = $('resultGrid'), box = $('segs');
+            const keepEnd = fn => {                 // the newest line stays in view over a change of size
+                const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+                fn();
+                if (viewLive && atEnd) box.scrollTop = box.scrollHeight;
+            };
             if (!viewReady) {
                 viewReady = true;
-                $('liveWide').checked = viewRecall('rt_live_wide') === '1';
                 $('liveColours').checked = viewRecall('rt_live_colours') === '1';
                 [['liveCx', 'rt_live_cx'], ['liveCe', 'rt_live_ce']].forEach(([id, key]) => {
                     const v = viewRecall(key);
                     if (v && Array.from($(id).options).some(o => o.value === v)) $(id).value = v;
                     $(id).addEventListener('change', () => { viewKeep(key, $(id).value); liveView(viewJob, viewLive); });
                 });
-                [['liveWide', 'rt_live_wide'], ['liveColours', 'rt_live_colours']].forEach(([id, key]) =>
-                    $(id).addEventListener('change', () => {
-                        const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
-                        viewKeep(key, $(id).checked ? '1' : '');
-                        liveView(viewJob, viewLive);
-                        if (atEnd) box.scrollTop = box.scrollHeight;       // the newest line stays in view
-                    }));
+                $('liveWide').addEventListener('change', () => keepEnd(() => {
+                    if (viewLive) viewKeep('rt_live_wide', $('liveWide').checked ? '1' : '');
+                    else viewAfter = $('liveWide').checked;
+                    liveView(viewJob, viewLive);
+                }));
+                $('liveColours').addEventListener('change', () => keepEnd(() => {
+                    viewKeep('rt_live_colours', $('liveColours').checked ? '1' : '');
+                    liveView(viewJob, viewLive);
+                }));
             }
-            $('liveTools').hidden = !liveNow;
-            grid.classList.toggle('wide', liveNow && $('liveWide').checked);
-            $('liveColourBox').hidden = !$('liveColours').checked;
-            $('liveCeBox').hidden = !job.settings.live_translate;
-            if (liveNow && $('liveColours').checked) {
+            // after the session: only for a session that left lines to read
+            const after = !liveNow && !!job.steps.live && (job.segments || []).length > 0;
+            const wide = liveNow ? viewRecall('rt_live_wide') === '1' : after && viewAfter;
+            const colours = (liveNow || wide) && $('liveColours').checked;
+            $('liveTools').hidden = !(liveNow || after);
+            $('liveWide').checked = wide;
+            grid.classList.toggle('wide', wide);
+            $('liveColoursBox').hidden = !(liveNow || wide);
+            $('liveColourBox').hidden = !colours;
+            $('liveCeBox').hidden = !(job.settings.live_translate || (job.segments || []).some(s => s.en));
+            $('liveWideNote').hidden = !(after && wide && job.settings.llm_on);
+            if (colours) {
                 box.dataset.cx = $('liveCx').value;
                 box.dataset.ce = $('liveCe').value;
             } else {

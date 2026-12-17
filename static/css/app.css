@@ -606,6 +606,7 @@ mark.spot.cur { background: var(--amber); color: #111; }
 .result-grid.wide { grid-template-columns: 1fr; }
 .result-grid.wide #englishCard { display: none; }
 .result-grid.wide .segs.live { max-height: calc(100vh - 150px); min-height: 48vh; }
+.result-grid.wide:not(.full) .segs:not(.live) { max-height: calc(100vh - 150px); }
 .result-grid.wide .seg { padding: 6px 8px; gap: 14px; }
 .result-grid.wide .seg-t { font-size: 13px; }
 .result-grid.wide .seg-x { font-size: 18px; line-height: 1.55; }
