@@ -51,8 +51,8 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{12.3}
-\newcommand{\docdate}{16 December 2026}
+\newcommand{\docversion}{12.4}
+\newcommand{\docdate}{17 December 2026}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -1755,6 +1755,8 @@ Every page already asks the server for the state of things every three seconds, 
 
 On the bench, with the stand-in sound programs and a browser: the reading ended eleven seconds after leaving the start page without monitoring, as before; with monitoring it went on through 14 s on \emph{Stations} and 12 s on \emph{Results}; unticked, it ended again; and after every page was closed it still ran at 80 s and had ended at 100 s. The consequence is the one the author asked for: while the box is ticked and a page is open, the sound device is in use by Kuulotin.
 
+The author deployed it the same evening and confirmed it where the bench could not: with the receiver's audio in the headphones he went to \emph{Stations}, and the sound went on without a cut.
+
 \subsection{Any language on SSB (30 November 2026)}
 \label{sec:anyssb}
 
@@ -2277,6 +2279,16 @@ The start page of the user guide was photographed again (Figure~4 there), which 
 \end{notebox}
 
 \textbf{What the first use showed (13 December 2026).} The author searched for \emph{English} and got nearly all the cards. The cause was in the text that is searched: the description of almost every method ends with the languages of its translation, ``a translation into English or Finnish'', so \emph{English} was found in 28 of the 29 texts, and \emph{Finnish} in 28 as well. The bench trial had used \emph{Russia}, \emph{Iran}, \emph{weather} and the like, and no word that stands in every description. The text is now made without these mentions: where a description has \emph{in}, \emph{into} or \emph{to} before the languages a translation can be made into, the words are left out of what is searched, and only of that; the card still shows them. \emph{English} now leaves the four methods for English traffic and \emph{Finnish} the Finnish one. The word \emph{translation} still finds 25 cards, which is true of them. Tried on the bench in a browser.
+
+\textbf{Cards with the name alone (17 December 2026, Kuulotin v.17122026).} Four days and two languages later the cards were 31, each with two or three lines of description, and the card \emph{Method} was more than 1,700 pixels high: the start page had become a page to scroll. The author liked the cards and wanted them kept, smaller, with the rest to be opened when wanted. A card now shows its icon and its name. Three things replace the lines that went:
+
+\begin{itemize}
+\item under the cards stands a line with what the chosen method is for, so that a choice still answers with its description;
+\item the pointer held over a card shows that card's description without choosing it;
+\item \emph{Descriptions}, beside the search field, puts the description back on every card, and the browser remembers which of the two was left.
+\end{itemize}
+
+The grid is 564 pixels high in place of 1,719, a third, in three columns of cards 271 pixels wide and 44 high. Four columns were tried and left: at 201 pixels 24 of the 31 names break into two lines, the grid is still 472 pixels high, and the cards are less easy to hit, which the author had asked to keep. \emph{Translate again}, which shows the one card of its method, keeps the description on it. Checked in a browser at four widths, with the search, the arrow keys and a reload in each state.
 
 \subsection{Archiving several results at once (13 December 2026)}
 \label{sec:pick}
@@ -3250,6 +3262,7 @@ Only these dates are recorded.
 \item[28 Nov 2026] The cut-off of kiwirecorder is explained from the source of the KiwiSDR server and the status pages of the two receivers (Section~\ref{sec:kiwicut}, version 1.8). Before noon an old USB sound unit is connected to the OptiPlex, its Line-In is selected and its level found with test recordings, and Kuulotin learns to record from a sound device (Section~\ref{sec:linein}, version 1.9). At noon the first recording through the unit is transcribed on the OptiPlex, \code{whisper-server} is measured, and live transcription is added to Kuulotin (Section~\ref{sec:live}, version 2.0). The first live session runs on the OptiPlex soon after; its lines ran out of the bottom of the page, which is corrected, and live translation is added as an experiment (Section~\ref{sec:livetr}, version 2.1). With Swedish amateurs on the band, a Swedish method and translation into Finnish follow (Section~\ref{sec:swedish}, version 2.2). At 12:54 a Chinese broadcast is transcribed and translated live. At 14:25, in a live English session, the graphics card falls off the bus; the machine has to be switched off and on (Section~\ref{sec:gpulost}, version 3.0). At 13:10 five minutes of a Chinese commentary are recorded; its translation takes sixteen minutes, a limit on reasoning is added, and the second run takes seven (Sections~\ref{sec:thinklimit} and~\ref{sec:thinkcmp}, versions 2.4 and 2.5).
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
+\item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away.
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3429,6 +3442,7 @@ Version & Date & Changes\\
 12.1 & 15 Dec 2026 & Section~\ref{sec:stations}: the list of stations sorts by frequency from the heading of its column.\\
 12.2 & 15 Dec 2026 & Section~\ref{sec:stations}: the list of stations also sorts by start time and by station, and \emph{On air now} is ticked when the page opens.\\
 12.3 & 16 Dec 2026 & Section~\ref{sec:monitor}: monitoring goes on from page to page (Kuulotin v.16122026). Section~\ref{sec:stations}: the sorting confirmed on the author's machine; the power of a transmitter is not in EiBi's list and was left out.\\
+12.4 & 17 Dec 2026 & Section~\ref{sec:methodfind}: the method cards show the name alone, with the description of the chosen one under them (Kuulotin v.17122026). Section~\ref{sec:monitor}: monitoring from page to page confirmed on the author's machine.\\
 \bottomrule
 \end{longtable}}
 

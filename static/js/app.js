@@ -399,6 +399,31 @@ const RT = (function () {
         }
         const recall = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
         const remember = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        /* The cards of the methods carry the names alone. What the chosen method is for stands
+           under the cards; "Descriptions" puts it on every card instead, and that choice is
+           remembered in this browser. */
+        const methodGrid = $('methods'), methodAbout = $('methodAbout'), methodMore = $('methodMore');
+        function showAbout() {
+            if (!methodAbout) return;
+            methodAbout.textContent = '';
+            if (methodGrid.classList.contains('full')) return;
+            const p = byId[document.querySelector('input[name=profile]:checked').value];
+            methodAbout.appendChild(el('strong', null, p.icon + ' ' + p.name));
+            methodAbout.appendChild(el('span', null, p.summary));
+        }
+        if (methodMore) {
+            const setFull = full => {
+                methodGrid.classList.toggle('full', full);
+                methodMore.setAttribute('aria-pressed', full ? 'true' : 'false');
+                showAbout();
+            };
+            methodMore.addEventListener('click', () => {
+                const full = !methodGrid.classList.contains('full');
+                remember('rt_methods_full', full ? '1' : '');
+                setFull(full);
+            });
+            setFull(recall('rt_methods_full') === '1');
+        }
         // Live translation is offered for a live session with a method that has a translation,
         // unless the text is wanted in the language that is spoken: then there is nothing to translate.
         function liveTrState() {
@@ -415,6 +440,7 @@ const RT = (function () {
         $('liveLlmModel').addEventListener('change', () => remember('rt_live_model', $('liveLlmModel').value));
         function apply() {
             const p = byId[document.querySelector('input[name=profile]:checked').value];
+            showAbout();
             const keep = first && reuseSettings;         // "Run again": start from that run's settings
             $('contextLbl').textContent = p.context_label;
             $('contextHint').textContent = p.context_hint;

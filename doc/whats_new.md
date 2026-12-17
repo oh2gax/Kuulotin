@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.17122026 — Compact method cards
+
+- **Compact method cards** — The cards of the methods on *New transcription* now show the name alone, so the 31 methods take a third of the height they did. What the chosen method is for stands on a line under the cards, and holding the pointer over a card shows its description. *Descriptions*, beside the search field, puts the description back on every card; the choice is remembered in the browser.
+
 ## v.16122026 — Monitoring goes on from page to page
 
 - **Monitoring on every page** — With *Monitor: play this input to* ticked, the input is now heard on every page of Kuulotin and not only on *New transcription*: you can go to *Stations* or to a result and keep listening. It starts where it always did, with the sound device chosen on the start page, and ends a minute and a half after the last page of Kuulotin is closed. While it plays, the left pane shows a line *Monitoring* with the input and the output, which leads to the page where it is switched off.
