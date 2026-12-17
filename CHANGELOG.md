@@ -8,8 +8,8 @@ page are in `doc/whats_new.md`.
 ## [v.17122026] - 2026-12-17
 
 ### Changed
-- Start page: the method cards (`.method`) show icon and name; the summary is hidden unless
-  the grid has the class `full`. The chosen method's summary is written into `#methodAbout`
+- Start page: the method cards (`.method`) show the name alone, without the icon; the summary
+  is hidden unless the grid has the class `full`. The chosen method's summary is written into `#methodAbout`
   under the grid, and each card carries it as its `title`. The button `#methodMore`
   (*Descriptions*) switches `full` and remembers it in the browser as `rt_methods_full`.
   *Translate again*, which shows one card, keeps the description on it.

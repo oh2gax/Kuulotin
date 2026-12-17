@@ -408,7 +408,7 @@ const RT = (function () {
             methodAbout.textContent = '';
             if (methodGrid.classList.contains('full')) return;
             const p = byId[document.querySelector('input[name=profile]:checked').value];
-            methodAbout.appendChild(el('strong', null, p.icon + ' ' + p.name));
+            methodAbout.appendChild(el('strong', null, p.name));
             methodAbout.appendChild(el('span', null, p.summary));
         }
         if (methodMore) {

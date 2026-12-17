@@ -6,7 +6,7 @@ shown under the page title.
 
 ## v.17122026 — Compact method cards
 
-- **Compact method cards** — The cards of the methods on *New transcription* now show the name alone, so the 31 methods take a third of the height they did. What the chosen method is for stands on a line under the cards, and holding the pointer over a card shows its description. *Descriptions*, beside the search field, puts the description back on every card; the choice is remembered in the browser.
+- **Compact method cards** — The cards of the methods on *New transcription* now show the name alone, without icon or description, in four columns, so the 31 methods take a quarter of the height they did. What the chosen method is for stands on a line under the cards, and holding the pointer over a card shows its description. *Descriptions*, beside the search field, puts the description back on every card; the choice is remembered in the browser.
 
 ## v.16122026 — Monitoring goes on from page to page
 

@@ -121,7 +121,6 @@
             <label class="method" data-find="{{ p.find }}" title="{{ p.summary }}">
                 <input type="radio" name="profile" value="{{ p.id }}"
                        {% if (reuse and reuse.profile_id == p.id) or (not reuse and p.id == default_profile) %}checked{% endif %}>
-                <span class="method-icon">{{ p.icon }}</span>
                 <span>
                     <span class="method-name">{{ p.name }}</span>
                     <span class="method-sum">{{ p.summary }}</span>
