@@ -154,6 +154,8 @@ nav { padding: 4px 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 }
 .view-title { font-size: 15px; font-weight: 600; color: var(--accent); margin-right: 4px; overflow-wrap: anywhere; }
 .view-sub { font-size: 12px; color: var(--text-muted); }
+.head-time { font-size: 12px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.head-time[hidden] { display: none; }
 .spacer { flex: 1; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .actions form { display: contents; }

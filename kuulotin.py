@@ -143,14 +143,16 @@ def job_timing(job, now=None):
     if record is None and (job.get("recorded") or {}).get("seconds") is not None:
         record = job["recorded"]["seconds"]
     out = {"work": None, "wait": None, "record": record, "whole": None, "ratio": None, "running": bool(running and not finished)}
-    held = job.get("held_s") or 0         # a recording kept for later: the time until its transcription was asked for
+    # Kept for later: the time until the rest was asked for. For a recording it lies before the job
+    # gets its turn, for a live session between the session and its translation.
+    held = job.get("held_s") or 0
     if created and end:
         out["whole"] = round(max(0.0, end - created - held), 1)
     if started and end:
         listened = live.get("seconds") if live.get("state") == "done" else (end - started if live.get("state") == "running" else 0)
-        out["work"] = round(max(0.0, end - started - (listened or 0)), 1)
+        out["work"] = round(max(0.0, end - started - (listened or 0) - (held if live else 0)), 1)
         before = record if (record is not None and not live) else 0      # a plain recording is made before the job gets its turn
-        out["wait"] = round(max(0.0, started - created - (before or 0) - held), 1)
+        out["wait"] = round(max(0.0, started - created - (before or 0) - (0 if live else held)), 1)
     audio = job.get("audio_seconds")
     if out["work"] is not None and audio and not out["running"]:
         out["ratio"] = round(out["work"] / audio, 2)
@@ -569,11 +571,15 @@ def job_stop_recording(job_id):
 
 @app.route("/job/<job_id>/later", methods=["POST"])
 def job_later(job_id):
-    """A running recording: keep it when it ends and transcribe it when asked (on=1), or transcribe it at once."""
+    """A running recording or live session: keep what comes after it for later (on=1), or do it at once.
+
+    For a recording that is the transcription, for a live session the translation of the whole text.
+    """
     on = request.form.get("on") == "1"
     with store.lock:
         job = store.live.get(job_id)
-        if not (job and job.get("status") == "recording"):
+        listening = bool(job) and job.get("status") == "running" and job.get("step") == "live"
+        if not (job and (job.get("status") == "recording" or listening)):
             abort(409, "This recording is not running (any more).")
         job["later"] = on
     store.save(job)
@@ -582,15 +588,21 @@ def job_later(job_id):
 
 @app.route("/job/<job_id>/transcribe", methods=["POST"])
 def job_transcribe(job_id):
-    """A recording that was kept for later: transcribe it now, with the method and settings it was started with."""
+    """What was kept for later, done now with the method and settings the job was started with:
+    the transcription of a recording, or the translation of a live session."""
     with store.lock:
         job = None if job_id in store.live else store.get(job_id)
-        if not job or job.get("status") != "recorded":
-            abort(409, "This is not a recording that waits to be transcribed.")
-        if not job.get("input_file") or not os.path.exists(store.path(job_id, job["input_file"])):
+        recorded = bool(job) and job.get("status") == "recorded"
+        untranslated = bool(job) and job.get("status") == "done" and job.get("llm_later") and not job.get("archived")
+        if not (recorded or untranslated):
+            abort(409, "Nothing of this result waits to be done.")
+        if recorded and (not job.get("input_file") or not os.path.exists(store.path(job_id, job["input_file"]))):
             abort(409, "The recording is not there any more.")
+        if untranslated and not job.get("segments"):
+            abort(409, "The session left no text to translate.")
         now = time.time()
-        job.update(status="queued", step=None, later=False, held_s=round(now - (job.get("finished") or now), 1))
+        job.update(status="queued", step=None, later=False, llm_later=False, asked_at=now,
+                   held_s=round((job.get("held_s") or 0) + now - (job.get("finished") or now), 1))
         job.pop("finished", None)
         store.create(job)             # back among the jobs that wait or run
     store.enqueue(job_id)

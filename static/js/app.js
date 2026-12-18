@@ -955,7 +955,7 @@ const RT = (function () {
                 const d = el('div', 'step ' + (halted ? 'stopped' : st.state));
                 d.appendChild(el('div', 'step-name', name === 'llm' && job.settings.llm_title ? 'Tidying the text' : STEP_NAMES[name]));
                 let text = '';
-                if (st.state === 'wait') text = job.status === 'recorded' ? 'Not started' : 'Waiting';
+                if (st.state === 'wait') text = job.status === 'recorded' || (name === 'llm' && job.llm_later && job.status === 'done') ? 'Not started' : 'Waiting';
                 else if (st.reused) text = 'From the earlier result';
                 else if (st.state === 'skip') text = 'Not asked for';
                 else if (st.state === 'error') text = halted ? 'Stopped' : 'Failed';
@@ -1459,6 +1459,10 @@ const RT = (function () {
             const eng = transKey ? sec[transKey] : null;
             const text = eng || job.llm_text;
             if (text) $('english').textContent = text;
+            else if (job.llm_later && job.status === 'done') {      // kept for later: say so where the text will be
+                $('english').textContent = '';
+                $('english').appendChild(el('div', 'waiting', job.settings.llm_title ? 'Not tidied yet.' : 'Not translated yet.'));
+            }
             trView(!!text);
             // When the answer is complete: how long it is.
             const whole = (job.steps.llm || {}).state === 'done' ? (text || '').trim() : '';
@@ -1539,12 +1543,22 @@ const RT = (function () {
             const live = !!(job.source && job.source.live);
             const on = job.status === 'recording' || (live && job.status === 'running' && job.step === 'live' && !!job.capture);
             $('recCard').hidden = !on;
-            // A recording that was kept for later: one button transcribes it with the method it was started with.
-            $('laterCard').hidden = job.status !== 'recorded';
+            // Kept for later: a recording that was not transcribed, or a live session whose text was
+            // not translated. One button does it with the method the job was started with.
+            const untranslated = job.status === 'done' && !!job.llm_later && !job.archived;
+            $('laterCard').hidden = !(job.status === 'recorded' || untranslated);
             if (job.status === 'recorded') {
                 const t = job.settings.llm_title ? ', and the text is tidied' : ', and the translation into ' + (job.settings.target_name || 'English') + ' follows';
+                $('laterGo').textContent = 'Transcribe now';
                 $('laterHint').textContent = 'This recording has not been transcribed. Transcribe now does it with the method it was recorded with, ' +
                     job.profile_name + (job.settings.llm_on ? t : '') + '. Run again, at the top of the page, offers another method and makes a result of its own.';
+            } else if (untranslated) {
+                const tidy = !!job.settings.llm_title, again = $('translateAgain').textContent.trim() || (tidy ? 'Tidy again' : 'Translate again');
+                $('laterGo').textContent = tidy ? 'Tidy now' : 'Translate now';
+                $('laterHint').textContent = 'The text of this session has not been ' + (tidy ? 'tidied' : 'translated as a whole') + '. ' +
+                    (tidy ? 'Tidy now' : 'Translate now') + ' does it with the settings of the session' +
+                    (tidy ? '' : ', into ' + (job.settings.target_name || 'English')) + '. ' + again +
+                    ', at the top of the page, offers another model or language and makes a result of its own.';
             }
             $('runAgain').hidden = on || gone(job);              // nothing to run again without a recording
             // A transcript can be given to the language model again, also when the audio is gone.
@@ -1566,17 +1580,31 @@ const RT = (function () {
                     : job.step === 'llm' ? (job.settings.llm_title ? 'Stop the tidying' : 'Stop the translation') : 'Stop';
                 $('stopJobBtn').title = job.step === 'llm' ? 'The transcript is kept.' : 'The job ends without a transcript; the recording is kept.';
             }
+            // The clock also stands in the heading of the page, which stays in view when the page is
+            // moved down to the newest line of a live session.
+            const running = on ? job.capture || null : null;
+            $('headTime').hidden = !running;
+            if (running) $('headTime').textContent = clock(running.seconds) + ' of ' + clock(running.limit_s) +
+                ' · ' + clock(Math.max(0, running.limit_s - running.seconds)) + ' left';
             if (!on) return;
             const cap = job.capture || null, src = job.source;
             $('recDevice').textContent = src.label + ', ' + CHANNEL_NAMES[src.channel];
             $('recClock').textContent = cap ? clock(cap.seconds) + ' of ' + clock(cap.limit_s) : '';
             $('recVerb').textContent = live ? 'Listening to' : 'Recording from';
-            // Transcribe later: the recording is kept when it ends; the choice can be changed while it runs.
-            $('laterLbl').hidden = live;
+            // Kept for later, a choice that can be changed while it runs: a recording is not
+            // transcribed when it ends, a live session is not translated as a whole.
+            const tidies = !!job.settings.llm_title, canLater = !live || !!job.settings.llm_on;
+            $('laterLbl').hidden = !canLater;
+            $('laterText').textContent = live ? (tidies ? 'Tidy later' : 'Translate later') : 'Transcribe later';
+            $('laterLbl').title = live
+                ? 'End the session with its transcript and do not ' + (tidies ? 'tidy' : 'translate') + ' the whole text yet. It is done when you ask for it on this page. Can be changed for as long as the session runs.'
+                : 'Keep the recording when it ends and do not transcribe it yet. It is transcribed when you ask for it on the page of the result. Can be changed for as long as the recording runs.';
             if (!laterBusy) $('laterBox').checked = !!job.later;
-            const later = !live && $('laterBox').checked;
+            const ticked = canLater && $('laterBox').checked, later = !live && ticked;
             $('stopBtn').textContent = live ? 'Stop listening' : later ? 'Stop and keep' : 'Stop and transcribe';
-            const after = job.settings.llm_on ? (job.settings.llm_title ? 'The text is tidied when it ends.' : 'The translation is made when it ends.') : '';
+            const after = !job.settings.llm_on ? ''
+                : ticked ? (tidies ? 'The text is tidied when you ask for it on this page.' : 'The translation of the whole text is made when you ask for it on this page.')
+                : (tidies ? 'The text is tidied when it ends.' : 'The translation is made when it ends.');
             // While it runs, time can be added up to the longest recording allowed (max_record_min),
             // and taken away as long as more than that is left.
             const limit = cap && cap.limit_s ? cap.limit_s : src.limit_s, longest = Number($('extendBox').dataset.longest);

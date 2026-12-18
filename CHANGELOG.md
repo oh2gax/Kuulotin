@@ -23,6 +23,17 @@ page are in `doc/whats_new.md`.
   *verstanden*, signal reports, 73 and 55, Q codes, *DOK*, `/P` and `/M`) and both spelling
   alphabets for call signs. `live_hint` for live translation. It stands third among the
   amateur methods, after `fi_ssb`.
+- The translation after a live session can be kept for later. `POST /job/<id>/later` is also
+  accepted while a live session listens, and the tick box of the recording card then reads
+  *Translate later*. With `later` set, `run()` ends the job after the session: status `done`,
+  the step `llm` left waiting and the new field `llm_later` set. `POST /job/<id>/transcribe`
+  queues such a job again and `run()` then skips the finished steps and makes the translation;
+  the job keeps its `started`, and the time it stood kept and waited is added to `held_s` and
+  left out of its work time. Stopped while it waits, it is as before. The result page shows
+  `#laterCard` with *Translate now*, the list of results the chip *not translated*.
+- Result page: `#headTime` in the heading of the page shows the clock of a running recording
+  or live session, time run of the length set and the time left, from `job.capture`. It is
+  hidden when nothing is being recorded.
 - Result page: a row `#sumTools` in the summary card, shown when the card has text, with the
   lists `#sumColour` and `#sumSize`. They set `data-c` and `data-s` on `#summaryText`, with
   the colours and sizes of the translation card, and are kept in the browser as

@@ -667,15 +667,29 @@ class Pipeline:
         if job.get("task") == "summary":      # a finished job of which a summary was asked
             self.store.update(job, task=None)
             return self._run_summary(job)
-        self.store.update(job, status="running", started=time.time())
+        # A live session whose translation was kept for later comes here a second time, with its
+        # session done: it keeps the start it had, so that its times stay those of one job.
+        resumed = (job["steps"].get("live") or {}).get("state") == "done" and job.get("started")
+        self.store.update(job, status="running", started=job["started"] if resumed else time.time())
+        if resumed and job.get("asked_at"):
+            # the wait for its turn since the translation was asked for is not work on it either
+            self.store.update(job, asked_at=None,
+                              held_s=round((job.get("held_s") or 0) + time.time() - job["asked_at"], 1))
         name = None
         try:
             for name in ("live", "audio", "whisper", "llm"):
                 # "reused": a step whose result was taken from an earlier job (a transcript translated again)
-                if name not in job["steps"] or job["steps"][name]["state"] == "skip" or job["steps"][name].get("reused"):
+                # "done": a step of this job that was finished before it was kept for later
+                if (name not in job["steps"] or job["steps"][name]["state"] in ("skip", "done")
+                        or job["steps"][name].get("reused")):
                     continue
                 if self._stopping(job):
                     raise Stopped()
+                if name == "llm" and job.get("later") and "live" in job["steps"]:
+                    # "Translate later" was ticked during the session: the job ends with its transcript,
+                    # and the translation waits until it is asked for (job_transcribe)
+                    self.store.update(job, llm_later=True)
+                    break
                 try:
                     getattr(self, "_do_" + name)(job)
                 finally:
@@ -685,11 +699,16 @@ class Pipeline:
         except Discarded:
             self.store.update(job, status="error", step=None, discard=True, error="Thrown away.")
         except Stopped:
-            if name and job["steps"].get(name, {}).get("state") == "running":
-                self._step(job, name, state="error")
-            self.store.update(job, status="error", step=None, stopped=True,
-                              error="Stopped before the translation began." if job.get("translate_of")
-                              else "Stopped before the transcript was ready.")
+            if resumed:
+                # the translation of a finished live session, stopped while it waited for its turn:
+                # the result is as it was, with the translation still to be asked for
+                self.store.update(job, status="done", step=None, llm_later=True)
+            else:
+                if name and job["steps"].get(name, {}).get("state") == "running":
+                    self._step(job, name, state="error")
+                self.store.update(job, status="error", step=None, stopped=True,
+                                  error="Stopped before the translation began." if job.get("translate_of")
+                                  else "Stopped before the transcript was ready.")
         except StepError as exc:
             self._step(job, name, state="error")
             # A failed translation still leaves a usable transcript.

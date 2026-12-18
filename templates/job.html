@@ -4,6 +4,7 @@
 <div class="view-header">
     <span class="view-title">{{ job.title }}</span>
     <span class="chip" id="jobChip">…</span>
+    <span class="head-time" id="headTime" title="How long this recording or session has run, of the length set for it, and how long it still runs" hidden></span>
     <span class="view-sub">{{ job.profile_icon }} {{ job.profile_name }} · {{ job.created | ftime }}{% if job.source %} ({{ job.created | futc }}){% endif %}<span id="logLine">{% if job.frequency_khz %} · {{ job.frequency_khz | ffreq }}{% endif %}{% if job.station %} · {{ job.station }}{% endif %}</span>{% if job.archived %} · archived{% endif %}</span>
     <span class="actions right">
         <span class="actions" id="downloads"></span>
@@ -40,7 +41,7 @@
         <div class="card-lbl">Kept for later</div>
         <div class="start-row">
             <form method="post" action="{{ url_for('job_transcribe', job_id=job.id) }}">
-                <button class="main-btn" type="submit">Transcribe now</button>
+                <button class="main-btn" type="submit" id="laterGo">Transcribe now</button>
             </form>
             <span class="hint" style="margin:0" id="laterHint"></span>
         </div>
@@ -66,7 +67,7 @@
             <form method="post" action="{{ url_for('job_detect_again', job_id=job.id) }}" id="redetectForm" hidden>
                 <button class="quick-btn" type="submit" title="Forget the language found and let the next pieces decide anew">Detect the language again</button>
             </form>
-            <label class="check" id="laterLbl" hidden title="Keep the recording when it ends and do not transcribe it yet. It is transcribed when you ask for it on the page of the result. Can be changed for as long as the recording runs."><input type="checkbox" id="laterBox" data-url="{{ url_for('job_later', job_id=job.id) }}"> Transcribe later</label>
+            <label class="check" id="laterLbl" hidden><input type="checkbox" id="laterBox" data-url="{{ url_for('job_later', job_id=job.id) }}"> <span id="laterText">Transcribe later</span></label>
             <span class="hint" style="margin:0" id="recHint"></span>
         </div>
     </div>
