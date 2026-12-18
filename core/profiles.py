@@ -3,11 +3,12 @@
 Each method is one dictionary. To add a method, copy one, give it a new "id"
 and change the settings; it then shows up on the start page by itself.
 
-The pages list the methods in the order of this file: amateur SSB, AM broadcast,
-then any language and utility traffic, by name within each group. DEFAULT is the
-method chosen when the start page opens.
+The pages list the methods under the headings of GROUPS, and within a group in the
+order of this file: amateur SSB by name, AM broadcast by name with "any language" last,
+then utility traffic. DEFAULT is the method chosen when the start page opens.
 
 Settings of a method
+  group               the heading the method stands under on the pages: a key of GROUPS
   language            language spoken, as Whisper names it (fi, zh, en ...), or "auto": Whisper
                       detects it, and {language} in the prompt of the language model stands
                       for the name of the language found
@@ -46,11 +47,14 @@ GEMMA = "unsloth/gemma-4-26B-A4B-it-GGUF:Q4_K_XL"
 SMALL = "unsloth/gemma-4-E4B-it-GGUF:Q4_K_M"
 # Languages a translation can be made into: code -> name as used in the request to the model.
 TARGETS = {"en": "English", "fi": "Finnish"}
+# The headings the methods stand under on the start page and the Methods page, in this order.
+GROUPS = [("ssb", "Amateur SSB"), ("am", "AM broadcast"), ("utility", "Utility")]
 
 PROFILES = [
     # ── Amateur SSB, by language ───────────────────────────
     {
         "id": "en_ssb",
+        "group": "ssb",
         "icon": "\U0001F30D",
         "name": "English amateur SSB",
         "summary": "Amateur contacts in English on any HF band, LSB or USB. English transcript, "
@@ -140,6 +144,7 @@ PROFILES = [
     },
     {
         "id": "fi_ssb",
+        "group": "ssb",
         "icon": "\U0001F399️",
         "name": "Finnish amateur SSB",
         "summary": "Amateur traffic on 80 m, such as 3699 kHz LSB. Fast turbo model; "
@@ -206,6 +211,7 @@ PROFILES = [
     },
     {
         "id": "de_ssb",
+        "group": "ssb",
         "icon": "\U0001F3A7",
         "name": "German amateur SSB",
         "summary": "Amateur traffic in German on 80 m or 40 m. German transcript with the turbo "
@@ -286,6 +292,7 @@ PROFILES = [
     },
     {
         "id": "it_ssb",
+        "group": "ssb",
         "icon": "\U0001F3A4",
         "name": "Italian amateur SSB",
         "summary": "Amateur traffic in Italian on 40 m or 80 m. Italian transcript with the turbo "
@@ -362,6 +369,7 @@ PROFILES = [
     },
     {
         "id": "ru_ssb",
+        "group": "ssb",
         "icon": "\U0001F5E3\uFE0F",
         "name": "Russian amateur SSB",
         "summary": "Amateur traffic in Russian on 80 m. Russian transcript with the turbo model, "
@@ -440,6 +448,7 @@ PROFILES = [
     },
     {
         "id": "sv_ssb",
+        "group": "ssb",
         "icon": "\U0001F4AC",
         "name": "Swedish amateur SSB",
         "summary": "Amateur traffic in Swedish on 80 m. Swedish transcript with the turbo model, "
@@ -513,6 +522,7 @@ PROFILES = [
     # ── AM broadcast, by language ──────────────────────────
     {
         "id": "ar_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Arabic AM broadcast",
         "summary": "Broadcasts in Arabic on shortwave or medium wave. Arabic transcript, then a translation into English or Finnish.",
@@ -563,6 +573,7 @@ PROFILES = [
     },
     {
         "id": "yue_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Cantonese AM broadcast",
         "summary": "Broadcasts in Cantonese on shortwave or medium wave. Cantonese transcript, "
@@ -640,6 +651,7 @@ PROFILES = [
     },
     {
         "id": "zh_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Chinese AM broadcast",
         "summary": "Shortwave broadcasts in Mandarin, such as China National Radio on "
@@ -718,6 +730,7 @@ PROFILES = [
     },
     {
         "id": "cs_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Czech AM broadcast",
         "summary": "Broadcasts in Czech on shortwave or medium wave. Czech transcript, then a translation into English or Finnish.",
@@ -774,6 +787,7 @@ PROFILES = [
     },
     {
         "id": "en_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "English AM broadcast",
         "summary": "Broadcasts in English on shortwave or medium wave. English transcript, then the same text written out in paragraphs, or a translation into Finnish.",
@@ -836,6 +850,7 @@ PROFILES = [
     },
     {
         "id": "fa_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Farsi AM broadcast",
         "summary": "Broadcasts in Farsi (Persian) on shortwave or medium wave. Farsi transcript, then a translation into English or Finnish.",
@@ -894,6 +909,7 @@ PROFILES = [
     },
     {
         "id": "fr_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "French AM broadcast",
         "summary": "Broadcasts in French on shortwave or medium wave. French transcript, then a translation into English or Finnish.",
@@ -944,6 +960,7 @@ PROFILES = [
     },
     {
         "id": "de_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "German AM broadcast",
         "summary": "Broadcasts in German on shortwave or medium wave. German transcript, then a translation into English or Finnish.",
@@ -1001,6 +1018,7 @@ PROFILES = [
     },
     {
         "id": "hu_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Hungarian AM broadcast",
         "summary": "Broadcasts in Hungarian on shortwave or medium wave. Hungarian transcript, then a translation into English or Finnish.",
@@ -1061,6 +1079,7 @@ PROFILES = [
     },
     {
         "id": "ja_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Japanese AM broadcast",
         "summary": "Broadcasts in Japanese on shortwave or medium wave. Japanese transcript, then a translation into English or Finnish.",
@@ -1111,6 +1130,7 @@ PROFILES = [
     },
     {
         "id": "ko_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Korean AM broadcast",
         "summary": "Broadcasts in Korean on shortwave or medium wave. Korean transcript, then a translation into English or Finnish.",
@@ -1168,6 +1188,7 @@ PROFILES = [
     },
     {
         "id": "mn_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Mongolian AM broadcast",
         "summary": "Broadcasts in Mongolian on shortwave or medium wave. Mongolian transcript in Cyrillic letters, then a translation into English or Finnish. "
@@ -1240,6 +1261,7 @@ PROFILES = [
     },
     {
         "id": "ro_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Romanian AM broadcast",
         "summary": "Broadcasts in Romanian on shortwave or medium wave. Romanian transcript, then a translation into English or Finnish.",
@@ -1294,6 +1316,7 @@ PROFILES = [
     },
     {
         "id": "ru_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Russian AM broadcast",
         "summary": "Broadcasts in Russian on shortwave or medium wave. Russian transcript, then a translation into English or Finnish.",
@@ -1349,6 +1372,7 @@ PROFILES = [
     },
     {
         "id": "so_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Somali AM broadcast",
         "summary": "Broadcasts in Somali on shortwave or medium wave. Somali transcript, then a translation into English or Finnish. "
@@ -1415,6 +1439,7 @@ PROFILES = [
     },
     {
         "id": "es_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Spanish AM broadcast",
         "summary": "Broadcasts in Spanish on shortwave or medium wave. Spanish transcript, then a translation into English or Finnish.",
@@ -1470,6 +1495,7 @@ PROFILES = [
     },
     {
         "id": "ta_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Tamil AM broadcast",
         "summary": "Broadcasts in Tamil on shortwave or medium wave. Tamil transcript, then a translation into English or Finnish.",
@@ -1525,6 +1551,7 @@ PROFILES = [
     },
     {
         "id": "tr_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Turkish AM broadcast",
         "summary": "Broadcasts in Turkish on shortwave or medium wave. Turkish transcript, then a translation into English or Finnish.",
@@ -1586,6 +1613,7 @@ PROFILES = [
     },
     {
         "id": "uk_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Ukrainian AM broadcast",
         "summary": "Broadcasts in Ukrainian on shortwave or medium wave. Ukrainian transcript, then a translation into English or Finnish.",
@@ -1645,6 +1673,7 @@ PROFILES = [
     },
     {
         "id": "ur_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Urdu AM broadcast",
         "summary": "Broadcasts in Urdu on shortwave or medium wave. Urdu transcript, then a translation into English or Finnish.",
@@ -1712,6 +1741,7 @@ PROFILES = [
         # under "Settings of the method". A transcript in the Latin spelling is turned into
         # Uyghur script for the language model (core/uyghur.py).
         "id": "ug_am",
+        "group": "am",
         "icon": "\U0001F4E1",
         "name": "Uyghur AM broadcast",
         "summary": "Broadcasts in Uyghur on shortwave or medium wave. Whisper itself does not know Uyghur. With a Whisper "
@@ -1798,6 +1828,7 @@ PROFILES = [
     # ── Any language, and utility traffic ──────────────────
     {
         "id": "any_am",
+        "group": "am",
         "icon": "\U0001F50E",
         "name": "Any language AM broadcast",
         "summary": "A broadcast in a language you do not know. Whisper detects the language from "
@@ -1868,6 +1899,7 @@ PROFILES = [
     },
     {
         "id": "any_ssb",
+        "group": "utility",
         "icon": "\U0001F9ED",
         "name": "Any language SSB",
         "summary": "Utility traffic on SSB in a language you do not know: aviation, ships, military "
@@ -1950,6 +1982,7 @@ PROFILES = [
     },
     {
         "id": "en_hf_air",
+        "group": "utility",
         "icon": "\u2708\uFE0F",
         "name": "English HF aviation",
         "summary": "Aircraft and radio stations on the oceanic HF channels, such as Shanwick, "
@@ -2035,6 +2068,7 @@ PROFILES = [
     },
     {
         "id": "en_volmet",
+        "group": "utility",
         "icon": "\U0001F326\uFE0F",
         "name": "English VOLMET (HF)",
         "summary": "Weather broadcasts for aircraft on HF, such as Shannon VOLMET. English "
@@ -2100,6 +2134,7 @@ PROFILES = [
     },
     {
         "id": "ru_util",
+        "group": "utility",
         "icon": "\U0001F4F6",
         "name": "Russian utility SSB",
         "summary": "Utility traffic in Russian on SSB: aircraft and ground stations, ships, military "
@@ -2214,6 +2249,24 @@ PROFILES = [
 ]
 
 BY_ID = {p["id"]: p for p in PROFILES}
+
+
+def grouped(methods=None):
+    """The methods under their headings: a list of {"id", "name", "methods"}, empty groups left out.
+
+    methods is a list of dictionaries with "id"; by default the methods themselves. The group of
+    each is looked up by its id, so the lists the pages make from the methods can be passed too.
+    """
+    methods = PROFILES if methods is None else methods
+    out = []
+    for key, name in GROUPS:
+        inside = [m for m in methods if BY_ID[m["id"]]["group"] == key]
+        if inside:
+            out.append({"id": key, "name": name, "methods": inside})
+    return out
+
+
+assert all(p["group"] in dict(GROUPS) for p in PROFILES), "a method has a group that GROUPS does not list"
 DEFAULT = "fi_ssb"
 
 

@@ -117,15 +117,23 @@
             <button class="quick-btn" type="button" id="methodMore" aria-pressed="false" aria-controls="methods" title="Show what each method is for on its card, or only the names">Descriptions</button>{% endif %}
         </div>
         <div class="methods{% if only %} full{% endif %}" id="methods">
-            {% for p in profiles %}{% if not only or p.id == reuse.profile_id %}
-            <label class="method" data-find="{{ p.find }}" title="{{ p.summary }}">
-                <input type="radio" name="profile" value="{{ p.id }}"
-                       {% if (reuse and reuse.profile_id == p.id) or (not reuse and p.id == default_profile) %}checked{% endif %}>
-                <span>
-                    <span class="method-name">{{ p.name }}</span>
-                    <span class="method-sum">{{ p.summary }}</span>
-                </span>
-            </label>
+            {# The methods under the headings of their groups; "Translate again" shows the one method alone. #}
+            {% for g in method_groups %}{% if not only or reuse.profile_id in g.methods|map(attribute='id') %}
+            <div class="method-group">
+                {% if not only %}<div class="method-group-lbl" id="methodGroup-{{ g.id }}">{{ g.name }}</div>{% endif %}
+                <div class="method-grid"{% if not only %} role="group" aria-labelledby="methodGroup-{{ g.id }}"{% endif %}>
+                    {% for p in g.methods %}{% if not only or p.id == reuse.profile_id %}
+                    <label class="method" data-find="{{ p.find }} {{ g.name|lower }}" title="{{ p.summary }}">
+                        <input type="radio" name="profile" value="{{ p.id }}"
+                               {% if (reuse and reuse.profile_id == p.id) or (not reuse and p.id == default_profile) %}checked{% endif %}>
+                        <span>
+                            <span class="method-name">{{ p.name }}</span>
+                            <span class="method-sum">{{ p.summary }}</span>
+                        </span>
+                    </label>
+                    {% endif %}{% endfor %}
+                </div>
+            </div>
             {% endif %}{% endfor %}
         </div>
         <div class="hint" id="methodFindNote" hidden></div>

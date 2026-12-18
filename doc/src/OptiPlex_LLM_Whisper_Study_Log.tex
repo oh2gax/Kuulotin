@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{13.3}
+\newcommand{\docversion}{13.5}
 \newcommand{\docdate}{18 December 2026}
 
 \pagestyle{fancy}
@@ -3217,6 +3217,8 @@ The translation card differs from the transcript of a live session in two ways, 
 
 Tried on the bench on finished results: an uploaded recording opened with the row and the usual 14\,px; green and \emph{Larger} gave 18\,px in green in both widths; wide turned a text area of $475\times540$ pixels into one of $994\times680$ in a window of $1320\times900$ and hid the transcript; a reload opened two cards with colour and size kept. On the result of a live session the two wide views switched each other off in both directions. A result without a translation has no row. One limit is known: \emph{Show in full} sits on the transcript card, so it cannot be reached while the translation is wide.
 
+\textbf{The summary too (18 December 2026, version 13.4).} The author asked for the same options on the summary card. Colour and letter size were added as on the translation card, with choices of their own, so that a summary can be amber and large beside a translation in the usual white. The wide view was not: the summary card stands below the two text cards and has had the whole width of the page from the start, so there is nothing to widen and no card beside it to hide. On the bench a finished result with a summary took amber and 16\,px, kept them over a reload, and left the translation as it was; a result without a summary shows no row.
+
 \subsection{A recording kept for later (17 December 2026)}
 \label{sec:later}
 
@@ -3254,6 +3256,8 @@ It is built like the Italian and Swedish methods (Sections~\ref{sec:itssb} and~\
 The live translation has a shorter hint with the same points. The method stands third among the amateur methods, which are listed by name.
 
 On the bench, with stand-ins for Whisper and the language server, the method showed as one of 32 cards, a file went through it with a Finnish translation asked for, the request to the model carried the German conventions and the example call sign, and a live session with live translation used the German hint. The stand-ins say nothing about how well Whisper hears German amateurs or how the model follows the conventions; that needs recordings. Swiss German is likely to be the hard case, since Whisper writes standard German.
+
+\textbf{The cards in groups (the same day, version 13.5).} With the German method there are 32 cards, and since the icons went (Section~\ref{sec:methodfind}) nothing but the order told the three kinds of traffic apart. The author asked for groups. The methods now carry a setting \code{group}, and the start page draws them under three headings: \emph{Amateur SSB} (6), \emph{AM broadcast} (22) and \emph{Utility} (4). Two methods had to be placed. \emph{Any language AM broadcast} is a broadcast method and closes that group. \emph{Any language SSB} says of itself that it is for utility traffic in a language one does not know, so it stands under \emph{Utility} with the two aviation methods and the Russian one, and not with the amateur methods whose settings it shares. The search hides a heading when none of its cards is left, and the name of the group is part of what the search looks through, so \emph{utility} finds the four. The \emph{Methods} page has the same headings. A method whose group is not one of the three stops the program at start, so a typing error in a new method cannot make its card vanish unnoticed. The price is height: nine rows of cards and three headings where there were eight rows.
 
 \subsection{Housekeeping on the server: models, llama.cpp 1.2.0 and a model that would not load (18 December 2026)}
 \label{sec:house18}
@@ -3366,7 +3370,7 @@ Only these dates are recorded.
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
 \item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}). A recording can be kept and transcribed later (Section~\ref{sec:later}).
-\item[18 Dec 2026] A German amateur method, the 32nd (Section~\ref{sec:dessb}). On the server, four old models are removed from the web page of llama-server, llama.cpp is updated to 1.2.0, and Inkling 2 Mini loads after the update but is slow (Section~\ref{sec:house18}).
+\item[18 Dec 2026] A German amateur method, the 32nd, and the method cards under three headings (Section~\ref{sec:dessb}). On the server, four old models are removed from the web page of llama-server, llama.cpp is updated to 1.2.0, and Inkling 2 Mini loads after the update but is slow (Section~\ref{sec:house18}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3556,6 +3560,8 @@ Version & Date & Changes\\
 13.1 & 17 Dec 2026 & Section~\ref{sec:later}: \emph{Transcribe later}, a recording kept without transcribing it.\\
 13.2 & 17 Dec 2026 & Section~\ref{sec:later}: a job the user stopped is labelled \emph{Stopped}, not \emph{Failed}.\\
 13.3 & 18 Dec 2026 & Section~\ref{sec:later}: confirmed on the OptiPlex. Section~\ref{sec:dessb}: a German amateur method. Section~\ref{sec:house18}: models removed, llama.cpp 1.2.0, Inkling 2 Mini tried.\\
+13.4 & 18 Dec 2026 & Section~\ref{sec:liveview}: a colour and a letter size for the summary card.\\
+13.5 & 18 Dec 2026 & Section~\ref{sec:dessb}: the method cards under three headings.\\
 \bottomrule
 \end{longtable}}
 

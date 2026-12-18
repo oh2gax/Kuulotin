@@ -7,6 +7,15 @@ page are in `doc/whats_new.md`.
 
 ## [v.18122026] - 2026-12-18
 
+### Changed
+- The methods stand in groups. `core/profiles.py` has `GROUPS` (`ssb` Amateur SSB, `am` AM
+  broadcast, `utility` Utility), every method a setting `group`, and `grouped()` returns the
+  methods under their headings; a group that `GROUPS` does not list stops the program at
+  start. The start page draws one `.method-group` per group, with a heading
+  `.method-group-lbl` and a grid `.method-grid`, inside `#methods`; the search hides a group
+  with no method left and also looks through the name of the group. `/methods` shows the
+  same headings (`.group-head`). `any_am` belongs to `am`, `any_ssb` to `utility`.
+
 ### Added
 - Method `de_ssb` (German amateur SSB): the Whisper settings of `fi_ssb` with German words to
   expect, the patterns of `de_am` for the lines Whisper invents in German, and a translation
@@ -14,6 +23,10 @@ page are in `doc/whats_new.md`.
   *verstanden*, signal reports, 73 and 55, Q codes, *DOK*, `/P` and `/M`) and both spelling
   alphabets for call signs. `live_hint` for live translation. It stands third among the
   amateur methods, after `fi_ssb`.
+- Result page: a row `#sumTools` in the summary card, shown when the card has text, with the
+  lists `#sumColour` and `#sumSize`. They set `data-c` and `data-s` on `#summaryText`, with
+  the colours and sizes of the translation card, and are kept in the browser as
+  `rt_sum_colour` and `rt_sum_size`. The card spans the page already and has no wide view.
 
 ## [v.17122026] - 2026-12-17
 

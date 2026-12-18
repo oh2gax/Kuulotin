@@ -4,9 +4,11 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
-## v.18122026 — German amateur SSB
+## v.18122026 — German amateur SSB, methods in groups, and a colour and text size for the summary
 
 - **German amateur SSB** — New method for amateur traffic in German on 80 m or 40 m, with a translation into English or Finnish. The translation follows the customs of the traffic: *kommen* for "over", *verstanden* for "received", signal reports, 73 and 55, Q codes, and call signs spelled with the international words or with the German ones (Anton, Berta, Cäsar…), with *zwo* for two. Live translation is available.
+- **Methods in groups** — The method cards on *New transcription* stand under three headings: *Amateur SSB*, *AM broadcast* and *Utility*. *Any language AM broadcast* is the last of the broadcast group, and *Any language SSB* stands with the aviation and Russian utility methods. The search hides a heading when none of its methods match, and the name of a group is a search word too. The *Methods* page uses the same headings.
+- **Colour and text size for the summary** — The summary card has the two lists of the translation card: *Colour* and *Text size*, each starting at *Usual*. They are chosen apart from those of the translation, are remembered in the browser, and apply to a summary and to a text made with *Translate all* alike.
 
 ## v.17122026 — Recordings kept for later, a wide view and colours, and compact method cards
 

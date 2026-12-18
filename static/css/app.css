@@ -222,7 +222,11 @@ select.inline { width: auto; padding: 3px 7px; }
 
 /* The methods are cards with a name. What a method is for stands under the cards for the chosen
    one, and on every card when "Descriptions" is pressed (.full). */
-.methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(198px, 1fr)); gap: 8px; }
+/* the methods stand in groups, each with a heading and a grid of its own */
+.methods { display: flex; flex-direction: column; gap: 14px; }
+.method-group[hidden] { display: none; }
+.method-group-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin-bottom: 6px; }
+.method-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(198px, 1fr)); gap: 8px; }
 .method {
     position: relative; display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 8px 12px; cursor: pointer;
     background: var(--input-bg); border: 1px solid var(--border); border-left: 3px solid var(--border);
@@ -230,7 +234,7 @@ select.inline { width: auto; padding: 3px 7px; }
 }
 .method:hover { border-color: var(--accent-dim); }
 .method[hidden] { display: none; }
-.methods.full { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.methods.full .method-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .methods.full .method { align-items: flex-start; padding: 12px; gap: 11px; }
 .card-lbl input[type=search] { width: 280px; max-width: 100%; padding: 4px 8px; font-size: 12px; margin: -4px 0 0 auto; }
 .method input { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; }
@@ -620,17 +624,22 @@ mark.spot.cur { background: var(--amber); color: #111; }
 .result-grid.wide .segs[lang=ml] .seg-x, .result-grid.wide .segs[lang=kn] .seg-x, .result-grid.wide .segs[lang=th] .seg-x, .result-grid.wide .segs[lang=my] .seg-x,
 .result-grid.wide .segs[lang=km] .seg-x, .result-grid.wide .segs[lang=am] .seg-x { font-size: 21px; }
 
-/* ── The view of the translation: wide, in a colour, in larger letters ── */
-#english[data-c=blue] { color: var(--ln-blue); }
-#english[data-c=green] { color: var(--ln-green); }
-#english[data-c=amber] { color: var(--ln-amber); }
-#english[data-c=orange] { color: var(--ln-orange); }
-#english[data-c=pink] { color: var(--ln-pink); }
-#english[data-c=violet] { color: var(--ln-violet); }
-#english[data-c=cyan] { color: var(--ln-cyan); }
-#english[data-s=l] { font-size: 16px; }
-#english[data-s=xl] { font-size: 18px; }
-#english[data-s=xxl] { font-size: 21px; }
+/* ── The view of the translation and of the summary: a colour, larger letters; the translation also wide ── */
+#english[data-c=blue], #summaryText[data-c=blue] { color: var(--ln-blue); }
+#english[data-c=green], #summaryText[data-c=green] { color: var(--ln-green); }
+#english[data-c=amber], #summaryText[data-c=amber] { color: var(--ln-amber); }
+#english[data-c=orange], #summaryText[data-c=orange] { color: var(--ln-orange); }
+#english[data-c=pink], #summaryText[data-c=pink] { color: var(--ln-pink); }
+#english[data-c=violet], #summaryText[data-c=violet] { color: var(--ln-violet); }
+#english[data-c=cyan], #summaryText[data-c=cyan] { color: var(--ln-cyan); }
+#english[data-s=l], #summaryText[data-s=l] { font-size: 16px; }
+#english[data-s=xl], #summaryText[data-s=xl] { font-size: 18px; }
+#english[data-s=xxl], #summaryText[data-s=xxl] { font-size: 21px; }
 .result-grid.wide-tr { grid-template-columns: 1fr; }
 .result-grid.wide-tr #transcriptCard { display: none; }
 .result-grid.wide-tr:not(.full) .prose { max-height: calc(100vh - 220px); }
+
+/* ── The headings of the groups on the Methods page ── */
+.group-head { margin: 18px 2px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text-secondary); }
+.group-head:first-child { margin-top: 0; }
+.group-head span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-muted); margin-left: 6px; }

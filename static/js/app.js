@@ -357,6 +357,8 @@ const RT = (function () {
                 if (hit) shown++;
             });
             grid.classList.toggle('finding', words.length > 0);
+            // a group whose methods are all hidden hides its heading too
+            grid.querySelectorAll('.method-group').forEach(g => { g.hidden = !g.querySelector('.method:not([hidden])'); });
             const chosen = grid.querySelector('input[name=profile]:checked');
             const away = chosen && chosen.closest('.method').hidden;
             let text = '';
@@ -1109,6 +1111,25 @@ const RT = (function () {
             if ($('trSize').value) text.dataset.s = $('trSize').value; else delete text.dataset.s;
         }
 
+        /* The view of the summary, or of the whole text translated: a colour and a size of the
+           letters, chosen apart from those of the translation and kept in this browser. The card
+           already has the whole width of the page, so it has no wide view. */
+        let sumReady = false;
+        function sumView(has) {
+            const text = $('summaryText');
+            if (!sumReady) {
+                sumReady = true;
+                [['sumColour', 'rt_sum_colour'], ['sumSize', 'rt_sum_size']].forEach(([id, key]) => {
+                    const v = viewRecall(key);
+                    if (v && Array.from($(id).options).some(o => o.value === v)) $(id).value = v;
+                    $(id).addEventListener('change', () => { viewKeep(key, $(id).value); sumView(!$('summaryText').hidden); });
+                });
+            }
+            $('sumTools').hidden = !has;
+            if ($('sumColour').value) text.dataset.c = $('sumColour').value; else delete text.dataset.c;
+            if ($('sumSize').value) text.dataset.s = $('sumSize').value; else delete text.dataset.s;
+        }
+
         function renderSegs(job) {
             const box = $('segs'), segs = job.segments || [];
             const live = !!job.steps.live, done = (job.steps.live || job.steps.whisper).state === 'done';
@@ -1407,6 +1428,7 @@ const RT = (function () {
             box.textContent = text;
             box.style.opacity = busy && sum && !job.summary_text ? '.5' : '1';
             if (busy && !job.summary_text && sum) { box.hidden = false; box.textContent = sum.text; }
+            sumView(!box.hidden);
             const names = {};
             [...$('summaryLength').options].forEach(o => { names[o.value] = o.textContent; });
             $('summaryInfo').textContent = !(sum && !busy) ? ''

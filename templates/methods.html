@@ -7,7 +7,9 @@
 </div>
 <div class="page">
 <div class="narrow">
-    {% for p in profiles %}
+    {% for g in groups %}
+    <div class="group-head">{{ g.name }} <span>{{ g.methods|length }} method{{ '' if g.methods|length == 1 else 's' }}</span></div>
+    {% for p in g.methods %}
     <div class="card">
         <div class="card-lbl">{{ p.icon }} {{ p.name }}</div>
         <div class="prose small" style="margin-bottom:10px">{{ p.summary }}</div>
@@ -24,9 +26,10 @@
         </table>
     </div>
     {% endfor %}
+    {% endfor %}
     <div class="card">
         <div class="card-lbl">Adding a method</div>
-        <div class="prose small">Methods are listed in <span style="font-family:Consolas,monospace">core/profiles.py</span>. Copy one, give it a new id and change its settings; after a restart of the program it is offered on the start page.</div>
+        <div class="prose small">Methods are listed in <span style="font-family:Consolas,monospace">core/profiles.py</span>. Copy one, give it a new id and change its settings; its <span style="font-family:Consolas,monospace">group</span> says under which heading it stands. After a restart of the program it is offered on the start page.</div>
     </div>
     <div class="card">
         <div class="card-lbl">This installation</div>

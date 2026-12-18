@@ -301,12 +301,13 @@ def index():
             vad_models.append(p["vad_model"])
         if p.get("llm") and p["llm"]["model"] not in llm_list:
             llm_list.append(p["llm"]["model"])
+    page_profiles = [profile_for_page(p, whisper_models, vad_models, llm_list) for p in profiles.PROFILES]
     return render_template(
         "index.html", page="new", reuse=reuse, only=only, again_label=again_label(reuse) if only else "",
         last_card=capture.last_card(),
         stations=known_stations(), picked=picked, sked_ready=sked.ready(),
         frequency=picked["frequency"] if picked else radio.fmt_frequency((reuse or {}).get("frequency_khz")).replace(" kHz", ""),
-        profiles=[profile_for_page(p, whisper_models, vad_models, llm_list) for p in profiles.PROFILES],
+        profiles=page_profiles, method_groups=profiles.grouped(page_profiles),
         default_profile=picked["method"] if picked and picked["method"] else profiles.DEFAULT, whisper_models=whisper_models, vad_models=vad_models, llm_models=llm_list,
         max_upload_mb=cfg.max_upload_mb,
         capture_ok=capture.available(), devices=capture.devices(), why_none=capture.why_none(),
@@ -870,7 +871,7 @@ def gpu_page():
 
 @app.route("/methods")
 def methods_page():
-    return render_template("methods.html", page="methods", profiles=profiles.PROFILES, cfg=cfg,
+    return render_template("methods.html", page="methods", groups=profiles.grouped(), cfg=cfg,
                            whisper_models=list_models(cfg)[0])
 
 
