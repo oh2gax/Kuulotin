@@ -31,6 +31,8 @@ page are in `doc/whats_new.md`.
   the job keeps its `started`, and the time it stood kept and waited is added to `held_s` and
   left out of its work time. Stopped while it waits, it is as before. The result page shows
   `#laterCard` with *Translate now*, the list of results the chip *not translated*.
+- Result page: a button *+1 min* (`data-minutes="1"`) among the buttons of `#extendBox` that
+  move the end of a running recording or live session.
 - Result page: `#headTime` in the heading of the page shows the clock of a running recording
   or live session, time run of the length set and the time left, from `job.capture`. It is
   hidden when nothing is being recorded.
