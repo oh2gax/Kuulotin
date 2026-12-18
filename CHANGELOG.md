@@ -5,6 +5,16 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.18122026] - 2026-12-18
+
+### Added
+- Method `de_ssb` (German amateur SSB): the Whisper settings of `fi_ssb` with German words to
+  expect, the patterns of `de_am` for the lines Whisper invents in German, and a translation
+  into English or Finnish whose prompt describes the conventions of the traffic (*kommen*,
+  *verstanden*, signal reports, 73 and 55, Q codes, *DOK*, `/P` and `/M`) and both spelling
+  alphabets for call signs. `live_hint` for live translation. It stands third among the
+  amateur methods, after `fi_ssb`.
+
 ## [v.17122026] - 2026-12-17
 
 ### Added

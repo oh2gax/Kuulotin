@@ -205,6 +205,86 @@ PROFILES = [
         },
     },
     {
+        "id": "de_ssb",
+        "icon": "\U0001F3A7",
+        "name": "German amateur SSB",
+        "summary": "Amateur traffic in German on 80 m or 40 m. German transcript with the turbo "
+                   "model, then a translation into English or Finnish.",
+        "tested": "The settings of the Finnish method, with German words to expect and a "
+                  "translation that knows the customs of amateur traffic.",
+        "language": "de",
+        "transcript_title": "German transcript",
+        "whisper_model": "large-v3-turbo",
+        "audio_filter": "",
+        "max_context": 64,
+        "vad_model": "silero-v6.2.0",
+        "vad_threshold": 0.30,
+        "vad_max_speech_s": 20,
+        "vad_min_silence_ms": 500,
+        "vad_speech_pad_ms": 300,
+        "prompt": "Amateurfunkverkehr auf 80 Meter. CQ, allgemeiner Anruf, Rufzeichen, Rapport "
+                  "fünf neun, verstanden, bitte kommen, QTH, QRZ, 73.",
+        "context_label": "Context for the translation",
+        "context_hint": "Frequency, receiver, date and time, and what the talk is about if you "
+                        "know it. The language model uses this when a word is unclear.",
+        "context_placeholder": "German amateur radio traffic on 80 m LSB, 18 December 2026 evening",
+        "context_default": "German amateur radio traffic on the HF bands.",
+        # Lines Whisper is known to add to German audio, mostly in pauses.
+        "drop_patterns": [
+            r"Untertitel(ung)?\s+(der|des|von|im Auftrag|aus)\b",
+            r"Amara\.org",
+            r"Copyright\s+(WDR|ZDF|SWR|NDR|ARD|BR)\b",
+            r"(Vielen )?Dank fürs Zuschauen",
+        ],
+        "llm": {
+            "label": "Translate into",
+            "targets": ["en", "fi"],
+            "live_model": SMALL,
+            "live_hint": ("It is amateur radio traffic in spoken German. 'Kommen' or 'bitte kommen' at the end of a "
+                          "transmission means 'over'; 'verstanden' means 'received'; 'fünf neun' is the signal report "
+                          "5-9; keep 73 and 55 as they are and Q codes as Q codes. Call signs are spelled with words "
+                          "for letters (Alfa, Bravo, Charlie … or Anton, Berta, Cäsar …) and digits, with 'zwo' for "
+                          "two: write such a run as a call sign, for example DL2ABC. Keep other names and numbers "
+                          "as they are."),
+            "default_on": True,
+            "model": GEMMA,
+            "thinking": False,
+            "part_tokens": 1200,
+            "headings": ["{target} translation"],
+            "prompt": (
+                "Context: {context}\n"
+                "The text below is an automatic speech-recognition transcript of German "
+                "amateur radio traffic. It is spoken, colloquial German, at times with dialect, and some "
+                "words are misheard. Translate it into {target}. Keep one line per line of the "
+                "transcript. Mark unclear parts with [?]. Do not add anything that is not "
+                "in the text.\n\n"
+                "Radio conventions in this traffic:\n"
+                "- 'kommen' or 'bitte kommen' at the end of a transmission means 'over', and so does handing "
+                "the microphone back ('Mikrofon zurück', 'zurück an dich'); 'verstanden' means 'received' "
+                "(roger); 'allgemeiner Anruf' is a general call (CQ); 'Ende' ends a contact. A 'Runde' is a "
+                "round-table contact of several stations.\n"
+                "- A signal report is two digits such as 'fünf neun' or 'fünf und neun' (5 9, also said as "
+                "'neunundfünfzig', 59): write it as 5-9. 'Rapport' is a signal report.\n"
+                "- '73' ('dreiundsiebzig') is the customary 'best regards' and '55' ('fünfundfünfzig') "
+                "wishes success: keep them as 73 and 55. Write Q codes (QTH, QSO, QSL, QRZ, QRM, QSB, QRV) "
+                "as Q codes. 'Rufzeichen' is a call sign, 'Standort' a location, 'OM' a fellow amateur, "
+                "'YL' a woman operator; a 'DOK' is the code of a local club, a letter and two digits.\n"
+                "- Call signs are spelled with a word for each letter, mostly the international words "
+                "Alfa, Bravo, Charlie, Delta and so on, or with the German words: Anton, Berta, Cäsar, Dora, "
+                "Emil, Friedrich, Gustav, Heinrich, Ida, Julius, Kaufmann, Ludwig, Martha, Nordpol, Otto, "
+                "Paula, Quelle, Richard, Samuel or Siegfried, Theodor, Ulrich, Viktor, Wilhelm, Xanthippe, "
+                "Ypsilon, Zacharias or Zeppelin. Digits are 'null, eins, zwei or zwo, drei, vier, fünf, "
+                "sechs, sieben, acht, neun'. When a run of such words and digits forms a call sign, write "
+                "the call sign in letters and digits (for example 'Delta Lima zwo Anton Berta Cäsar' is "
+                "DL2ABC) instead of translating the words. 'Strich portabel' or 'portabel' after a call sign "
+                "is /P and 'mobil' is /M. If you are not sure that it is a call sign, keep the words as they "
+                "are.\n\n"
+                "Use exactly this heading on its own line: '## {target} translation'.\n\n"
+                "{text}"
+            ),
+        },
+    },
+    {
         "id": "it_ssb",
         "icon": "\U0001F3A4",
         "name": "Italian amateur SSB",

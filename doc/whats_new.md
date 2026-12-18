@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.18122026 — German amateur SSB
+
+- **German amateur SSB** — New method for amateur traffic in German on 80 m or 40 m, with a translation into English or Finnish. The translation follows the customs of the traffic: *kommen* for "over", *verstanden* for "received", signal reports, 73 and 55, Q codes, and call signs spelled with the international words or with the German ones (Anton, Berta, Cäsar…), with *zwo* for two. Live translation is available.
+
 ## v.17122026 — Recordings kept for later, a wide view and colours, and compact method cards
 
 - **Transcribe later** — A running recording has a tick box *Transcribe later*. Ticked, the recording is kept when it ends and nothing is transcribed or translated yet, which suits a long recording whose result you have no time to wait for. It is listed among the results as *Recorded* and can be played. *Transcribe now*, on its page, does the work with the method it was recorded with whenever you choose; *Run again* offers another method. The tick can be changed for as long as the recording runs.

@@ -51,8 +51,8 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{13.2}
-\newcommand{\docdate}{17 December 2026}
+\newcommand{\docversion}{13.3}
+\newcommand{\docdate}{18 December 2026}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -3237,6 +3237,47 @@ A recording from the sound device has always gone straight into the queue when i
 
 Only the words and colours were changed; the stored status values stay as they are, so nothing that reads them had to follow. A job with \code{stopped} gets the label \emph{Stopped}, in grey, in the list and on its page, and its interrupted step reads \emph{Stopped} with an amber edge. For the translation the pipeline now notes \code{llm_stopped} when the stop was asked for by the user, the step reads \emph{Stopped}, and the list says \emph{translation stopped} where it said \emph{no translation}. Results stored earlier have no such field and are recognised by the sentence in their warning. \emph{Failed} now means that something went wrong. On the bench, a job stopped during the transcription and one stopped during the translation showed the new labels in the list, in the label beside the title and in the steps.
 
+\textbf{Confirmed on the OptiPlex (17 December, evening).} The author deployed the version and tried all three parts. A recording stopped with \emph{Transcribe later} ticked was kept and marked \emph{Recorded}; \emph{Transcribe now} on its page then ran the job to its end; and a job ended with \emph{Stop} was listed as \emph{Stopped}.
+
+\subsection{A German amateur method (18 December 2026)}
+\label{sec:dessb}
+
+A method \emph{German amateur SSB} was added on request, the sixth for amateur traffic. German is heard in Finland on 80\,m and 40\,m most evenings, from Germany, Austria and Switzerland.
+
+It is built like the Italian and Swedish methods (Sections~\ref{sec:itssb} and~\ref{sec:radiolang}): the Whisper settings of the Finnish method, German words to expect (\emph{allgemeiner Anruf}, \emph{Rufzeichen}, \emph{Rapport fünf neun}, \emph{verstanden}, \emph{bitte kommen}), the patterns of the German broadcast method for the subtitle credits Whisper invents in pauses, and a translation into English or Finnish that is told the customs of the traffic:
+\begin{itemize}
+\item \emph{kommen} or \emph{bitte kommen} ends a transmission and means ``over'', as does handing the microphone back; \emph{verstanden} is ``received''; a \emph{Runde} is a round table of several stations;
+\item a signal report is written 5-9, however it is said (\emph{fünf neun}, \emph{fünf und neun}, \emph{neunundfünfzig});
+\item 73 stays 73, and so does 55, the wish of success that is particular to German-speaking amateurs; Q codes stay Q codes; \emph{DOK} is explained as the code of a local club, because it comes up in nearly every contact and means nothing to a translator;
+\item call signs are spelled with the international words or with the German ones (\emph{Anton, Berta, Cäsar, Dora, Emil} and so on, with \emph{Samuel} or \emph{Siegfried} and \emph{Zacharias} or \emph{Zeppelin}), and two is often \emph{zwo}; a run of such words and digits is written as a call sign, and left alone when it is not clearly one.
+\end{itemize}
+The live translation has a shorter hint with the same points. The method stands third among the amateur methods, which are listed by name.
+
+On the bench, with stand-ins for Whisper and the language server, the method showed as one of 32 cards, a file went through it with a Finnish translation asked for, the request to the model carried the German conventions and the example call sign, and a live session with live translation used the German hint. The stand-ins say nothing about how well Whisper hears German amateurs or how the model follows the conventions; that needs recordings. Swiss German is likely to be the hard case, since Whisper writes standard German.
+
+\subsection{Housekeeping on the server: models, llama.cpp 1.2.0 and a model that would not load (18 December 2026)}
+\label{sec:house18}
+
+A morning without changes to Kuulotin, written down because several things were learnt and one earlier recommendation of the writer did not hold.
+
+\textbf{Removing models from the web page.} The web UI of llama-server has a models manager with \emph{Delete from disk}. The question was whether that frees the space or leaves files behind. Four old small models were removed that way (Qwen3-8B, Qwen3.5-2B, gemma-3-4b-it, Llama-3.2-3B): the cache went from 15 models to 11 and the free space from 46 to 56\,GB, which is their size with their vision files. Nothing is left to clean up by hand except preset sections in \code{models.ini}. A listing command of the writer printed nothing at first: the files in the cache are links, and \code{find} without \code{-L} tests the size of the link.
+
+\textbf{Two questions answered without a download.} DeepSeek-V4.1-Flash-1214 has 763 billion parameters and its GGUF files are between 236 and 507\,GB [24]; it is not a model for this machine. The 6-bit file of Gemma 4 26B, removed earlier, was not fetched again: in the cat test of Section~\ref{sec:mem32} it drew no better than the 4-bit file and ran a third slower.
+
+\textbf{Inkling 2 Mini.} Asked for something new to try, the writer proposed Inkling 2 Mini of Thinking Machines Lab [25]: released on 20 November 2026 under Apache 2.0, a mixture of experts with 26.2 billion parameters of which 3.4 billion work on a token, 17.6\,GB as a 4-bit file. On paper it is the kind of model that suits a 6\,GB card. It did not load:
+\begin{verbatim}
+ggml_vulkan: Device memory allocation of size 955514880 failed.
+failed to allocate Vulkan0 buffer of size 7581696096
+failed to initialize the context: failed to allocate compute pp buffers
+\end{verbatim}
+llama.cpp asked for one work buffer of 7.6\,GB on the card. It is a known fault of this model, whose middle layers run three times [26]; a smaller batch does not help. The writer should have looked for it before recommending the download.
+
+\textbf{llama.cpp 1.2.0.} The author updated llama.cpp with the steps used before (\code{git pull}, then the build). The result is build 13459, commit \code{77ea610b2}; the Vulkan device was listed at once, this time without a reboot. Nothing set up is touched by a rebuild: the Vulkan choice is kept in the build folder, and the models, the presets and the service file are elsewhere. With the new build Inkling loaded. Its first answer in the web UI was correct and current, at 4.83 tokens per second, against about 14 for Qwen4, Gemma 4 26B and Flint in the same place. At a third of the speed it is not worth its 17.6\,GB here, and the author will remove it and look again when llama.cpp or the model has moved on.
+
+The new build brought a changed web UI, as updates have before. The models manager has no entry in the menu any more. The writer first pointed to a switch \emph{Show Models} that existed in the UI of mid-November; it is not in this one. The manager still opens by its address, \texttt{\#/models}. Kuulotin on the new build: a live session with live translation ran as before. A full translation of a recording, a job with thinking switched off and a summary are still to be tried on it.
+
+\textbf{The commands, kept.} The earlier parts of this long conversation are no longer available to the writer in full, and with them the exact commands used on the server; the author's shell history, 872 entries, filled the gap. The shell keeps 1,000 commands by default, so the history itself was about to start losing its oldest lines. The useful commands are now a page of their own in the project, ordered by task, and the limits of the shell history can be raised in \code{.bashrc}.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3325,6 +3366,7 @@ Only these dates are recorded.
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
 \item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}). A recording can be kept and transcribed later (Section~\ref{sec:later}).
+\item[18 Dec 2026] A German amateur method, the 32nd (Section~\ref{sec:dessb}). On the server, four old models are removed from the web page of llama-server, llama.cpp is updated to 1.2.0, and Inkling 2 Mini loads after the update but is slow (Section~\ref{sec:house18}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3513,6 +3555,7 @@ Version & Date & Changes\\
 13.0 & 17 Dec 2026 & Section~\ref{sec:liveview}: a wide view, a colour and a letter size for the translation card of every result.\\
 13.1 & 17 Dec 2026 & Section~\ref{sec:later}: \emph{Transcribe later}, a recording kept without transcribing it.\\
 13.2 & 17 Dec 2026 & Section~\ref{sec:later}: a job the user stopped is labelled \emph{Stopped}, not \emph{Failed}.\\
+13.3 & 18 Dec 2026 & Section~\ref{sec:later}: confirmed on the OptiPlex. Section~\ref{sec:dessb}: a German amateur method. Section~\ref{sec:house18}: models removed, llama.cpp 1.2.0, Inkling 2 Mini tried.\\
 \bottomrule
 \end{longtable}}
 
@@ -3545,6 +3588,9 @@ Version & Date & Changes\\
 \item Model description of \code{DogukanUrker/Nanbeige4.3-33B-GGUF} (a dense model of 33 billion parameters, and its speed when half of it runs on the processor). \code{huggingface.co}, read 15 December 2026.
 \item Recursive, model description of \code{RecursiveSI/flint-v1.1}; Unsloth, model description and file list of \code{unsloth/flint-v1.1-GGUF}. \code{huggingface.co}, read 15 December 2026.
 \item Associated Press, \emph{Here's where all the legal cases against Trump stand since his return to the White House}, 26 November 2025, as carried by \code{wabe.org}; Reuters, \emph{Donald Trump's criminal and civil cases}. Read 15 December 2026.
+\item Model description of \code{deepseek-ai/DeepSeek-V4.1-Flash-1214} and the file sizes given by publishers of GGUF files of it. \code{huggingface.co}, read 18 December 2026.
+\item Thinking Machines Lab, Inkling 2 Mini, as described with the files of \code{unsloth/Inkling-2-Mini-GGUF}. \code{huggingface.co}, read 18 December 2026.
+\item llama.cpp, issue 32910, \emph{Inkling-2-Mini: 7.2--7.8 GB compute buffer requested regardless of -ngl}, and pull request 33256, \emph{ggml: use a separate host weight copy for each split}. \code{github.com/ggml-org/llama.cpp}, read 18 December 2026.
 \end{enumerate}}
 
 \end{document}

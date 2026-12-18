@@ -30,6 +30,7 @@ can also be opened from the page itself, under *Guides*.
 |---|---|---|---|
 | English amateur SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | written out with call signs in letters, in English or as a Finnish translation |
 | Finnish amateur SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | English translation on request |
+| German amateur SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish |
 | Italian amateur SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish |
 | Russian amateur SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish |
 | Swedish amateur SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish |
@@ -60,7 +61,7 @@ can also be opened from the page itself, under *Guides*.
 | English VOLMET (HF) | large-v3-turbo, `-mc 0` | Silero 6.2.0, threshold 0.30, 20 s limit | the reports tidied, one line per airport, in English or Finnish |
 | Russian utility SSB | large-v3-turbo, `-mc 64` | Silero 6.2.0, threshold 0.30, 20 s limit | translation into English or Finnish that knows the procedure words, call signs, aviation and weather terms |
 
-The Finnish and Chinese settings come from the study log. The Russian, Swedish, Italian and
+The Finnish and Chinese settings come from the study log. The Russian, Swedish, Italian, German and
 English amateur methods start from the Finnish settings, the Russian, Ukrainian, Romanian, Czech,
 Hungarian, Turkish, French, German, Arabic, Farsi, Urdu, Somali, Tamil, Mongolian, Uyghur, Japanese, Korean and English broadcast methods from the
 Chinese ones, and the two aviation methods from the amateur ones. The translations of
