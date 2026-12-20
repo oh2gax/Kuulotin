@@ -580,7 +580,8 @@ class LiveSession:
         answer = llama_chat(self.cfg, self.tr_model,
                             translation_prompt(languages.spoken(self.job)[0], self.tr_hint,
                                                radio.told_context(self.job, "context_given"), earlier, lines,
-                                               self.job["settings"].get("target_name", "English")))
+                                               self.job["settings"].get("live_target_name")
+                                               or self.job["settings"].get("target_name", "English")))
         english = read_translation(answer, len(lines))
         with self.store.lock:
             for i, text in zip(numbers, english):

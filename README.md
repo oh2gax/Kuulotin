@@ -148,7 +148,8 @@ methods for English traffic.
   lines of the transcript and of the live translation apart. The page returns to its two cards
   when the session ends; the wide view can be chosen again on the result, and the colours stay.
   With *Translate later* ticked, the whole text is translated when you ask for it and not at
-  the end of the session.
+  the end of the session. The language of that translation can be changed while the session
+  or a recording runs; the live lines keep the language they were started in.
 - The transcript appears line by line while Whisper works, then the translation.
   The translation can be read over the whole width of the page, in a colour and in larger
   letters.

@@ -229,6 +229,18 @@ def llm_title(llm, target):
     return title.get(target, "") if isinstance(title, dict) else title
 
 
+def target_settings(llm, target):
+    """The settings of a job that follow from the language its translation is asked in."""
+    name = profiles.TARGETS[target]
+    return {
+        "llm_prompt": llm["prompt"].replace("{target}", name) if llm else "",
+        "llm_headings": [h.replace("{target}", name) for h in llm["headings"]] if llm else [],
+        # what the card of the answer is called, for a method whose answer is not a translation
+        "llm_title": llm_title(llm, target),
+        "target": target, "target_name": name,
+    }
+
+
 # Words by which a method is also found in the search of the start page, by its language:
 # the country, and other names of the language.
 FIND_WORDS = {
@@ -385,11 +397,7 @@ def start():
         "drop_patterns": p["drop_patterns"],
         "llm_on": llm_on,
         "llm_model": llm_model,
-        "llm_prompt": llm["prompt"].replace("{target}", target_name) if llm else "",
-        "llm_headings": [h.replace("{target}", target_name) for h in llm["headings"]] if llm else [],
-        # what the card of the answer is called, for a method whose answer is not a translation
-        "llm_title": llm_title(llm, target),
-        "target": target, "target_name": target_name,
+        **target_settings(llm, target),
         "llm_thinking": bool(llm) and f.get("llm_thinking") == "1",
         "llm_think_tokens": think_tokens,
         "llm_part_tokens": llm["part_tokens"] if llm else 0,
@@ -521,6 +529,10 @@ def start():
         settings["live_translate"] = (bool(llm) and bool(live_model) and f.get("live_translate") == "1"
                                       and target != language)
         settings["live_llm_model"] = live_model if settings["live_translate"] else ""
+        # The lines translated during the session keep this language, also when another one is
+        # chosen for the translation that follows while the session runs.
+        if settings["live_translate"]:
+            settings.update(live_target=target, live_target_name=target_name)
         settings["live_hint"] = llm.get("live_hint", "") if llm else ""
         job["steps"]["live"] = {"state": "wait", "note": ""}
         job["steps"]["whisper"] = {"state": "skip", "progress": 0.0, "note": ""}
@@ -607,6 +619,29 @@ def job_later(job_id):
         job["later"] = on
     store.save(job)
     return jsonify(later=on)
+
+
+@app.route("/job/<job_id>/target", methods=["POST"])
+def job_target(job_id):
+    """A running recording or live session: another language for the translation that follows it.
+
+    One of the languages of the method. The lines a live session translates as it goes stay in
+    the language the session was started with.
+    """
+    target = request.form.get("target", "")
+    with store.lock:
+        job = store.live.get(job_id)
+        listening = bool(job) and job.get("status") == "running" and job.get("step") == "live"
+        if not (job and (job.get("status") == "recording" or listening)):
+            abort(409, "This recording is not running (any more).")
+        llm = (profiles.get(job["profile_id"]) or {}).get("llm")
+        if not (llm and job["settings"].get("llm_on") and target in llm.get("targets", ["en"])):
+            abort(400, "The method of this job does not translate into that language.")
+        # (Whether a detected language is the one asked for, so that nothing is left to translate,
+        # is looked at when the listening has ended: with the language chosen by then.)
+        job["settings"].update(target_settings(llm, target))
+    store.save(job)
+    return jsonify(target=target, target_name=job["settings"]["target_name"])
 
 
 @app.route("/job/<job_id>/transcribe", methods=["POST"])
@@ -893,7 +928,14 @@ def job_page(job_id):
         abort(404)
     # ?q=...: the words of a search on the Results page, to be marked in the texts of this result
     find = " ".join(request.args.get("q", "").split())[:search.MAX_QUERY]
+    # the languages the method translates into, for the choice on a running recording or session
+    llm = (profiles.get(job.get("profile_id")) or {}).get("llm") or {}
+    # (a method that tidies in one of its languages and translates into the others says which)
+    tidies = llm.get("title") if isinstance(llm.get("title"), dict) else {}
+    job_targets = [{"id": code, "name": profiles.TARGETS[code] + (" (tidied text)" if tidies.get(code) else "")}
+                   for code in llm.get("targets", [])]
     return render_template("job.html", page="archive" if job.get("archived") else "jobs", job=job,
+                           job_targets=job_targets if len(job_targets) > 1 else [],
                            targets=profiles.TARGETS, find=find, stations=known_stations(),
                            summary_lengths=[(k, v[2]) for k, v in SUMMARY_LENGTHS.items()],
                            max_record_min=cfg.max_record_min)
@@ -1214,7 +1256,8 @@ def job_download(job_id, kind):
         "script": ("transcript_for_model.txt", "%s_%s_for_the_language_model.txt" % (stem, lang)),
         "terms": ("first_reading.txt", "%s_first_reading.txt" % stem),
         "live_en": ("live_en.txt", "%s_%s_%s.txt" % (stem, "live" if "live" in job["steps"] else "lines",
-                                                        job["settings"].get("target", "en"))),
+                                                        job["settings"].get("live_target")
+                                                        or job["settings"].get("target", "en"))),
         "audio": ("audio_16k.wav", "%s_16k.wav" % stem),
         "original": (job["input_file"] or "(none)", job["title"]),
         "wlog": ("whisper.log", "%s_whisper.log" % stem),

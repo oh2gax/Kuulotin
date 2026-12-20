@@ -979,7 +979,7 @@ const RT = (function () {
                     text = st.note || (cap ? clock(cap.seconds) + ' of ' + clock(cap.limit_s) : 'Starting');
                     if (st.listening) text += ' · ' + (st.lines || 0) + (st.lines === 1 ? ' line' : ' lines') +
                         (st.waiting > 1 ? ' · ' + st.waiting + ' pieces waiting' : '') +
-                        (st.tr_on ? ' · ' + (job.settings.target_name || 'English') + ' for ' + (st.tr_done || 0) : '');
+                        (st.tr_on ? ' · ' + (job.settings.live_target_name || job.settings.target_name || 'English') + ' for ' + (st.tr_done || 0) : '');
                 }
                 else if (st.state === 'done') {
                     text = 'Done in ' + took(st.seconds);
@@ -1190,7 +1190,7 @@ const RT = (function () {
                     const body = rows[i].lastElementChild;
                     if (segs[i].en && body && body.children.length < 2) {
                         const en = el('div', 'seg-en', segs[i].en);
-                        en.lang = job.settings.target || 'en';
+                        en.lang = job.settings.live_target || job.settings.target || 'en';
                         body.appendChild(en);
                     }
                 }
@@ -1558,6 +1558,18 @@ const RT = (function () {
             load();
         });
 
+        // The language of the translation that follows, changed while the recording or session runs.
+        let targetBusy = false;
+        if ($('targetSel')) $('targetSel').addEventListener('change', async () => {
+            const sel = $('targetSel'), body = new FormData();
+            body.append('target', sel.value);
+            targetBusy = true;
+            try { await fetch(sel.dataset.url, { method: 'POST', body }); } catch (err) {}
+            targetBusy = false;         // refused or not, the page shows what the job says
+            clearTimeout(timer);
+            load();
+        });
+
         function renderRecording(job) {
             const live = !!(job.source && job.source.live);
             const on = job.status === 'recording' || (live && job.status === 'running' && job.step === 'live' && !!job.capture);
@@ -1619,11 +1631,23 @@ const RT = (function () {
                 ? 'End the session with its transcript and do not ' + (tidies ? 'tidy' : 'translate') + ' the whole text yet. It is done when you ask for it on this page. Can be changed for as long as the session runs.'
                 : 'Keep the recording when it ends and do not transcribe it yet. It is transcribed when you ask for it on the page of the result. Can be changed for as long as the recording runs.';
             if (!laterBusy) $('laterBox').checked = !!job.later;
+            if ($('targetLbl')) {
+                const s = job.settings, lines = s.live_translate ? s.live_target_name || s.target_name : '';
+                $('targetLbl').hidden = !s.llm_on;
+                if (!targetBusy) $('targetSel').value = s.target;
+                $('targetLbl').title = 'The language of the translation that is made ' +
+                    (live ? 'of the whole text after the session' : 'when the recording has been transcribed') +
+                    '. Can be changed for as long as the ' + (live ? 'session' : 'recording') + ' runs.' +
+                    (lines ? ' The lines translated during the session stay in ' + lines + '.' : '');
+            }
             const ticked = canLater && $('laterBox').checked, later = !live && ticked;
             $('stopBtn').textContent = live ? 'Stop listening' : later ? 'Stop and keep' : 'Stop and transcribe';
+            // (the lines translated during a session keep the language it was started with)
+            const linesIn = live && job.settings.live_translate && job.settings.live_target && job.settings.live_target !== job.settings.target
+                ? ' The lines translated meanwhile stay in ' + job.settings.live_target_name + '.' : '';
             const after = !job.settings.llm_on ? ''
-                : ticked ? (tidies ? 'The text is tidied when you ask for it on this page.' : 'The translation of the whole text is made when you ask for it on this page.')
-                : (tidies ? 'The text is tidied when it ends.' : 'The translation is made when it ends.');
+                : (ticked ? (tidies ? 'The text is tidied when you ask for it on this page.' : 'The translation of the whole text is made when you ask for it on this page.')
+                : (tidies ? 'The text is tidied when it ends.' : 'The translation into ' + (job.settings.target_name || 'English') + ' is made when it ends.')) + linesIn;
             // While it runs, time can be added up to the longest recording allowed (max_record_min),
             // and taken away as long as more than that is left.
             const limit = cap && cap.limit_s ? cap.limit_s : src.limit_s, longest = Number($('extendBox').dataset.longest);
@@ -1803,7 +1827,7 @@ const RT = (function () {
             const tname = job.settings.target_name || 'English';
             if (job.steps.llm.state === 'done') add('llm', (job.settings.llm_title ? 'Tidied text' : tname) + ' .txt');
             if (job.summary) add('summary', job.summary.length === 'full' ? job.summary.language_name + ' in full .txt' : 'Summary .txt');
-            if (job.steps.live && job.steps.live.state === 'done' && (job.segments || []).some(s => s.en)) add('live_en', 'Live ' + tname + ' .txt');
+            if (job.steps.live && job.steps.live.state === 'done' && (job.segments || []).some(s => s.en)) add('live_en', 'Live ' + (job.settings.live_target_name || tname) + ' .txt');
             if (job.steps.lines && (job.status === 'done' || job.status === 'error') && (job.segments || []).some(s => s.en)) add('live_en', 'Lines in ' + tname + ' .txt');
 
             const s = job.settings, rows = [
@@ -1821,7 +1845,7 @@ const RT = (function () {
             if (job.steps.lines) rows.push(['Translation of the lines', s.lines_model + ', without thinking, ' + (job.steps.lines.total || 0) +
                 ' lines in requests of a few lines each' + (job.steps.lines.state === 'done' || job.steps.lines.state === 'error'
                     ? ' (' + (job.steps.lines.lines || 0) + ' lines translated)' : '')]);
-            if (job.steps.live && s.live_translate) rows.push(['Live translation', s.live_llm_model + ', without thinking, beside Whisper on the graphics card' +
+            if (job.steps.live && s.live_translate) rows.push(['Live translation', (s.live_target_name ? 'Into ' + s.live_target_name + ', ' : '') + s.live_llm_model + ', without thinking, beside Whisper on the graphics card' +
                 (job.steps.live.tr_done ? ' (' + job.steps.live.tr_done + ' lines' + (job.steps.live.tr_last_s ? ', the last request took ' + job.steps.live.tr_last_s + ' s' : '') + ')' : '')]);
             if (job.translate_of) rows.push(['Transcript', 'Taken from the result of ' + (job.translate_of.created_text || 'an earlier day') +
                 '. The audio, the Whisper model, the speech detection and the words to expect below are those that made it there.']);

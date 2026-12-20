@@ -69,6 +69,13 @@
                 <button class="quick-btn" type="submit" title="Forget the language found and let the next pieces decide anew">Detect the language again</button>
             </form>
             <label class="check" id="laterLbl" hidden><input type="checkbox" id="laterBox" data-url="{{ url_for('job_later', job_id=job.id) }}"> <span id="laterText">Transcribe later</span></label>
+            {% if job_targets %}
+            <label class="rec-target" id="targetLbl" hidden>Translation into
+                <select id="targetSel" data-url="{{ url_for('job_target', job_id=job.id) }}">
+                    {% for t in job_targets %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+                </select>
+            </label>
+            {% endif %}
             <span class="hint" style="margin:0" id="recHint"></span>
         </div>
     </div>

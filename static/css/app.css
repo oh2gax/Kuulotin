@@ -596,6 +596,8 @@ mark.spot.cur { background: var(--amber); color: #111; }
 .live-colours { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .live-colours > span { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; }
 .live-tools select { width: auto; padding: 2px 6px; font-size: 12px; }
+.rec-target { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+.rec-target select { width: auto; padding: 3px 6px; font-size: 12.5px; }
 .segs[data-cx=blue] .seg-x { color: var(--ln-blue); }
 .segs[data-ce=blue] .seg-en { color: var(--ln-blue); }
 .segs[data-cx=green] .seg-x { color: var(--ln-green); }

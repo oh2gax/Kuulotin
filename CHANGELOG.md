@@ -22,6 +22,16 @@ page are in `doc/whats_new.md`.
   step early. The result page shows the step with its progress (`asked` of `total`), the
   view options of `#liveTools`, a row in the details and the download *Lines in <language>
   .txt* (`/job/<id>/download/live_en`, named `…_lines_<target>.txt`).
+- The language of the translation can be changed on a running recording or live session.
+  `POST /job/<id>/target` (`target=<code>`) is accepted while the job records or a live
+  session listens, for a job with `llm_on` and a language among the method's `targets`
+  (otherwise 409 or 400), and rewrites `target`, `target_name`, `llm_prompt`, `llm_headings`
+  and `llm_title` through the new `target_settings()`, which `POST /start` uses as well. A
+  live session with live translation stores `live_target` and `live_target_name` at its
+  start; the live lines, their `lang` attribute, the text of the step, the row in the
+  details and the download *Live <language> .txt* (`…_live_<live_target>.txt`) follow these
+  and not `target`. The result page has the list `#targetSel` in `#targetLbl`, shown for a
+  method with more than one language.
 
 ## [v.18122026] - 2026-12-18
 

@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{13.9}
+\newcommand{\docversion}{14.0}
 \newcommand{\docdate}{20 December 2026}
 
 \pagestyle{fancy}
@@ -3347,6 +3347,21 @@ The author's summing-up of the evening is worth keeping: most of what goes wrong
 
 What the bench cannot show is the time on the real machine: how long the small model takes to load when the large one was in use, and how many lines a minute it then translates outside a live session, with the whole card to itself. That is for the first real run.
 
+\subsection{The language of the translation, chosen while it runs (20 December 2026)}
+\label{sec:target20}
+
+\textbf{The wish.} The author had deployed the line translation of Section~\ref{sec:lines20}, seen the new tick box and found it working as expected at a first look; longer trials follow. His next wish came from the same use: a live session is followed with English lines, and during it he decides that the translation of the whole text should be in Finnish after all, or changes his mind back. Until now the language was fixed when the session or recording was started. He asked for a list beside \emph{Translate later}; the English lines of the session should stay, and the final translation be in the language chosen.
+
+\textbf{What was built} (still Kuulotin v.20122026). The card of a running recording or live session has the list \emph{Translation into} with the languages of the method. A change goes to the job at once and can be made as often as wanted until the recording or session ends. Three things had to be right:
+\begin{itemize}
+\item \textbf{What depends on the language.} The language is not one setting but five: its code and name, the request to the language model, the headings of the answer and the name of the answer's card, which for the English methods says that the text is tidied and not translated. They are now made in one place, used at the start of a job and at a change, so that a changed job is exactly what a job started in that language would have been. On the English amateur method the tick box so turns from \emph{Tidy later} to \emph{Translate later} when Finnish is chosen, and back.
+\item \textbf{The lines of a live session keep their language.} The translator of the lines read the language of the job at every request; a change would have turned the lines to Finnish in the middle of a session. The session now notes the language of its lines at its start, and the lines, the text of the step, the record of the result and the name of the download follow that. The line under the buttons says both: the translation into Finnish is made when it ends, the lines translated meanwhile stay in English.
+\item \textbf{A language that is detected.} A method that detects the language makes no translation when the language heard is the one asked for. The writer first let the change of language decide that at once, from the language heard so far; that was wrong, because during a session that language is provisional, and a step switched off early would have stayed off if the session settled on another language. The decision is made where it always was, when the listening has ended, and it then sees the language chosen by that time.
+\end{itemize}
+The list is shown only where it has a use: a translation is switched on and the method has more than one language. After the end the language is changed as before, with \emph{Translate again}, which makes a result of its own.
+
+\textbf{State.} Tried on the writer's bench with stand-ins, not yet on the OptiPlex. A German session with English lines, changed to Finnish while it ran: the lines went on in English, the request for the whole text asked for Finnish, the result has a Finnish translation card and English lines, and the two downloads are named by their languages. A reload of the page shows the language chosen. A recording changed to Finnish and kept for later was translated into Finnish by \emph{Transcribe now}. A language the method does not have, a job without translation and a job that has ended are refused. A session that detects Finnish: changed to Finnish it ends without a translation, as a session started in Finnish does; started in Finnish and changed to English it is translated.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3436,7 +3451,7 @@ Only these dates are recorded.
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
 \item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}). A recording can be kept and transcribed later (Section~\ref{sec:later}).
 \item[18 Dec 2026] A German amateur method, the 32nd, and the method cards under three headings (Section~\ref{sec:dessb}). On the server, four old models are removed from the web page of llama-server, llama.cpp is updated to 1.2.0, and Inkling 2 Mini loads after the update but is slow (Section~\ref{sec:house18}). In the evening a German broadcast of Radio Romania International, and the question whether a translation in two stages would have named its birds rightly: two tests say that the model follows a context line exactly but cannot yet be trusted to write one, and nothing is built (Section~\ref{sec:tworead}).
-\item[20 Dec 2026] \emph{Translate again} can translate the lines of the transcript too, so that a session followed with English lines can be read with Finnish ones (Section~\ref{sec:lines20}).
+\item[20 Dec 2026] \emph{Translate again} can translate the lines of the transcript too, so that a session followed with English lines can be read with Finnish ones (Section~\ref{sec:lines20}); the author deploys it and sees it work. In the evening the language of the translation becomes a choice on a running recording or session (Section~\ref{sec:target20}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3632,6 +3647,7 @@ Version & Date & Changes\\
 13.7 & 18 Dec 2026 & Section~\ref{sec:later}: \emph{Translate later} for a live session.\\
 13.8 & 18 Dec 2026 & Section~\ref{sec:later}: the button \emph{+1 min}.\\
 13.9 & 20 Dec 2026 & New Section~\ref{sec:tworead}: a translation in two stages considered and not built, with the tests of 18 December. New Section~\ref{sec:lines20}: the lines of a transcript translated with \emph{Translate again}.\\
+14.0 & 20 Dec 2026 & New Section~\ref{sec:target20}: the language of the translation chosen while a recording or session runs. The line translation of Section~\ref{sec:lines20} deployed.\\
 \bottomrule
 \end{longtable}}
 
