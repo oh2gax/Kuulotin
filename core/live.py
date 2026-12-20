@@ -419,10 +419,15 @@ def llama_chat(cfg, model, prompt, timeout=120, max_tokens=500):
         raise LiveError("llama-server gave an answer this program cannot read.")
 
 
-def translation_prompt(language, hint, context, earlier, lines, target="English"):
-    """The request for a few lines: numbered in, numbered out."""
+def translation_prompt(language, hint, context, earlier, lines, target="English", received=True):
+    """The request for a few lines: numbered in, numbered out.
+
+    received=False: the lines are those of a finished transcript, not of a session that is running.
+    """
     name = languages.name(language)
-    parts = ["You translate %s radio speech into %s, a few lines at a time, while it is being received." % (name, target),
+    parts = ["You translate %s radio speech into %s, a few lines at a time, while it is being received." % (name, target)
+             if received else
+             "You translate a transcript of %s radio speech into %s, a few lines at a time." % (name, target),
              "The text comes from speech recognition of a radio signal and can contain wrong words. "
              "Translate the most plausible meaning. Do not explain, do not comment."]
     if hint:

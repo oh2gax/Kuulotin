@@ -5,6 +5,24 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.20122026] - 2026-12-20
+
+### Added
+- The lines of a transcript can be translated when it is translated again. The form of
+  `/?from=<id>&only=translation` has the tick box `lines_translate` and the list `lines_model`
+  (`#linesField`), offered when the result has lines and its method has a `live_model`, and
+  hidden when the translation is wanted in the language that is spoken. `POST /start` then
+  stores `lines_translate`, `lines_model` and the method's `live_hint` in the settings and
+  gives the job a step `lines` between `whisper` and `llm`. `Pipeline._do_lines()` translates
+  the lines in requests of `LINES_AT_ONCE` (8) lines with `live.translation_prompt()`, which
+  has a new argument `received` for the wording of a finished transcript, and writes them to
+  the field `en` of the segments and to `live_en.txt`. When the model of the lines is another
+  than that of the translation, `restart_cmd` is run before and after the step. A failure of
+  the step leaves the job to go on to its translation; three failed requests in a row end the
+  step early. The result page shows the step with its progress (`asked` of `total`), the
+  view options of `#liveTools`, a row in the details and the download *Lines in <language>
+  .txt* (`/job/<id>/download/live_en`, named `…_lines_<target>.txt`).
+
 ## [v.18122026] - 2026-12-18
 
 ### Changed

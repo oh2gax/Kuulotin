@@ -57,7 +57,7 @@ const RT = (function () {
         if (text != null) e.textContent = text;
         return e;
     }
-    const STEP_NAMES = { record: 'Recording', live: 'Live transcription', audio: 'Preparing the audio', whisper: 'Transcribing', llm: 'Translating', summary: 'Summarising' };
+    const STEP_NAMES = { record: 'Recording', live: 'Live transcription', audio: 'Preparing the audio', whisper: 'Transcribing', lines: 'Translating the lines', llm: 'Translating', summary: 'Summarising' };
     /* Bytes in the units that du, df and free use. */
     function sizeText(n) {
         if (typeof n !== 'number') return '';
@@ -437,7 +437,20 @@ const RT = (function () {
             $('liveTrModelBox').hidden = !$('liveTr').checked;
         }
         $('liveTr').addEventListener('change', liveTrState);
-        $('target').addEventListener('change', () => { remember('rt_target', $('target').value); liveTrState(); });
+        // The lines of a transcript that is translated again: offered unless the translation is
+        // wanted in the language that is spoken.
+        function linesState() {
+            if (!$('linesField')) return;
+            const on = $('target').value !== $('linesField').dataset.spoken;
+            $('linesField').hidden = !on;
+            $('linesTr').disabled = !on;
+            $('linesModelBox').hidden = !$('linesTr').checked;
+        }
+        if ($('linesField')) {
+            setSelect('linesModel', $('linesModel').dataset.first);
+            $('linesTr').addEventListener('change', linesState);
+        }
+        $('target').addEventListener('change', () => { remember('rt_target', $('target').value); liveTrState(); linesState(); });
         $('language').addEventListener('change', liveTrState);
         $('liveLlmModel').addEventListener('change', () => remember('rt_live_model', $('liveLlmModel').value));
         function apply() {
@@ -464,6 +477,7 @@ const RT = (function () {
             $('languageField').hidden = p.language !== 'auto';
             setSelect('language', keep && p.language === 'auto' && reuseSettings.language ? reuseSettings.language : 'auto');
             liveTrState();
+            linesState();
             $('llmOn').checked = only ? true : keep ? !!reuseSettings.llm_on : p.llm_on;
             $('llmOn').disabled = !!only;                // a transcript translated again: there is nothing else to do
             setSelect('whisperModel', keep ? reuseSettings.whisper_model : p.whisper_model);
@@ -947,7 +961,7 @@ const RT = (function () {
             const box = $('steps');
             box.textContent = '';
             const order = job.steps.live ? (job.no_audio ? ['live', 'llm'] : ['live', 'audio', 'llm'])
-                        : (job.steps.record ? ['record'] : []).concat(['audio', 'whisper', 'llm']);
+                        : (job.steps.record ? ['record'] : []).concat(['audio', 'whisper'], job.steps.lines ? ['lines'] : [], ['llm']);
             order.forEach(name => {
                 const st = job.steps[name], cap = job.capture;
                 // a step the user stopped is not a failed one: the whole job, or the translation alone
@@ -958,7 +972,7 @@ const RT = (function () {
                 if (st.state === 'wait') text = job.status === 'recorded' || (name === 'llm' && job.llm_later && job.status === 'done') ? 'Not started' : 'Waiting';
                 else if (st.reused) text = 'From the earlier result';
                 else if (st.state === 'skip') text = 'Not asked for';
-                else if (st.state === 'error') text = halted ? 'Stopped' : 'Failed';
+                else if (st.state === 'error') text = halted ? 'Stopped' : name === 'lines' && st.note ? st.note : 'Failed';
                 else if (st.state === 'done' && name === 'record') text = clock(st.seconds) + ' recorded';
                 else if (st.state === 'done' && name === 'live') text = clock(st.audio_s) + ' heard · ' + st.lines + (st.lines === 1 ? ' line' : ' lines');
                 else if (name === 'live') {
@@ -970,19 +984,23 @@ const RT = (function () {
                 else if (st.state === 'done') {
                     text = 'Done in ' + took(st.seconds);
                     if (name === 'whisper' && job.speed) text += ' · ' + job.speed + ' × real time';
+                    if (name === 'lines') text += ' · ' + st.lines + ' of ' + st.total + ' lines';
                 } else if (name === 'record') {
                     text = cap ? clock(cap.seconds) + ' of ' + clock(cap.limit_s) : 'Running';
                 } else if (name === 'whisper') {
                     text = st.note || (job.audio_seconds ? clock(st.progress * job.audio_seconds) + ' of ' + clock(job.audio_seconds) : 'Running');
+                } else if (name === 'lines') {
+                    text = st.note || (st.asked || 0) + ' of ' + (st.total || 0) + ' lines';
                 } else if (name === 'llm') {
                     text = st.note || 'Running';
                     if (st.thinking && text.indexOf('Thinking') >= 0) text += ' · ' + st.thinking + ' characters of reasoning';
                     else if (st.chars) text += ' · ' + st.chars + ' characters';
                 } else text = 'Running';
                 d.appendChild(el('div', 'step-state', text));
-                if ((name === 'whisper' || name === 'record' || name === 'live') && st.state !== 'skip' && !st.reused) {
+                if ((name === 'whisper' || name === 'record' || name === 'live' || name === 'lines') && st.state !== 'skip' && !st.reused) {
                     const bar = el('div', 'bar'), fill = el('i');
-                    const part = name === 'whisper' ? st.progress || 0 : (cap && cap.limit_s ? cap.seconds / cap.limit_s : 0);
+                    const part = name === 'whisper' ? st.progress || 0 : name === 'lines' ? (st.total ? (st.asked || 0) / st.total : 0)
+                               : (cap && cap.limit_s ? cap.seconds / cap.limit_s : 0);
                     fill.style.width = Math.round((st.state === 'done' ? 1 : part) * 100) + '%';
                     bar.appendChild(fill);
                     d.appendChild(bar);
@@ -1061,8 +1079,9 @@ const RT = (function () {
                     liveView(viewJob, viewLive);
                 }));
             }
-            // after the session: only for a session that left lines to read
-            const after = !liveNow && !!job.steps.live && (job.segments || []).length > 0;
+            // after the session: only for a session that left lines to read; and for a transcript
+            // translated again whose lines were translated too
+            const after = !liveNow && (!!job.steps.live || !!job.steps.lines) && (job.segments || []).length > 0;
             const wide = liveNow ? viewRecall('rt_live_wide') === '1' : after && viewAfter;
             const colours = (liveNow || after) && $('liveColours').checked;
             $('liveTools').hidden = !(liveNow || after);
@@ -1785,6 +1804,7 @@ const RT = (function () {
             if (job.steps.llm.state === 'done') add('llm', (job.settings.llm_title ? 'Tidied text' : tname) + ' .txt');
             if (job.summary) add('summary', job.summary.length === 'full' ? job.summary.language_name + ' in full .txt' : 'Summary .txt');
             if (job.steps.live && job.steps.live.state === 'done' && (job.segments || []).some(s => s.en)) add('live_en', 'Live ' + tname + ' .txt');
+            if (job.steps.lines && (job.status === 'done' || job.status === 'error') && (job.segments || []).some(s => s.en)) add('live_en', 'Lines in ' + tname + ' .txt');
 
             const s = job.settings, rows = [
                 ['Method', job.profile_name],
@@ -1798,6 +1818,9 @@ const RT = (function () {
             if (job.steps.live) rows.push(['Way of transcribing', 'Live: the audio is sent to Whisper in pieces, cut at pauses and at the latest after ' +
                 job.source.piece_max_s + ' s' + (job.steps.live.pieces ? ' (' + job.steps.live.pieces + ' pieces)' : '') +
                 (job.no_audio ? '. Text only: the audio was not recorded.' : job.archived ? '.' : '. Run again transcribes the whole recording at once, which is more accurate.')]);
+            if (job.steps.lines) rows.push(['Translation of the lines', s.lines_model + ', without thinking, ' + (job.steps.lines.total || 0) +
+                ' lines in requests of a few lines each' + (job.steps.lines.state === 'done' || job.steps.lines.state === 'error'
+                    ? ' (' + (job.steps.lines.lines || 0) + ' lines translated)' : '')]);
             if (job.steps.live && s.live_translate) rows.push(['Live translation', s.live_llm_model + ', without thinking, beside Whisper on the graphics card' +
                 (job.steps.live.tr_done ? ' (' + job.steps.live.tr_done + ' lines' + (job.steps.live.tr_last_s ? ', the last request took ' + job.steps.live.tr_last_s + ' s' : '') + ')' : '')]);
             if (job.translate_of) rows.push(['Transcript', 'Taken from the result of ' + (job.translate_of.created_text || 'an earlier day') +

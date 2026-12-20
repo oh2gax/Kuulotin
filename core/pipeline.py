@@ -362,6 +362,7 @@ LANGUAGE_AGAIN = ("Important: an answer to this request was written in %(other)s
                   "whole answer in %(target)s: the translation and every explanation. Only the "
                   "headings named above and words quoted from the transcript stay as they are.\n\n")
 TERMS_LIMIT = 15                     # lines of the list
+LINES_AT_ONCE = 8                    # lines of a transcript in one request, when they are translated one by one
 TERMS_FILE = "first_reading.txt"     # the model's answer to the first reading, as it came
 TERMS_SHOWN = 3000                   # characters of it shown on the page when no line of it could be used
 # The transcript as the language model was given it, when that is in another script than Whisper's.
@@ -677,7 +678,7 @@ class Pipeline:
                               held_s=round((job.get("held_s") or 0) + time.time() - job["asked_at"], 1))
         name = None
         try:
-            for name in ("live", "audio", "whisper", "llm"):
+            for name in ("live", "audio", "whisper", "lines", "llm"):
                 # "reused": a step whose result was taken from an earlier job (a transcript translated again)
                 # "done": a step of this job that was finished before it was kept for later
                 if (name not in job["steps"] or job["steps"][name]["state"] in ("skip", "done")
@@ -1277,6 +1278,73 @@ class Pipeline:
             "paragraphs": answer.count("\n\n") + 1, "source_paragraphs": len(lines), "note": note,
             "model": s.get("llm_model") or profiles.GEMMA, "made": time.time(),
             "seconds": round(time.time() - t0, 1)})
+
+    # ── the lines of a transcript that is translated again ─
+    def _do_lines(self, job):
+        """Put a translation under every line of the transcript, as a live session does.
+
+        A transcript that is translated again can have its lines translated too, a few at a
+        time, by the small model of live translation and with the same request. The lines are
+        rougher than the translation that follows, and they are an extra: whatever goes wrong
+        here, the job goes on to its translation. Only a stop by the user ends it.
+        """
+        t0 = self._begin(job, "lines")
+        cfg, s = self.cfg, job["settings"]
+        segs, model = job["segments"], s["lines_model"]
+        own_model = model != s.get("llm_model")
+        self._step(job, "lines", total=len(segs), lines=0, failed=0)
+        if own_model:
+            self._free_gpu(job, "lines")        # the small model gets the card to itself
+        done = failed = in_row = 0
+        why = ""
+        try:
+            self._step(job, "lines", note="Loading the language model")
+            if not self._wait_for_llama():
+                raise live.LiveError("llama-server does not answer at %s." % cfg.llama_url)
+            live.llama_chat(cfg, model, "Answer with the single word: ready", timeout=600, max_tokens=8)
+            spoken = languages.spoken(job)[0]
+            context = radio.told_context(job, "context_given")
+            for start in range(0, len(segs), LINES_AT_ONCE):
+                if self._stopping(job):
+                    raise Stopped()
+                numbers = list(range(start, min(start + LINES_AT_ONCE, len(segs))))
+                lines = [segs[i]["text"] for i in numbers]
+                earlier = [segs[i]["text"] for i in range(max(0, start - 4), start)]
+                try:
+                    answer = live.llama_chat(cfg, model, live.translation_prompt(
+                        spoken, s.get("live_hint", ""), context, earlier, lines, s.get("target_name", "English"),
+                        received=False))
+                    in_row = 0
+                except live.LiveError as exc:
+                    failed += len(numbers)
+                    in_row += 1
+                    if in_row >= 3:
+                        raise live.LiveError("Three requests in a row failed. %s" % str(exc).split("\n")[0])
+                    continue
+                with self.store.lock:
+                    for i, text in zip(numbers, live.read_translation(answer, len(lines))):
+                        if text:
+                            segs[i]["en"] = text
+                            done += 1
+                self._step(job, "lines", note="", lines=done, asked=numbers[-1] + 1, failed=failed)
+                if start % (LINES_AT_ONCE * 5) == 0:
+                    self.store.save(job)
+        except live.LiveError as exc:
+            why = str(exc).split("\n")[0]
+        finally:
+            translated = [seg["en"] for seg in segs if seg.get("en")]
+            if translated:
+                with open(os.path.join(self.store.dir(job["id"]), "live_en.txt"), "w", encoding="utf-8") as f:
+                    f.write("\n".join(translated) + "\n")
+            if own_model:
+                self._free_gpu(job, "lines")    # and the translation after it gets the whole card again
+        if why:
+            # the lines are an extra: the job goes on to its translation without them
+            self._step(job, "lines", state="error", seconds=round(time.time() - t0, 1), lines=done, failed=failed,
+                       note="%s %s" % ("Ended early." if done else "Not done.", why))
+            self.store.save(job)
+            return
+        self._end(job, "lines", t0, note="", lines=done, asked=len(segs), failed=failed)
 
     def _do_llm(self, job):
         t0 = self._begin(job, "llm")

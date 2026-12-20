@@ -4,6 +4,10 @@ Release notes for users of the web page, newest first. Each version is one day o
 (v.DDMMYYYY). The technical history is in CHANGELOG.md. The newest heading gives the version
 shown under the page title.
 
+## v.20122026 — The lines of a transcript translated again
+
+- **Lines translated with *Translate again*** — The form of *Translate again* has a new tick box, *Translate the lines of the transcript too*. Ticked, every line of the transcript gets its translation under it on the new result, as in a live session with live translation, in the language chosen for the translation. A session followed with English lines can so be read again with Finnish lines, and any transcript can be read line by line in two languages, which is handy for practising a language. The box is ticked from the start when the earlier result had translated lines. The lines are made by the small language model of live translation, a few at a time, before the translation itself; another model can be chosen under the box. The step *Translating the lines* shows how far it is, the lines appear as they are made, and *Wide view* and *Colours* work on the result as after a live session. The translation card beside the transcript is made as before, and the earlier result keeps its own lines. The lines can be downloaded as a text file.
+
 ## v.18122026 — German amateur SSB, methods in groups, and a colour and text size for the summary
 
 - **German amateur SSB** — New method for amateur traffic in German on 80 m or 40 m, with a translation into English or Finnish. The translation follows the customs of the traffic: *kommen* for "over", *verstanden* for "received", signal reports, 73 and 55, Q codes, and call signs spelled with the international words or with the German ones (Anton, Berta, Cäsar…), with *zwo* for two. Live translation is available.

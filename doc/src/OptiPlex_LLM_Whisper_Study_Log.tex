@@ -51,8 +51,8 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{13.8}
-\newcommand{\docdate}{18 December 2026}
+\newcommand{\docversion}{13.9}
+\newcommand{\docdate}{20 December 2026}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -3294,6 +3294,59 @@ The new build brought a changed web UI, as updates have before. The models manag
 
 \textbf{The commands, kept.} The earlier parts of this long conversation are no longer available to the writer in full, and with them the exact commands used on the server; the author's shell history, 872 entries, filled the gap. The shell keeps 1,000 commands by default, so the history itself was about to start losing its oldest lines. The useful commands are now a page of their own in the project, ordered by task, and the limits of the shell history can be raised in \code{.bashrc}.
 
+\subsection{Would a second reading help the translation? (18 December 2026)}
+\label{sec:tworead}
+
+In the evening the author ran a broadcast of the German service of Radio Romania International through \emph{German AM broadcast}: 106 lines and 1,204 words of transcript from Whisper large-v3-turbo, and an English translation of 1,289 words from Gemma 4 26B. It was also the first full translation of a recording on llama.cpp 1.2.0 (Section~\ref{sec:house18}), and it ran as before. The programme had three items: the shortage of water in Romania and on the Danube, the Bird of the Year 2027, and folk music from the Banat. The author's question: would a translation in two stages do better, the first to find out what is talked about and the second to translate with that knowledge; or is that what the reading for terms already does? Nothing was to be built, only thought through.
+
+\textbf{What there is.} The first reading of Section~\ref{sec:instep} runs when a transcript is long enough to be translated in several parts and the parts are kept in step. It lists at most 15 names and recurring terms, so that every part writes them alike, and it is told not to guess. It does not say what an item is about, and a word that occurs once is not its business. So the idea was a real extension, and the translation at hand showed what it could and could not have done (Table~\ref{tab:tworead}).
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{0.97\textwidth}{@{}L{3.3cm} L{3.4cm} L{3.4cm} Y@{}}
+\toprule
+\textbf{In the transcript} & \textbf{First translation} & \textbf{With a context line} & \textbf{What it is} \\
+\midrule
+\emph{Bartmeise} & great tit & bearded reedling & transcribed rightly; the wrong English name \\
+\emph{Mehlschwalbe} & white swallow & house martin & the same \\
+\emph{Teiltier} & common species & partial migrant & misheard \emph{Teilzieher}; the next lines explain it \\
+\emph{3.\ Jahreszeit} & third season & third season & misheard, probably \emph{kalten Jahreszeit} \\
+a phrase invented over music, four times & kept & kept & Whisper, not the language model \\
+a garbled sentence about a festival & made into a smooth sentence & marked [?] & one run each: the mark may be chance \\
+\bottomrule
+\end{tabularx}
+\caption{The places of the German broadcast that went wrong, in the first translation and in the one made again with a context line that named the three items of the programme and gave three terms (\emph{Bartmeise}, \emph{Mehlschwalbe}, and that the robin is a partial migrant).}
+\label{tab:tworead}
+\end{table}
+
+Much went right without help: the model read a misheard \emph{Wassermannes} as the shortage of water, \emph{Sinkvogel} as songbird, and wrote the name of a Romanian town in its usual spelling. The errors that remained are of three kinds, and they answer differently to context. A wrong name for a thing rightly transcribed is a matter of what the model knows; the passage left no doubt that it was about birds. A misheard word that the subject explains is where knowing the subject could help. Text invented by Whisper and passed on is no matter of context at all.
+
+\textbf{First test: the upper bound.} The author used \emph{Translate again} with a context line written by the writer, which named the three items and gave the three terms. The new translation had exactly those three right and nothing else changed for the better by it: \emph{third season} stayed, although the line said that the item was about a migrating bird. The language model follows the context it is given to the letter, and knowing the subject alone repairs no misheard word; the word itself has to be pointed at. The context field takes 600 characters, which was enough here.
+
+\textbf{Second test: can the model write that context itself?} The writer's first question for the web page of llama-server was too open (which words look misheard, over the whole passage): with thinking on, the model weighed every word and used up its tokens without an answer. Two narrow requests with thinking off, sent with \code{curl} to \code{/v1/chat/completions} the way Kuulotin sends them, gave this from Gemma 4 26B. Asked for the English names of four birds, it had three right and called \emph{Bartmeise} the penduline tit, a second wrong name, and another than in its translation; \emph{Mehlschwalbe}, wrong in the translation, was right here. Asked for at most three misheard words in four lines of the transcript, it pointed at both real ones, proposed \emph{Teilzeittier} for the first and a word of the right sense for the second, added a third that was not misheard because three had been asked for, and then left the form asked for and began to argue with itself until the 200 tokens were spent.
+
+\textbf{What follows.} Gemma finds the doubtful places and cannot be trusted with the repair. A second stage that ran unattended would have written \emph{penduline tit} and an invented German word into the translation, with the authority of a list of terms. The plan that would work puts the listener between the two stages: a draft of context and terms to correct before translating. The author judged, rightly, that this was growing too large for four words in twelve hundred, and asked whether the summary could serve as the context instead. It would not: the summary is made from the translation and carries its errors on, and a description of the subject is the kind of context that the first test showed to repair nothing. \textbf{Decision: nothing is built.} The context line is written by hand where a programme has a specialist subject. If that turns out to be needed often, the small form of the idea is a button on the form of \emph{Translate again} that fills the context field with a draft (the items, special terms with their names in the language of the translation, words that look misheard), to be corrected by the reader. The Qwen4 half of the second test was not run.
+
+The author's summing-up of the evening is worth keeping: most of what goes wrong begins in the transcription, in noise and fading, and after some weeks of Chinese and other languages he cannot read, the translations of news read to him as the broadcast in the main. The writer's caution to that: a fluent translation reads as convincing whether it is right or not. The languages the author does read show which kinds of error to expect in the others (names, numbers, rare words, speech over music); the gist of a bulletin can be relied on, a single name or figure wants a second source.
+
+\subsection{The lines of a transcript translated again (20 December 2026)}
+\label{sec:lines20}
+
+\textbf{The wish.} A live session with live translation leaves a transcript with a translated line under each line (Section~\ref{sec:livetr}). When such a result was translated again, into Finnish after English for example, the new result got the Finnish translation in the card on the right, and its transcript stood without lines under it: \emph{Translate again} left them out on purpose, because they belonged to the other language. The author asked for the lines in the new language too, with the card on the right as it is; reading a Russian transcript with Finnish under every line is also a way to practise a language.
+
+\textbf{What was built} (Kuulotin v.20122026). The form of \emph{Translate again} has the tick box \emph{Translate the lines of the transcript too} and, under it, a list for the language model of the lines. The new result then has a step \emph{Translating the lines} between the transcript and the translation. The choices made:
+\begin{itemize}
+\item \textbf{The small model, with the request of live translation.} The lines go to the model of live translation (Gemma 4 E4B, unless another is chosen), eight to a request, with the four lines before them for context and the hint of the method, exactly as a live session asks; only the first sentence of the request says that it is a finished transcript. The large model would probably do it better, and it is slower; choosing it in the list is possible, and then no model has to be changed between the lines and the translation.
+\item \textbf{Before the translation.} The lines are quick and appear on the page while they are made; the translation follows. When the two models differ, the language model server is restarted before and after the step, as a live session does after its live translation, so that each model gets the graphics card to itself.
+\item \textbf{An extra, not a condition.} If the small model cannot be loaded, or three requests in a row fail, the step says so and the job goes on to its translation. \emph{Stop} during the step ends the job as it ends any job; the lines made up to then stay.
+\item \textbf{For any result with lines,} not only for live sessions: a recording transcribed from a file has timed lines too, and the wish to read two languages line by line holds for it as well. The box is ticked from the start only where the earlier result had translated lines, which is the author's case; it is not offered where the text is wanted in the language spoken.
+\item \textbf{On the page} the result gets \emph{Wide view} and \emph{Colours} as a live result has them, a row in the record of how it was made, and the lines as a download. The earlier result is not touched. In the stored result the lines are in the field \code{en} of each line, whatever the language; the name is from the time when live translation was into English only.
+\end{itemize}
+
+\textbf{State.} Tried on the writer's bench with stand-ins for Whisper and the language model, not yet on the OptiPlex. A session of six lines with English lines was translated again into Finnish: six lines under the transcript, marked as Finnish, the step done, the translation card filled, the first result still with its English lines. Without the tick the new result is as before. A transcript of 60 lines was stopped at 32: the job reads \emph{Stopped}, the 32 lines are on the page and in the file. With the model made to fail, the step reads \emph{Not done} with the reason and the translation is made. An answer without numbers is taken line by line; an answer in one block lands under the first line of its request, as in a live session. A method that tidies in its own language has no box, and a request that asks for lines there all the same is not given the step. The first run of the test met the old program: the bench copy had not been replaced, because the copying tool was missing and the old process was still running. Nothing of that touches the program itself.
+
+What the bench cannot show is the time on the real machine: how long the small model takes to load when the large one was in use, and how many lines a minute it then translates outside a live session, with the whole card to itself. That is for the first real run.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3382,7 +3435,8 @@ Only these dates are recorded.
 \item[15 Dec 2026] Two 8\,GB modules replace the 4\,GB ones: 32\,GB of memory. The models are sorted out, and Qwen4 at 4 bits and two Gemma files trained for 4 bits are downloaded (Section~\ref{sec:mem32}).
 \item[16 Dec 2026] The input that is monitored stays audible on every page of Kuulotin, not only on the start page.
 \item[17 Dec 2026] The 31 method cards of the start page shrink to their names; the description is one click or one look away. A running live session can be watched wide and in colours, and its result read the same way afterwards; the translation of any result can be read wide, coloured and in larger letters (Section~\ref{sec:liveview}). A recording can be kept and transcribed later (Section~\ref{sec:later}).
-\item[18 Dec 2026] A German amateur method, the 32nd, and the method cards under three headings (Section~\ref{sec:dessb}). On the server, four old models are removed from the web page of llama-server, llama.cpp is updated to 1.2.0, and Inkling 2 Mini loads after the update but is slow (Section~\ref{sec:house18}).
+\item[18 Dec 2026] A German amateur method, the 32nd, and the method cards under three headings (Section~\ref{sec:dessb}). On the server, four old models are removed from the web page of llama-server, llama.cpp is updated to 1.2.0, and Inkling 2 Mini loads after the update but is slow (Section~\ref{sec:house18}). In the evening a German broadcast of Radio Romania International, and the question whether a translation in two stages would have named its birds rightly: two tests say that the model follows a context line exactly but cannot yet be trusted to write one, and nothing is built (Section~\ref{sec:tworead}).
+\item[20 Dec 2026] \emph{Translate again} can translate the lines of the transcript too, so that a session followed with English lines can be read with Finnish ones (Section~\ref{sec:lines20}).
 \end{description}
 
 \subsection{The order of the work, from the shell history}
@@ -3577,6 +3631,7 @@ Version & Date & Changes\\
 13.6 & 18 Dec 2026 & Section~\ref{sec:liveview}: the clock of a recording or session in the heading of the page. The groups and the summary options confirmed on the OptiPlex.\\
 13.7 & 18 Dec 2026 & Section~\ref{sec:later}: \emph{Translate later} for a live session.\\
 13.8 & 18 Dec 2026 & Section~\ref{sec:later}: the button \emph{+1 min}.\\
+13.9 & 20 Dec 2026 & New Section~\ref{sec:tworead}: a translation in two stages considered and not built, with the tests of 18 December. New Section~\ref{sec:lines20}: the lines of a transcript translated with \emph{Translate again}.\\
 \bottomrule
 \end{longtable}}
 

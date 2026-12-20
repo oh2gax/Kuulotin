@@ -304,8 +304,20 @@ def index():
         if p.get("llm") and p["llm"]["model"] not in llm_list:
             llm_list.append(p["llm"]["model"])
     page_profiles = [profile_for_page(p, whisper_models, vad_models, llm_list) for p in profiles.PROFILES]
+    # A transcript that is translated again can have its lines translated too, one by one, when
+    # it has lines and its method has a small model for that.
+    lines_offer = None
+    if only:
+        llm = (profiles.get(reuse["profile_id"]) or {}).get("llm") or {}
+        segs = reuse.get("segments") or []
+        if segs and llm.get("live_model"):
+            lines_offer = {"count": len(segs), "ticked": any(g.get("en") for g in segs),
+                           "model": (reuse["settings"].get("lines_model") or reuse["settings"].get("live_llm_model")
+                                     or llm["live_model"]),
+                           "spoken": languages.spoken(reuse)[0]}
     return render_template(
         "index.html", page="new", reuse=reuse, only=only, again_label=again_label(reuse) if only else "",
+        lines_offer=lines_offer,
         last_card=capture.last_card(),
         stations=known_stations(), picked=picked, sked_ready=sked.ready(),
         frequency=picked["frequency"] if picked else radio.fmt_frequency((reuse or {}).get("frequency_khz")).replace(" kHz", ""),
@@ -389,6 +401,14 @@ def start():
         for key in TRANSCRIPT_SETTINGS:
             if key in again["settings"]:
                 settings[key] = again["settings"][key]
+        # The lines of the transcript, translated one by one as in a live session: asked for with a
+        # tick, for a method that translates, into another language than the one spoken.
+        lines_model = f.get("lines_model", "").strip()
+        if not SAFE_MODEL.match(lines_model):
+            lines_model = llm.get("live_model", "") if llm else ""
+        if (f.get("lines_translate") == "1" and lines_model and again.get("segments")
+                and not settings["llm_title"] and target != languages.spoken(again)[0]):
+            settings.update(lines_translate=True, lines_model=lines_model, live_hint=llm.get("live_hint", ""))
     context = f.get("context", "").strip()[:600]
     # Two optional notes for the listening log. A frequency that cannot be read is left out.
     frequency_khz = radio.parse_frequency(f.get("frequency", ""))
@@ -480,7 +500,8 @@ def start():
     if again:
         job.update(
             transcript=again["transcript"], transcript_title=again.get("transcript_title") or job["transcript_title"],
-            # without the lines of a live translation: this result gets a translation of its own
+            # without the translated lines of that result: this one gets a translation of its own,
+            # and lines of its own if they are asked for
             segments=[{k: v for k, v in g.items() if k != "en"} for g in again.get("segments") or []],
             removed=again.get("removed") or [], audio_seconds=again.get("audio_seconds"),
             translate_of={"id": again["id"], "created": again.get("created"), "title": again.get("title")})
@@ -488,6 +509,8 @@ def start():
             job["detected"] = again["detected"]
         job["steps"]["audio"] = {"state": "done", "reused": True}
         job["steps"]["whisper"] = {"state": "done", "progress": 1.0, "note": "", "reused": True}
+        if settings.get("lines_translate"):
+            job["steps"]["lines"] = {"state": "wait", "note": ""}
     if source and source["live"]:
         # A live session needs the graphics card for its whole length: it takes its turn in the queue.
         job["source"] = source
@@ -1190,7 +1213,8 @@ def job_download(job_id, kind):
                                     else "%s_summary_%s.txt") % (stem, (job.get("summary") or {}).get("language", "en"))),
         "script": ("transcript_for_model.txt", "%s_%s_for_the_language_model.txt" % (stem, lang)),
         "terms": ("first_reading.txt", "%s_first_reading.txt" % stem),
-        "live_en": ("live_en.txt", "%s_live_%s.txt" % (stem, job["settings"].get("target", "en"))),
+        "live_en": ("live_en.txt", "%s_%s_%s.txt" % (stem, "live" if "live" in job["steps"] else "lines",
+                                                        job["settings"].get("target", "en"))),
         "audio": ("audio_16k.wav", "%s_16k.wav" % stem),
         "original": (job["input_file"] or "(none)", job["title"]),
         "wlog": ("whisper.log", "%s_whisper.log" % stem),

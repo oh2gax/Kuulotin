@@ -192,6 +192,19 @@
             </div>
         </div>
 
+        {% if lines_offer %}
+        <div class="field" id="linesField" data-spoken="{{ lines_offer.spoken }}">
+            <label class="check"><input type="checkbox" name="lines_translate" id="linesTr" value="1"{% if lines_offer.ticked %} checked{% endif %}> Translate the lines of the transcript too</label>
+            <div class="hint">Each of the {{ lines_offer.count }} lines of the transcript gets its translation under it, as in a live session with live translation: for reading the two languages side by side. A small language model does it, a few lines at a time, before the translation is made. The lines are rougher than the translation beside them.</div>
+            <div id="linesModelBox" hidden style="margin-top:8px">
+                <label for="linesModel" class="field-lbl">Language model for the lines</label>
+                <select name="lines_model" id="linesModel" data-first="{{ lines_offer.model }}">
+                    {% for m in llm_models %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        {% endif %}
+
         <details class="adv" id="adv">
             <summary>Settings of the method</summary>
             <div id="transcribeFields"{% if only %} hidden{% endif %}>

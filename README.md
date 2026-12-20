@@ -157,7 +157,9 @@ methods for English traffic.
   lines Whisper is known to invent removed before the translation.
 - Every result is kept with its settings and the Whisper command as it was run. *Run again* takes
   the same recording through another method or other settings. *Translate again* keeps the
-  transcript and repeats only the translation, with another model, language or settings.
+  transcript and repeats only the translation, with another model, language or settings; with
+  a tick it also puts a translation under every line of the transcript, for reading the two
+  languages line by line.
 - Frequency and station as optional notes of a result, on the start page or added later; the
   list of results sorts and searches by them, and the language model is told the station
   together with the context.
