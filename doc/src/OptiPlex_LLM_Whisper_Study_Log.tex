@@ -51,7 +51,7 @@
 \setlist[description]{leftmargin=2.7cm,labelwidth=2.5cm,labelsep=0.2cm,style=nextline,font=\bfseries,itemsep=1pt,topsep=2pt,parsep=0pt}
 
 \newcommand{\doctitle}{OptiPlex LLM lab}
-\newcommand{\docversion}{14.1}
+\newcommand{\docversion}{14.2}
 \newcommand{\docdate}{25 December 2026}
 
 \pagestyle{fancy}
@@ -3384,6 +3384,8 @@ The list is shown only where it has a use: a translation is switched on and the 
 
 \textbf{State.} Tried on the writer's bench with stand-ins, not yet on the OptiPlex. A session of 24 s with four lines and a translation was continued after a pause: the button asked about the translation, the same page went back to listening, the new lines began at 0:24 with the pause of 14 s marked, in order, with their live translation. At its end the whole text of seven lines went to the language model. Continued again while that translation ran, the translation stopped and the session listened within seconds. Ended with \emph{Translate later}, the result waited, and \emph{Translate now} worked. Continued behind another job and stopped while waiting, the result was what it had been in its state, steps, lines, length and parts. A session with audio, a file result and a session that is listening are refused. A session without translation was continued and then continued and stopped at once: four lines stayed four lines. What the bench cannot show is the start on the real machine: Whisper and the small model are loaded again for every part, so a continued session listens some seconds after the button, and what is said in those seconds is not heard.
 
+\textbf{On the OptiPlex, the same evening} (study log 14.2). The author deployed it and continued a Russian session at ten minutes after a pause of 36 s: it works. One fault showed at once, in the wide view: the words that say where the session was continued lay over the first new line. The room for them is made with space above the line, and the wide view has a rule of its own for the spacing of lines that took that space away again; the bench had looked at the usual width only. The wide view now has its own room for the mark, and both widths were measured on the bench: the mark ends above the line in each.
+
 \subsection{Keeping it up to date}
 
 The system itself is updated with \code{sudo apt-get update}, \code{sudo apt-get upgrade} and \code{sudo reboot}. llama.cpp changes quickly; an update every month or two is the plan.
@@ -3672,6 +3674,7 @@ Version & Date & Changes\\
 13.9 & 20 Dec 2026 & New Section~\ref{sec:tworead}: a translation in two stages considered and not built, with the tests of 18 December. New Section~\ref{sec:lines20}: the lines of a transcript translated with \emph{Translate again}.\\
 14.0 & 20 Dec 2026 & New Section~\ref{sec:target20}: the language of the translation chosen while a recording or session runs. The line translation of Section~\ref{sec:lines20} deployed.\\
 14.1 & 25 Dec 2026 & New Section~\ref{sec:continue25}: \emph{Continue listening} for a live session of text only.\\
+14.2 & 25 Dec 2026 & Section~\ref{sec:continue25}: confirmed on the OptiPlex; the mark of a continued session no longer lies over the line in the wide view.\\
 \bottomrule
 \end{longtable}}
 

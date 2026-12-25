@@ -622,6 +622,9 @@ mark.spot.cur { background: var(--amber); color: #111; }
 .result-grid.wide .segs.live { max-height: calc(100vh - 200px); min-height: 48vh; }
 .result-grid.wide:not(.full) .segs:not(.live) { max-height: calc(100vh - 220px); }
 .result-grid.wide .seg { padding: 6px 8px; gap: 14px; }
+/* (the rule above would take the room of the line that says where a session was continued) */
+.result-grid.wide .seg.cont { padding-top: 30px; }
+.result-grid.wide .seg.cont::before { top: 6px; left: 8px; font-size: 12.5px; }
 .result-grid.wide .seg-t { font-size: 13px; }
 .result-grid.wide .seg-x { font-size: 18px; line-height: 1.55; }
 .result-grid.wide .seg-en { font-size: 16px; line-height: 1.5; margin: 2px 0 5px; }
