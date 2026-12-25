@@ -150,6 +150,8 @@ methods for English traffic.
   With *Translate later* ticked, the whole text is translated when you ask for it and not at
   the end of the session. The language of that translation can be changed while the session
   or a recording runs; the live lines keep the language they were started in.
+  A session of text only that has ended can listen on in the same result (*Continue
+  listening*): the new lines follow the earlier ones, with the pause marked.
 - The transcript appears line by line while Whisper works, then the translation.
   The translation can be read over the whole width of the page, in a colour and in larger
   letters.

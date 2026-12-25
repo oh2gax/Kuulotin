@@ -50,7 +50,7 @@ atexit.register(gpu.stop)
 def run_job(job):
     """One job, and afterwards what the graphics card did during it."""
     try:
-        pipeline.run(job)
+        return pipeline.run(job)        # True: the job goes on at once (a live session that listens on)
     finally:
         t0, t1 = job.get("started") or job["created"], time.time()
         try:
@@ -91,6 +91,23 @@ def can_translate_again(job):
     """Can the transcript of this result be given to the language model once more?"""
     return bool(job and job.get("status") in ("done", "error") and (job.get("transcript") or "").strip()
                 and (profiles.get(job.get("profile_id", "")) or {}).get("llm"))
+
+
+def can_continue(job):
+    """Can this result listen on? A live session of text only that has ended.
+
+    Ended means that its listening is over: the result is finished, or its translation still
+    waits or runs (that is then stopped first).
+    """
+    if not (job and job.get("no_audio") and (job.get("source") or {}).get("live")):
+        return False
+    if job.get("archived") or job.get("discard") or job.get("continue_s"):
+        return False
+    if job.get("summary_state") in ("queued", "running"):
+        return False
+    if job.get("status") in ("done", "error"):
+        return True
+    return job.get("status") in ("queued", "running") and (job["steps"].get("live") or {}).get("state") == "done"
 
 
 def again_label(job):
@@ -473,7 +490,8 @@ def start():
         capture.remember_mixer(dev["id"])          # the input in force is the one to come back to
         input_now = capture.mixer_state(dev["id"]) or {}
         source = {"kind": "device", "device": dev["id"], "label": dev["label"], "alsa": dev["alsa"],
-                  "channel": channel, "limit_s": int(round(minutes * 60)), "rate": CAPTURE_RATE,
+                  "channel": channel, "limit_s": int(round(minutes * 60)), "asked_s": int(round(minutes * 60)),
+                  "rate": CAPTURE_RATE,
                   "live": is_live, "piece_max_s": cfg.live_piece_max_s if is_live else None,
                   "keep_audio": not text_only,
                   "input": (input_now.get("source") or {}).get("current"),
@@ -599,6 +617,9 @@ def recording_done(job_id, seconds, error, discarded, info):
 def job_stop_recording(job_id):
     """End a running recording: keep it and transcribe, or throw it away."""
     discard = request.form.get("discard") == "1"
+    if discard and (store.live.get(job_id) or {}).get("live_parts"):
+        abort(409, "A session that was continued is not thrown away: its earlier lines are part of it. "
+                   "'Stop listening' ends it.")
     if not capture.stop_recording(job_id, discard=discard):
         abort(409, "This recording is not running (any more).")
     return redirect(url_for("index") if discard else url_for("job_page", job_id=job_id))
@@ -619,6 +640,37 @@ def job_later(job_id):
         job["later"] = on
     store.save(job)
     return jsonify(later=on)
+
+
+@app.route("/job/<job_id>/continue", methods=["POST"])
+def job_continue(job_id):
+    """A live session of text only that has ended listens on: in the same result, with its lines.
+
+    For the length the session was started with; the buttons of a running session change that.
+    A translation of the session that waits or runs is stopped first, and one that was made is
+    dropped: the whole text is translated when the listening has ended.
+    """
+    with store.lock:
+        running = store.live.get(job_id)
+        job = running or store.get(job_id)
+        if not can_continue(job):
+            abort(409, "This result cannot listen on: only a live session of text only that has ended can.")
+        source = job["source"]
+        if not capture.device(source.get("device", "")):
+            abort(409, "The sound device of this session (%s) is not there now." % source.get("label", "?"))
+        if not os.path.exists(cfg.whisper_server):
+            abort(409, "Live transcription needs whisper-server, which was not found: %s" % cfg.whisper_server)
+        limit = min(int(source.get("asked_s") or source.get("limit_s") or 600), cfg.max_record_min * 60)
+        if running:
+            running["continue_s"] = limit       # the pipeline takes it up when the job has stopped
+        else:
+            pipeline.continue_live(job, limit)
+            store.create(job)                   # back among the jobs that wait or run
+    if running:
+        pipeline.stop(job_id)
+    else:
+        store.enqueue(job_id)
+    return redirect(url_for("job_page", job_id=job_id))
 
 
 @app.route("/job/<job_id>/target", methods=["POST"])
@@ -1041,6 +1093,7 @@ def api_job(job_id):
     if not job:
         abort(404)
     job["can_translate"] = can_translate_again(job)      # asked before the transcript is taken out of the answer
+    job["can_continue"] = can_continue(job)
     job["again_label"] = again_label(job)
     job.pop("transcript", None)
     job["settings"].pop("llm_prompt", None)

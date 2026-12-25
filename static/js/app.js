@@ -1176,6 +1176,10 @@ const RT = (function () {
                     t.addEventListener('click', () => { player.currentTime = s.t0; player.play(); });
                 }
                 row.appendChild(t);
+                if (s.pause != null) {           // the session was continued here
+                    row.classList.add('cont');
+                    row.dataset.cont = 'Continued after a pause of ' + tookLong(s.pause);
+                }
                 const body = el('div', 'seg-b');
                 const tx = el('div', 'seg-x', s.text);
                 tx.dir = 'auto';                 // Arabic runs from right to left
@@ -1570,6 +1574,11 @@ const RT = (function () {
             load();
         });
 
+        $('continueForm').addEventListener('submit', e => {
+            const ask = $('continueForm').dataset.confirm;
+            if (ask && !confirm(ask)) e.preventDefault();
+        });
+
         function renderRecording(job) {
             const live = !!(job.source && job.source.live);
             const on = job.status === 'recording' || (live && job.status === 'running' && job.step === 'live' && !!job.capture);
@@ -1602,6 +1611,24 @@ const RT = (function () {
             const summarising = job.summary_state === 'queued' || job.summary_state === 'running';
             $('archiveForm').hidden = on || !finished || summarising || !!job.archived;
             archiveBytes = job.audio_bytes || 0;
+            // A live session of text only that has ended can listen on, in this same result. What
+            // was made of its text so far goes with that: the button asks first.
+            const going = !!job.continue_s;      // asked; the translation is being stopped first
+            $('continueForm').hidden = !(job.can_continue || going);
+            $('continueBtn').disabled = going;
+            $('continueBtn').textContent = going ? 'Continuing…' : 'Continue listening';
+            if (job.can_continue) {
+                const tidy = !!job.settings.llm_title, made = tidy ? 'tidied text' : 'translation';
+                const has = job.steps.llm && job.steps.llm.state === 'done', sum = !!(job.summary || job.summary_text);
+                const then = job.settings.llm_on ? ' The whole text is ' + (tidy ? 'tidied' : 'translated') + ' when the listening has ended.' : '';
+                $('continueForm').dataset.confirm =
+                    job.status === 'queued' || job.status === 'running'
+                        ? 'The ' + made + ' of this session is being made. It is stopped, and listening goes on in this result.' + then
+                    : has || sum
+                        ? 'Listening goes on in this result. The ' + (has ? made : '') + (has && sum ? ' and the ' : '') + (sum ? 'summary' : '') +
+                          ' made of the text so far ' + (has && sum ? 'are' : 'is') + ' removed.' + then
+                    : '';
+            }
             // A job that waits or runs can be stopped; a recording or a live session has its own button.
             const busy = !on && (job.status === 'queued' || job.status === 'running') && job.step !== 'live';
             $('stopForm').hidden = !busy;
@@ -1666,9 +1693,12 @@ const RT = (function () {
                 }
             }
             $('recHint').textContent = 'It ends by itself at ' + clock(limit) + '. ' + (live
-                ? (job.no_audio ? 'Text only: the audio is not recorded. ' + after : (after || 'The recording and the text are kept.'))
+                ? (job.live_parts && job.live_parts.length ? 'The session listens on: the new lines follow those it had. ' : '') +
+                  (job.no_audio ? 'Text only: the audio is not recorded. ' + after : (after || 'The recording and the text are kept.'))
                 : later ? 'The recording is kept when it ends, and transcribed when you ask for it on this page.' : 'The transcription starts when it ends.');
             if ($('discardBtn')) $('discardBtn').textContent = job.no_audio ? 'Discard the session' : 'Discard the recording';
+            // (a session that was continued is not thrown away: its earlier lines are part of it)
+            if ($('discardForm')) $('discardForm').hidden = !!(job.live_parts && job.live_parts.length);
             // A live session that detects its language can be told to detect it anew.
             $('redetectForm').hidden = !(live && job.settings.language === 'auto' && job.steps.live && job.steps.live.listening);
             if (!recMeter) recMeter = makeMeter($('recMeter'));
@@ -1834,6 +1864,9 @@ const RT = (function () {
                 ['Method', job.profile_name],
                 [job.no_audio ? 'Session' : 'Recording', job.title + (job.audio_seconds ? ' (' + clock(job.audio_seconds) + ')' : '')],
             ];
+            if (job.live_parts && job.live_parts.length) rows.push(['Continued', job.live_parts.map(p => 'at ' + clock(p.t0) +
+                (p.pause_s != null ? ' after a pause of ' + tookLong(p.pause_s) : '')).join('; ') +
+                '. The times of the lines are those of the listening, without the pauses.']);
             if (job.source) rows.push(['Source', 'Sound device ' + job.source.label + ' (' + job.source.device + '), ' +
                 CHANNEL_NAMES[job.source.channel] + ', ' + (job.source.rate / 1000) + ' kHz' +
                 (job.source.input ? ', input ' + job.source.input : '') + (job.source.gain != null ? ', gain ' + job.source.gain : '') +

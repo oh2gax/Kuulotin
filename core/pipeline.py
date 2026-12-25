@@ -671,8 +671,10 @@ class Pipeline:
         # A live session whose translation was kept for later comes here a second time, with its
         # session done: it keeps the start it had, so that its times stay those of one job.
         resumed = (job["steps"].get("live") or {}).get("state") == "done" and job.get("started")
-        self.store.update(job, status="running", started=job["started"] if resumed else time.time())
-        if resumed and job.get("asked_at"):
+        # A live session that listens on after it had ended (continue_live) is one job too.
+        continued = bool(job.get("live_before")) and bool(job.get("started"))
+        self.store.update(job, status="running", started=job["started"] if resumed or continued else time.time())
+        if (resumed or continued) and job.get("asked_at"):
             # the wait for its turn since the translation was asked for is not work on it either
             self.store.update(job, asked_at=None,
                               held_s=round((job.get("held_s") or 0) + time.time() - job["asked_at"], 1))
@@ -704,6 +706,13 @@ class Pipeline:
                 # the translation of a finished live session, stopped while it waited for its turn:
                 # the result is as it was, with the translation still to be asked for
                 self.store.update(job, status="done", step=None, llm_later=True)
+            elif continued and job["steps"]["live"]["state"] == "wait":
+                # a session that was to listen on, stopped while it waited for its turn: the result
+                # is as it was before, without the translation that was dropped for it
+                with self.store.lock:
+                    job["steps"]["live"] = job.pop("live_before")
+                    job["live_parts"].pop()
+                self.store.update(job, status="done", step=None, llm_later=bool(job["settings"].get("llm_on")))
             else:
                 if name and job["steps"].get(name, {}).get("state") == "running":
                     self._step(job, name, state="error")
@@ -720,6 +729,41 @@ class Pipeline:
                 self.store.update(job, status="error", step=None, error=str(exc))
         self.stop_ids.discard(job["id"])
         self.store.update(job, finished=time.time(), stopping=False)
+        # "Continue listening" was asked while the translation of the session waited or ran: that
+        # has been stopped now, and the job goes on at once (True tells the worker so).
+        limit = job.pop("continue_s", None)
+        if limit and job.get("status") in ("done", "error") and not job.get("discard"):
+            self.continue_live(job, limit)
+            return True
+        return False
+
+    def continue_live(self, job, limit_s):
+        """Make a live session without audio that has ended ready to listen on, as the same job.
+
+        The job goes back to its first step with the lines it has. What was translated or summed
+        up of its text is dropped: it is not the whole text any more, and the translation is made
+        again when the listening has ended. The time in between is not counted as work on the job.
+        """
+        now = time.time()
+        with self.store.lock:
+            ended = job.get("finished") or now
+            job.setdefault("live_parts", []).append({"t0": round(job.get("audio_seconds") or 0, 1), "ended": round(ended, 1)})
+            for key in [k for k in job if k.startswith(("llm_", "summary"))]:
+                job.pop(key)
+            for key in ("warning", "error", "stopped", "same_language", "finished", "discard"):
+                job.pop(key, None)
+            job["live_before"] = job["steps"]["live"]       # put back if the job is stopped before it listens
+            job["steps"]["live"] = {"state": "wait", "note": ""}
+            job["steps"]["llm"] = {"state": "wait" if job["settings"].get("llm_on") else "skip", "note": ""}
+            job["source"] = dict(job["source"], limit_s=int(limit_s))
+            job.update(status="queued", step=None, later=False, stopping=False, asked_at=now,
+                       held_s=round((job.get("held_s") or 0) + now - ended, 1))
+        for name in ("llm.txt", "summary.txt", "first_reading.txt", SCRIPT_FILE):
+            try:
+                os.remove(os.path.join(self.store.dir(job["id"]), name))
+            except OSError:
+                pass
+        self.store.save(job)
 
     # ── 1. audio ───────────────────────────────────────────
     def _do_audio(self, job):
@@ -900,6 +944,12 @@ class Pipeline:
         self.store.update(job, command=self.server.command_text())
         session = self.session = live.LiveSession(cfg, self.store, job, self.server, 2 if src["channel"] == "both" else 1)
         keep = bool(job.get("input_file"))              # False: the text only, no audio is stored
+        # A session that listens on after it had ended: the part of it that begins now, and the
+        # live step as it stood before (continue_live).
+        part = job["live_parts"][-1] if job.get("live_before") and job.get("live_parts") else None
+        before = job.get("live_before") or {}
+        session.offset = part["t0"] if part else 0.0
+        discarded = False
         try:
             try:
                 self.server.start()
@@ -930,7 +980,12 @@ class Pipeline:
                                           src["channel"], src["limit_s"], session.on_done, on_audio=session.feed)
             if problem:
                 raise StepError(problem)
-            self._step(job, "live", note="", listening=True, pieces=0, lines=0, waiting=0)
+            if part:
+                with self.store.lock:
+                    part["at"] = round(time.time(), 1)
+                    part["pause_s"] = max(0, int(round(part["at"] - part["ended"])))
+                    session.pause = part["pause_s"] if job["segments"] else None
+            self._step(job, "live", note="", listening=True, pieces=0, lines=len(job["segments"]), waiting=0)
             self.store.save(job)
             try:
                 seconds, error, discarded, info = session.run()
@@ -941,6 +996,15 @@ class Pipeline:
                 raise StepError("%s\n%s" % (exc, "The recording up to that moment is kept; Run again transcribes it "
                                              "in the usual way." if keep else
                                              "The text up to that moment is kept. The audio was not recorded."))
+        except StepError:
+            if not keep and job["segments"]:
+                # the length of a session that broke off: up to its last line, so that a part it
+                # is continued with begins after it
+                self.store.update(job, audio_seconds=round(max(job.get("audio_seconds") or 0, job["segments"][-1]["t1"]), 1))
+            if part:
+                self._live_text(job)        # the text of the session so far stays whole and in its files
+                job.pop("live_before", None)
+            raise
         finally:
             self.session = None
             self.stop_server()
@@ -949,27 +1013,22 @@ class Pipeline:
                 # comes next gets the whole graphics card.
                 self._free_gpu(job, "live")
                 self._step(job, "live", note="")
-        if discarded:
+        if discarded and not part:      # (a part that a session was continued with is never thrown away)
             raise Discarded()
+        seconds += session.offset           # the whole session, with the parts before this one
         with self.store.lock:
             job["recorded"] = dict(info, seconds=round(seconds, 1))
             job["steps"]["live"]["listening"] = False
+            job.pop("live_before", None)
+        if not keep:
+            self.store.update(job, audio_seconds=round(seconds, 1))     # the length of the session
         if error:
+            if part:
+                self._live_text(job)        # the text of the session so far stays whole and in its files
             raise StepError(error)
         if seconds < 1:
             raise StepError("The recording holds no audio." if keep else "No audio arrived.")
-        if not keep:
-            self.store.update(job, audio_seconds=round(seconds, 1))     # the length of the session
-        kept = job["segments"]
-        text = "\n".join(seg["text"] for seg in kept)
-        live.write_srt(os.path.join(jd, "whisper.srt"), kept)
-        with open(os.path.join(jd, "transcript.txt"), "w", encoding="utf-8") as f:
-            f.write(text + "\n")
-        self.store.update(job, transcript=text)
-        english = [seg["en"] for seg in kept if seg.get("en")]
-        if english:
-            with open(os.path.join(jd, "live_en.txt"), "w", encoding="utf-8") as f:
-                f.write("\n".join(english) + "\n")
+        kept = self._live_text(job)
         if s["language"] == languages.AUTO:
             self._language_found(job, session.language_heard())
         if session.gpu_gone_at is not None:
@@ -982,6 +1041,23 @@ class Pipeline:
                             "lets weaker speech through. %s" % ("The recording is kept." if keep else
                                                                 "The audio was not recorded."))
         self._end(job, "live", t0, note="", audio_s=round(seconds, 1), waiting=0)
+        if part:
+            # the step shows the time of all its parts together
+            self._step(job, "live", seconds=round(job["steps"]["live"]["seconds"] + (before.get("seconds") or 0), 1))
+
+    def _live_text(self, job):
+        """The lines of a live session written to its transcript and its files. Returns the lines."""
+        jd, kept = self.store.dir(job["id"]), job["segments"]
+        text = "\n".join(seg["text"] for seg in kept)
+        live.write_srt(os.path.join(jd, "whisper.srt"), kept)
+        with open(os.path.join(jd, "transcript.txt"), "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+        self.store.update(job, transcript=text)
+        english = [seg["en"] for seg in kept if seg.get("en")]
+        if english:
+            with open(os.path.join(jd, "live_en.txt"), "w", encoding="utf-8") as f:
+                f.write("\n".join(english) + "\n")
+        return kept
 
     # ── 3. language model ──────────────────────────────────
     def _wait_for_llama(self, seconds=90):

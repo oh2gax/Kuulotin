@@ -5,6 +5,32 @@ All notable changes to Kuulotin are documented in this file. The format follows
 development (`v.DDMMYYYY`), as shown under the page title. Release notes for users of the web
 page are in `doc/whats_new.md`.
 
+## [v.25122026] - 2026-12-25
+
+### Added
+- A live session of text only that has ended can listen on in the same job.
+  `POST /job/<id>/continue` is accepted for a job with `no_audio` whose listening is over
+  (`can_continue()`, given to the page as `can_continue`): a finished or failed result, or
+  one whose translation waits or runs; otherwise 409, as for an archived result, a missing
+  sound device or a summary in the making. `Pipeline.continue_live()` puts the job back to
+  its first step: it adds `{"t0", "ended"}` to the new list `live_parts`, keeps the live step
+  in `live_before`, drops the top-level fields `llm_*` and `summary*` with their files, sets
+  `source.limit_s` to the new field `source.asked_s` (the length asked for at the start) and
+  adds the time since the end to `held_s`. For a job that runs, the route sets `continue_s`
+  and stops the job; `Pipeline.run()` then calls `continue_live()` and returns true, and the
+  worker runs the job again at once. `LiveSession` has `offset`, added to the times of new
+  lines and of gaps, and `pause`, written to the first new line as `pause` (seconds) and to
+  the part as `pause_s` and `at`. The length of the session, the time of the live step and
+  the transcript files cover all parts. Stopped while it waits for its turn, the job is put
+  back as it was. `POST /job/<id>/stop-recording` with `discard=1` answers 409 for a job with
+  `live_parts`. The result page has the button `#continueBtn` (`#continueForm`), a rule above
+  the first line of each part (`.seg.cont`) and the row *Continued* in the details.
+
+### Changed
+- A live session of text only that breaks off has its length (`audio_seconds`) set to the
+  end of its last line, so that a part it is continued with begins after it. The transcript
+  files of a live session are written by the new `Pipeline._live_text()`.
+
 ## [v.20122026] - 2026-12-20
 
 ### Added

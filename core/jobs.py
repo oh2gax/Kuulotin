@@ -188,7 +188,8 @@ class JobStore:
                     self.current = job_id
                 if job is not None:
                     try:
-                        run_job(job)
+                        while run_job(job):           # True: the job goes on at once (a live session that listens on)
+                            pass
                     except Exception as exc:          # a fault in the program itself
                         self.update(job, status="error", error="Internal error: %r" % (exc,))
                     self.finish(job)

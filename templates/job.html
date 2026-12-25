@@ -8,6 +8,9 @@
     <span class="view-sub">{{ job.profile_icon }} {{ job.profile_name }} · {{ job.created | ftime }}{% if job.source %} ({{ job.created | futc }}){% endif %}<span id="logLine">{% if job.frequency_khz %} · {{ job.frequency_khz | ffreq }}{% endif %}{% if job.station %} · {{ job.station }}{% endif %}</span>{% if job.archived %} · archived{% endif %}</span>
     <span class="actions right">
         <span class="actions" id="downloads"></span>
+        <form method="post" action="{{ url_for('job_continue', job_id=job.id) }}" id="continueForm" hidden>
+            <button class="quick-btn" type="submit" id="continueBtn" title="Listen on in this same result: the new lines are added to the transcript, with their times counted on from where the session ended. For the length the session was started with; its buttons give it more or less time.">Continue listening</button>
+        </form>
         <a class="quick-btn" id="translateAgain" href="{{ url_for('index', **{'from': job.id, 'only': 'translation'}) }}" title="The transcript as it is, given to the language model once more: with another model, language or settings. The audio is not transcribed again." hidden>Translate again</a>
         <a class="quick-btn" id="runAgain" href="{{ url_for('index', **{'from': job.id}) }}" title="The same recording with another method or other settings">Run again</a>
         <form method="post" action="{{ url_for('job_stop', job_id=job.id) }}" id="stopForm" hidden>

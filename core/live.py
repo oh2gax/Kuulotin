@@ -480,6 +480,11 @@ class LiveSession:
         self.votes = {}                     # language code -> probabilities, while Whisper detects it
         self.settled = None                 # the language the session has settled on
         self.stop_capture = None            # ends the listening (set by the pipeline)
+        # A session that listens on after it had ended (set by the pipeline): the seconds of the
+        # session before this part, which the times of the new lines are counted from, and the
+        # pause before it, noted with the first new line.
+        self.offset = 0.0
+        self.pause = None
         # live translation
         s = job["settings"]
         self.tr_on = bool(s.get("live_translate"))
@@ -518,12 +523,16 @@ class LiveSession:
         added = []
         with self.store.lock:
             for start, end, text in lines:
-                seg = {"t0": round(piece["t0"] + start, 2), "t1": round(piece["t0"] + max(end, start), 2), "text": text}
+                at = self.offset + piece["t0"]
+                seg = {"t0": round(at + start, 2), "t1": round(at + max(end, start), 2), "text": text}
                 if BLANK.match(text):
                     continue
                 if any(p.search(text) for p in self.patterns):
                     self.job["removed"].append(seg)
                 else:
+                    if self.pause is not None:
+                        seg["pause"] = self.pause           # the first line after the session was continued
+                        self.pause = None
                     added.append(len(self.job["segments"]))
                     self.job["segments"].append(seg)
         if added and self.tr_on:
@@ -634,6 +643,7 @@ class LiveSession:
     # ── when a piece fails ─────────────────────────────────
     def _gap(self, t0, t1):
         """A stretch of the recording that got no text. Never left out silently."""
+        t0, t1 = t0 + self.offset, t1 + self.offset
         with self.store.lock:
             gaps = self.job.setdefault("live_gaps", [])
             if gaps and abs(gaps[-1]["t1"] - t0) < 0.2:
@@ -692,7 +702,7 @@ class LiveSession:
         self.gpu_gone_at = piece["t0"] if piece else self.cutter.first * CHUNK_S
         self.tr_stop("Live translation stopped with the graphics card.") if self.tr_on else None
         self._note(note="No graphics card: recording only" if self.keep_audio else "No graphics card: the session ends",
-                   gpu_gone_at=round(self.gpu_gone_at, 1), gpu_gone=str(why))
+                   gpu_gone_at=round(self.offset + self.gpu_gone_at, 1), gpu_gone=str(why))
         if not self.keep_audio and self.stop_capture:
             self.stop_capture()             # nothing is recorded, so there is nothing to go on for
 
